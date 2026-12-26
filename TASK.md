@@ -17,8 +17,8 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | [ ] | 0.4 | Add description + topics: buy-or-wait, hydra, flytbase-prep, Cnn_Models, nse-analyst-desk | 👤 | — |
 | [ ] | 0.5 | BreachPath: remove wrong `langgraph` topic, update description | 👤 | — |
 | [ ] | 0.6 | flytbase-prep: add `.gitattributes` so GitHub shows Python, not HTML | 🤖 | — |
-| [ ] | 0.7 | Android Malware: push the repo, or remove the link from the resume | 👤 | — |
-| [ ] | 0.8 | Send: LinkedIn URL, public email, latest resume PDF, optional photo | 👤 | — |
+| [x] | 0.7 | Android Malware: push the repo, or remove the link from the resume. **Done:** the repo is public on the owner's other account (GitHub API: public, last push 2025-12-07); the resume link is valid. Not one of the 7 site projects | 👤 | — |
+| [ ] | 0.8 | Send: LinkedIn URL, public email, latest resume PDF, optional photo. **Received 2026-12-26:** LinkedIn `linkedin.com/in/yogendergodara`, email `godarayogender362@gmail.com`, LeetCode `leetcode.com/u/godarayogender362`, GeeksforGeeks `geeksforgeeks.org/profile/godarayog09gv`. **Still missing:** resume PDF without the phone number (placeholder until then); photo is optional. Values go into `src/data/site.ts` when Phase 2 starts | 👤 | — |
 | [x] | 0.9 | Decide: custom domain now (which name?) or `vercel.app` first. **Decided 2026-12-26: `yogendergodara.vercel.app` first, custom domain maybe later** | 👤 | — |
 | [x] | 0.10 | Create empty public GitHub repo `ai-portfolio` (no README/license) and send the link (`github.com/Yogendergodara/Ai-portfolio`, first push accepted) | 👤 | — |
 
@@ -95,9 +95,9 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | [ ] | 6.5 | Vercel Analytics + Speed Insights (enable in dashboard) | 🤝 | 1.10 |
 | [ ] | 6.6 | Final number check against CONTENT.md + spell-check | 🤖 | 6.1–6.4 |
 | [ ] | 6.7 | Connect domain (if bought) | 👤 | 0.9 |
-| [ ] | 6.8 | Add site link to resume, LinkedIn, GitHub profile | 👤 | 6.6 |
+| [ ] | 6.8 | Add site link to resume, LinkedIn, GitHub profile. **Replace the old 2024 link `yogendergodara.github.io/portfolio` everywhere** (it is still live, HTTP 200) with the new site | 👤 | 6.6 |
 | [ ] | 6.9 | GitHub profile README (`Yogendergodara/Yogendergodara`) | 🤖 | 6.6 |
-| [ ] | 6.10 | Pin 6 best repos; archive/private old forks | 👤 | — |
+| [ ] | 6.10 | Pin 6 best repos; archive/private old forks; archive the old `portfolio` repo once the new site is live and linked (after 6.8) | 👤 | — |
 | [ ] | 6.11 | 🚀 **Launch**: definition of done in PLAN §2 all ticked | 🤝 | all above |
 
 ## Phase 7 (optional): "Ask my portfolio" assistant (2 days)
@@ -133,5 +133,6 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | 2026-12-26 | 1.8 and 1.9 done: first push `ec1257a` to `Ai-portfolio` main; CI failed at lychee (removed `--exclude-mail`, dropped in current lychee); second push `5304870`: run 51922217239 **success**, all steps incl. `pnpm check`, `lint`, `build`, lychee and `pnpm lhci` (budgets) green |
 | 2026-12-26 | Phase 0 prep for 0.3 and 0.6: local commits made in scratchpad clones, **not pushed** (waiting for owner to review the diffs). A copy of AlphaDesk `CLAUDE.md` is kept at `e:\dec. hackerrank\_local-backups\nse-analyst-desk\` |
 | 2026-12-26 | Owner approved the two pushes. AlphaDesk `ede1e86` pushed to main (API: no `CLAUDE.md` in the tree). flytbase-prep `6ab414f` pushed to main and fast-forwarded onto `enhancements` (both branches now `6ab414f`). 0.6 stays unticked until GitHub's language stats drop the HTML (stats at push time: Python 339,517 B, HTML 187,801 B) |
+| 2026-12-26 | Owner details received (see 0.8). 0.7 ticked (Android repo verified public). 6.8/6.10 extended: replace the old `github.io/portfolio` link, later archive the old repo. Owner approved fixing AlphaDesk's failing CI (Lint, Static analysis) right after the Phase 1 verify and before Phase 2, diff to be shown before pushing. 0.6 to be rechecked at the start of Phase 2 |
 | 2026-12-26 | AlphaDesk GitHub Actions has no green run (all 21 completed runs since 2026-09-09 failed: Lint and Static analysis), so no test count can be cited from CI. None is used |
 | 2026-12-26 | AlphaDesk numbers checked in a fresh clone: 5 analysts, 2 MCP servers, 11 tool domains, no-order architecture test confirmed. README's "172 tests passing" is stale (about 2,100 test functions now), so no test count is used; "96 commits" dropped (CONTENT §3.2) |

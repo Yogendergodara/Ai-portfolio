@@ -134,7 +134,7 @@ The "One line" texts above are longer than the schema allows; they are used as t
 
 | # | Item | Why |
 |---|---|---|
-| 1 | Android Malware project: push it to GitHub, or remove its "GitHub Repo" link from the resume | Resume links a repo that doesn't exist publicly |
+| 1 | ~~Android Malware project: push it to GitHub, or remove its "GitHub Repo" link from the resume~~ **Done:** the repo is public (owner's other account); not one of the 7 site projects | Resume link is valid |
 | 2 | AlphaDesk: remove the local tooling config file from the repo, add description + topics | Same clean-up as the other repos |
 | 3 | Add description + topics to buy-or-wait, hydra, flytbase-prep, Cnn_Models; fix BreachPath's wrong `langgraph` topic | Repos are linked from every project card |
 | 4 | Private repo housekeeping (done by owner) | Keeps non-portfolio repos off the public profile |
