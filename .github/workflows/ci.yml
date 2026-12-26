@@ -20,7 +20,8 @@ jobs:
             --root-dir ${{ github.workspace }}/dist
             --exclude ^https://yogendergodara\.vercel\.app
             --exclude /dist/projects/
-            --exclude ^https://(www\.)?(linkedin|leetcode)\.com
+            --exclude linkedin.com
+            --exclude leetcode.com
             dist
       - run: pnpm lhci # reports stay on the runner (upload target: filesystem)
       - uses: actions/upload-artifact@v4
