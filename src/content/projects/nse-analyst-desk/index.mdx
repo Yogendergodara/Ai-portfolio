@@ -1,0 +1,70 @@
+---
+title: AlphaDesk
+tagline: Ranks 500 NSE stocks to a top 10 with LLM analysts, and can never place an order.
+kind: personal
+badges: []
+date: 2026-12-20
+order: 2
+featured: true
+role: Designed and built the whole stack - algorithm layers, analyst agents, MCP servers, FastAPI backend and React UI.
+problem: >-
+  500 NSE stocks are too many to read by hand, and an LLM asked to analyse a stock will invent numbers. AlphaDesk narrows 500 symbols to a top 10 with entries, stops and targets. The LLM only writes judgement and prose. The tool never places an order.
+whyHard:
+  - An LLM that sees raw data can invent figures, so every claim must trace back to a fact it was given.
+  - Speed needs a funnel. Rules and factors cut 500 to 15 with no LLM, so the models only read 15 stocks.
+  - Advisory-only must survive new code. A new order path has to fail CI instead of relying on code review.
+metrics:
+  - {
+      value: "500 → 10",
+      label: "symbols narrowed over 4 stages",
+      source: "https://github.com/Yogendergodara/nse-analyst-desk#the-core-idea",
+      highlight: true,
+    }
+  - {
+      value: "5 + 1",
+      label: "analyst agents + one chief",
+      source: "https://github.com/Yogendergodara/nse-analyst-desk#layout",
+      highlight: true,
+    }
+  - {
+      value: "CI-enforced",
+      label: "no order-placement path can merge",
+      source: "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/backend/tests/test_architecture.py",
+      highlight: true,
+    }
+  - {
+      value: "2 / 11",
+      label: "MCP servers / tool domains",
+      source: "https://github.com/Yogendergodara/nse-analyst-desk#layout",
+    }
+  - {
+      value: "1,000",
+      label: "labelled outcomes before ML trains",
+      source: "https://github.com/Yogendergodara/nse-analyst-desk#known-limitations",
+    }
+decisions:
+  - decision: Give analysts an evidence pack and validate every number they cite.
+    why: Agents see ~1.5 KB of pre-computed facts with IDs, never raw data. A validator strips uncited claims, unknown fact IDs and numbers more than 2% off the fact table.
+    tradeoff: Analysts cannot use a fact the algorithms did not compute, and some honest rounding past 2% is rejected.
+  - decision: Make order placement fail CI instead of relying on convention.
+    why: An architectural test scans the backend for broker order calls and checks the market-data interface has only read-only methods. Adding any adapter method means editing the test first.
+    tradeoff: The scan is blunt. Even a comment containing an order-call name fails the build.
+  - decision: Keep the LLM last. Code owns every score; the model writes prose.
+    why: The screen and ranker never import the LLM SDK or agents; a test enforces it. Each analyst's score comes from code, so a model cannot reorder the list or drop an analyst.
+    tradeoff: A stock cut by rules or factors is never seen by an LLM, so the models cannot rescue it.
+  - decision: Run two MCP servers split by read versus write, not one per domain.
+    why: An earlier version declared eleven servers. That meant eleven processes to run and supervise for no gain. Per-tool domain tags already enforce least privilege.
+    tradeoff: Permissions depend on the domain tags and a scoped-client check, not on a process boundary.
+stack: [Python, asyncio, FastAPI, TimescaleDB, Redis, MCP, React 18, TypeScript, Vite, Docker]
+limitations:
+  - Market data is synthetic. A mock NSE adapter generates the 500 symbols, so no result has been measured on the real market. Kite, Upstox or Dhan is one adapter file away.
+  - The ML ranker has no trained model. It refuses to train below 1,000 labelled outcomes, so Stage 2 runs on the factor composite until real history builds up.
+  - Educational and research use only. It is not investment advice and not a SEBI-registered adviser.
+links:
+  github: https://github.com/Yogendergodara/nse-analyst-desk
+diagram: ./architecture.svg
+diagramAlt: >-
+  500 NSE symbols pass a rule screen and factor ranker down to 15, which become evidence packs of ID-tagged facts. Five LLM analysts cite those facts, a validator drops bad claims, the chief fuses scores into a top 10.
+cover: ./cover.webp
+coverAlt: AlphaDesk Top 10 page running on synthetic mock data in algo-only mode, with position sizing for the book and two ranked picks showing entry, stop, target and factor scores.
+---

@@ -1,0 +1,89 @@
+---
+title: BreachPath
+tagline: "Finds every attack path from a leaked key and proves the smallest safe fix."
+kind: hackathon
+badges: [hackathon]
+event: Graph Hacks (WeMakeDevs × FalkorDB), 2026
+date: 2026-10-18
+order: 3
+featured: true
+role: "Designed the graph schema, Cypher queries and min-cut approach; built the pipeline, MCP tools and evaluation."
+problem: >-
+  When an access key leaks, disabling the user can stop real work and still miss routes through other identities, such as a saved password on a build server. BreachPath must find every path to the sensitive databases, remove the fewest permissions, prove the fix on a copy of the graph, and explain it.
+whyHard:
+  - "A fix that stops the attacker can still break real work: disabling the user broke 6 business needs across the 8 scenarios."
+  - "FalkorDB's algo.maxFlow takes one relationship type, so all 8 permission kinds share one :ATTACK type with a kind property."
+  - "Path lists stop at 6 hops, but scenario S7 hides a jewel behind 8. The fix cannot depend on the path list."
+  - "Two cuts of the same size can differ: in S8 one makes 12 stale analysts lose access, the other makes none do."
+metrics:
+  - {
+      value: "2 edges",
+      label: "smallest safe fix for scenario S2",
+      source: "https://github.com/Yogendergodara/breachpath#the-30-second-story-scenario-s2",
+      highlight: true,
+    }
+  - {
+      value: "23/23",
+      label: "business needs still work after the fix",
+      source: "https://github.com/Yogendergodara/breachpath#screenshots",
+      highlight: true,
+    }
+  - {
+      value: "0",
+      label: "other users lose access (collateral, S2)",
+      source: "https://github.com/Yogendergodara/breachpath#the-30-second-story-scenario-s2",
+    }
+  - {
+      value: "7 of 7",
+      label: "scenarios with a safe fix found (fast)",
+      source: "https://github.com/Yogendergodara/breachpath#evaluation",
+      highlight: true,
+    }
+  - {
+      value: "8 scenarios",
+      label: "scored against 4 baselines",
+      source: "https://github.com/Yogendergodara/breachpath#screenshots",
+    }
+  - {
+      value: "111.8 ms",
+      label: "fast-mode p95, S1–S8 × 5, laptop",
+      source: "https://github.com/Yogendergodara/breachpath#latency",
+    }
+decisions:
+  - decision: "Choose the fix with max-flow / min-cut, not by disabling the user"
+    why: "Max flow from the leaked identity equals the smallest set of edges that cuts every path. In S2 that is 2 edges; B-disable broke 6 business needs across the 8 scenarios."
+    tradeoff: "Every edge is stored as one :ATTACK type, and the cut must be rebuilt in Python from the flow output."
+  - decision: "Protect business-needed edges with a huge capacity"
+    why: "Each need's shortest path gets capacity above all removable edges combined, so no minimum cut can use it. If the flow reaches that value, there is no safe fix."
+    tradeoff: "Only one shortest path per need is protected, so the minimum is safe but not proven minimal on every graph."
+  - decision: "Prove every fix on a GRAPH.COPY sandbox, never the baseline"
+    why: "The cut is applied to a copy, then checked with max flow 0, an unbounded BFS and every business need. Four write guards run before every write."
+    tradeoff: "Each candidate cut needs its own copy, so simulations are capped at 6 per incident (4 for the LLM)."
+  - decision: "Code finds the jewels and judges the fix; the LLM only chooses and explains"
+    why: "In S7 the 8-hop path is past the 6-hop listing. The code BFS still found the jewel while the model listed none in one live run."
+    tradeoff: "The agent adds choice and narrative, not correctness: in the eval its column is no better than fast mode."
+stack:
+  [
+    Python,
+    FalkorDB,
+    Cypher,
+    MCP,
+    Groq gpt-oss-120b,
+    OpenRouter fallback,
+    FastAPI,
+    Streamlit,
+    Docker Compose,
+  ]
+limitations:
+  - "Paths are listed up to 6 hops. The fix and proof are unbounded: S7's 8-hop path lists no paths yet is found and cut."
+  - "The eval is 8 synthetic scenarios, one run each on free-tier models. The agent column predates later code and was not re-run."
+  - "One fresh agent run took 104.8 s with free-tier rate-limit retries, against a 45 s target. With cached LLM answers, p50 is 3.8 s."
+  - "The permission model is simplified: no deny rules or conditions, and one compromised identity per incident."
+links:
+  github: https://github.com/Yogendergodara/breachpath
+  blog: https://github.com/Yogendergodara/breachpath/blob/main/docs/blog.md
+diagram: ./architecture.svg
+diagramAlt: "A leaked key enters path finding (Cypher paths and an unbounded BFS, driven by LLM agents through MCP), then min-cut, a sandbox copy in FalkorDB, a verifier and an LLM-written, code-checked report."
+cover: ./cover.webp
+coverAlt: "BreachPath attack graph for scenario S2: the compromised user, two attack paths in amber to two crown-jewel databases, and the two cut edges shown as red dashed lines."
+---

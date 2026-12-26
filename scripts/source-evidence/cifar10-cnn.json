@@ -1,0 +1,116 @@
+[
+  {
+    "value": "86.44%",
+    "label": "test accuracy (10,000 images)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "| **Test accuracy** | **86.44%** (10,000 test images) |"
+  },
+  {
+    "value": "0.098 → 0.0086",
+    "label": "ECE before → after temp. scaling",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "| Calibration error (ECE) before calibration | 0.098 | | Calibration error (ECE) after temperature scaling | 0.0086"
+  },
+  {
+    "value": "~45 min",
+    "label": "CPU training, 30 epochs",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "ResNet with ~0.31M parameters, 30 epochs, trained on a **CPU** in about 45 minutes"
+  },
+  {
+    "value": "~0.31M",
+    "label": "ResNet parameters",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "ResNet with ~0.31M parameters, 30 epochs, trained on a **CPU** in about 45 minutes"
+  },
+  {
+    "value": "0.864",
+    "label": "macro F1 on the test set",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "| Macro F1 | 0.864 |"
+  },
+  {
+    "value": "0.64",
+    "label": "fitted temperature (decision 1)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "| Fitted temperature | 0.64 |"
+  },
+  {
+    "value": "about 11× lower",
+    "label": "ECE reduction (decision 1)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "**0.0086** (about 11x lower)"
+  },
+  {
+    "value": "5,000-image validation split",
+    "label": "held out from training (decision 1)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#how-it-works",
+    "evidence": "A 5,000-image validation split is held out from training."
+  },
+  {
+    "value": "accuracy ≥ 85%, ECE ≤ 0.05, class drop ≤ 2 points",
+    "label": "release gate (whyHard, decision 3)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#how-it-works",
+    "evidence": "blocks a model unless accuracy ≥ 85%, ECE ≤ 0.05, the exported files exist, and (with `--baseline`) no class drops more than 2 points versus the current model."
+  },
+  {
+    "value": "50%",
+    "label": "low-confidence flag threshold (decision 4)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#how-it-works",
+    "evidence": "flags predictions under 50% confidence for human review"
+  },
+  {
+    "value": "cat 70.4%, bird 77.6%",
+    "label": "weakest classes (limitation 1)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "The hardest classes are **cat** and **bird**, which are most often confused with dog and"
+  },
+  {
+    "value": "cat 0.704",
+    "label": "weakest class, JSON source",
+    "source": "https://github.com/Yogendergodara/Cnn_Models/blob/main/runs/resnet_small_cpu_20261014_153653/test_report.json",
+    "evidence": "\"cat\": 0.704,"
+  },
+  {
+    "value": "ResNet-18 not trained to completion",
+    "label": "limitation 2",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#limitations-and-next-steps",
+    "evidence": "The ResNet-18 config is included but has not been trained to completion here"
+  },
+  {
+    "value": "weights not in git",
+    "label": "limitation 3 / decision 2",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#limitations-and-next-steps",
+    "evidence": "Model weights are not stored in git; train a run (or copy one into `runs/best_model/`) before serving."
+  },
+  {
+    "value": "parity check before saving",
+    "label": "decision 2",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#how-it-works",
+    "evidence": "checks that their outputs match PyTorch before saving."
+  },
+  {
+    "value": "0.0086",
+    "label": "ECE after temperature scaling",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "| **Calibration error (ECE) after temperature scaling** | **0.0086** (about 11x lower) |"
+  },
+  {
+    "value": "70.4%",
+    "label": "cat test accuracy (per-class table)",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#results",
+    "evidence": "| 87.5% | 94.7% | 77.6% | 70.4% |"
+  },
+  {
+    "value": "no PyTorch in serving image",
+    "label": "decision 2",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#how-it-works",
+    "evidence": "FastAPI app on ONNX Runtime only (no PyTorch in the image)."
+  },
+  {
+    "value": "temperature + flip TTA at serving",
+    "label": "decision 4",
+    "source": "https://github.com/Yogendergodara/Cnn_Models#how-it-works",
+    "evidence": "Applies the fitted temperature and flip test-time augmentation, so served accuracy matches the report."
+  }
+]

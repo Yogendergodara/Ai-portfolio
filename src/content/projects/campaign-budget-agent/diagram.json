@@ -1,0 +1,70 @@
+{
+  "boxes": [
+    {
+      "id": "input",
+      "label": "Requests and data",
+      "note": "500 requests, 30 briefs, 8 SQLite files",
+      "kind": "infra",
+      "col": 0,
+      "row": 0.5
+    },
+    {
+      "id": "spec",
+      "label": "Spec parser",
+      "note": "regex first, small LLM fallback",
+      "kind": "code",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "store",
+      "label": "Evidence store",
+      "note": "read-only SQLite, as_of is a hard filter",
+      "kind": "infra",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "engine",
+      "label": "Decision engine",
+      "note": "pure Python: gate, limits, allocator, A/B, test planner",
+      "kind": "code",
+      "col": 2,
+      "row": 0.5
+    },
+    {
+      "id": "asm",
+      "label": "Assembler",
+      "note": "8 CSV columns, compact JSON, row checks, trace JSON",
+      "kind": "verify",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "llm",
+      "label": "Narrative LLM",
+      "note": "fact pack in, validated text out; cannot change numbers",
+      "kind": "llm",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "eval",
+      "label": "Independent evaluator",
+      "note": "re-computes from raw rows, L0 to L4",
+      "kind": "verify",
+      "col": 4,
+      "row": 0.5
+    }
+  ],
+  "edges": [
+    ["input", "spec", "question"],
+    ["input", "store"],
+    ["spec", "engine", "QuestionSpec"],
+    ["store", "engine", "rows <= as_of"],
+    ["engine", "asm", "numbers"],
+    ["engine", "llm", "fact pack"],
+    ["llm", "asm", "rationale"],
+    ["asm", "eval", "output.csv"]
+  ]
+}

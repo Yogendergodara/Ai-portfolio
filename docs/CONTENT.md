@@ -56,7 +56,7 @@ Order = order on the site. Badges in brackets.
 - **Key idea:** a recommendation is "safe" only if the full payment plan, essential expenses and the user's minimum balance all hold across the forecast period; details are pulled from messages and images.
 - **Numbers:** **Silver Medal · Rank 108**, HackerRank Orchestrate Sept 2026 (source: resume)
 - **Stack:** Python, Mistral API, pytest, Docker
-- **Source:** repo README, resume
+- **Source:** repo README, resume (the medal itself: repo description)
 
 ### 3.5 Hydra: multi-head sensitive data detection [Personal research]
 - **Repo:** github.com/Yogendergodara/hydra-sensitive-data-detection
@@ -98,6 +98,53 @@ The "One line" texts above are longer than the schema allows; they are used as t
 | CIFAR-10 CNN | A ResNet trained on CPU, calibrated, exported to ONNX and served as a tested API. |
 
 `kind` per project: Campaign Budget Agent `hackathon` · AlphaDesk `personal` · BreachPath `hackathon` · Buy or Wait `hackathon` (+ `silver-medal` badge) · Hydra `personal` (+ `research` badge) · **FlytBase `team`** (+ `hackathon` badge, `credits` naming Neeraj Gupta) · CIFAR-10 CNN `personal`.
+
+### 3.9 Numbers shown on the project cards and case studies (Phase 2)
+
+Written 2026-12-26 from the project files; each row is a `metrics` entry in `src/content/projects/<slug>/index.mdx`. The source is a path on `github.com/Yogendergodara/`. The exact quote that shows the number is in `scripts/source-evidence/<slug>.json`, and `node scripts/verify-sources.mjs` re-checks every row against GitHub (**38/38 metrics and 109/109 evidence entries confirmed on 2026-12-26**). Numbers that are not in §3 above were verified in the project's own README, not taken from this file.
+
+| Project | Value | Label | Source |
+|---|---|---|---|
+| Campaign Budget Agent | 335 | tests passing | campaign-budget-agent#9-testing |
+| Campaign Budget Agent | 500 PASS | independent evaluator, 0 WARN, 0 FAIL | campaign-budget-agent#8-the-evaluator |
+| Campaign Budget Agent | $0.00 | estimated cost of the 500-request run | campaign-budget-agent#10-results-cost-and-known-limitations |
+| Campaign Budget Agent | 37/37 | worked sample plans matched exactly | campaign-budget-agent#8-the-evaluator |
+| Campaign Budget Agent | 553,380 | tokens for the whole run (exact; §3.1 said ~553K) | campaign-budget-agent#10-results-cost-and-known-limitations |
+| AlphaDesk | 500 → 10 | symbols narrowed over 4 stages | nse-analyst-desk#the-core-idea |
+| AlphaDesk | 5 + 1 | analyst agents + one chief | nse-analyst-desk#layout |
+| AlphaDesk | CI-enforced | no order-placement path can merge | nse-analyst-desk/blob/main/backend/tests/test_architecture.py |
+| AlphaDesk | 2 / 11 | MCP servers / tool domains | nse-analyst-desk#layout |
+| AlphaDesk | 1,000 | labelled outcomes before ML trains | nse-analyst-desk#known-limitations |
+| BreachPath | 2 edges | smallest safe fix for scenario S2 | breachpath#the-30-second-story-scenario-s2 |
+| BreachPath | 23/23 | business needs still work after the fix | breachpath#screenshots |
+| BreachPath | 0 | other users lose access (collateral, S2) | breachpath#the-30-second-story-scenario-s2 |
+| BreachPath | 7 of 7 | scenarios with a safe fix found (fast mode) | breachpath#evaluation |
+| BreachPath | 8 scenarios | scored against 4 baselines | breachpath#screenshots |
+| BreachPath | 111.8 ms | fast-mode p95, S1–S8 × 5, laptop | breachpath#latency |
+| Buy or Wait | Rank 108 | Silver Medal, HackerRank Orchestrate (repo description; the owner chose not to use "top 4%") | buy-or-wait-financial-agent |
+| Buy or Wait | 107 | tests passing, offline, no API key | buy-or-wait-financial-agent#tests-and-evaluation |
+| Buy or Wait | 20/25 | status exact match, offline, n=25 | buy-or-wait-financial-agent#tests-and-evaluation |
+| Buy or Wait | 4/25 | safe-amount exact match, offline, n=25 | buy-or-wait-financial-agent#tests-and-evaluation |
+| Buy or Wait | 250 | requests answered, one CSV row each | buy-or-wait-financial-agent#quick-start-with-docker |
+| Buy or Wait | 12 | output guardrails per row | buy-or-wait-financial-agent#how-it-works |
+| Hydra | 7 | detection heads on one encoder | hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md |
+| Hydra | 1024-d | shared MuRIL Large encoder | hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md |
+| Hydra | 11 | XGBoost models in the optional layer | hydra-sensitive-data-detection#optional-second-stage-approach-3-with-xgboost |
+| Hydra | 11 | Indian languages in phase-1 training | hydra-sensitive-data-detection#training-pipeline |
+| Hydra | 3 | automated training phases | hydra-sensitive-data-detection#train |
+| FlytBase | 0.61 | macro-F1 (team submission) | flytbase-prep#results-and-honest-status |
+| FlytBase | 1.2 ms | hazard screen per image | flytbase-prep#results-and-honest-status |
+| FlytBase | 37 | unit tests passing | flytbase-prep#results-and-honest-status |
+| FlytBase | ~2,000× | fewer VLM calls (design estimate) | flytbase-prep#the-key-idea-dont-run-the-expensive-model-on-every-frame |
+| FlytBase | ~7 → ~2.5 GB | Qwen2.5-VL-3B size, 4-bit | flytbase-prep#architecture |
+| FlytBase | 12 | anomaly classes | flytbase-prep#hackathon-task-12-class-video-classification |
+| CIFAR-10 CNN | 86.44% | test accuracy (10,000 images) | Cnn_Models#results |
+| CIFAR-10 CNN | 0.098 → 0.0086 | ECE before → after temperature scaling | Cnn_Models#results |
+| CIFAR-10 CNN | ~45 min | CPU training, 30 epochs | Cnn_Models#results |
+| CIFAR-10 CNN | ~0.31M | ResNet parameters | Cnn_Models#results |
+| CIFAR-10 CNN | 0.864 | macro F1 on the test set | Cnn_Models#results |
+
+Corrections to the project facts above, found while reading the READMEs: Buy or Wait's stack is LangGraph + Mistral `ministral-14b` (text) + Gemini 2.5 Flash through OpenRouter (vision), not "Mistral API" alone; its README reports offline-mode scores only (20/25 status, 4/25 safe amount on the 25 labelled rows), no score for the submitted LLM-enabled run. Other numbers used in the case-study prose (not metrics) are in the evidence files with their sources.
 
 ## 4. Experience
 

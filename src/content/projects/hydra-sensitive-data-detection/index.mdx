@@ -1,0 +1,71 @@
+---
+title: Hydra
+tagline: One shared encoder with 7 heads finds PII, PCI and secrets in Indian-language text.
+kind: personal
+badges: [research]
+date: 2026-12-20
+order: 5
+featured: false
+role: Personal research project, not employer code. Built the heads, training pipeline, API and dashboard.
+problem: >-
+  Aadhaar and PAN numbers, card numbers, diagnoses and API keys all hide in Indian and multilingual text. One model per category repeats the expensive encoder work. Hydra must mark the exact characters for any chosen categories in one pass, on documents of any length.
+whyHard:
+  - Indian identifiers (Aadhaar, PAN, UPI, ABHA, GSTIN, IFSC) sit next to international ones, across many languages.
+  - Long documents must not be truncated, so text runs through sliding windows.
+  - "Categories overlap: a card number can be both payment data and financial data."
+  - Results need exact character offsets, not only a label for the whole text.
+metrics:
+  - {
+      value: "7",
+      label: "detection heads on one encoder",
+      source: "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+      highlight: true,
+    }
+  - {
+      value: "1024-d",
+      label: "shared MuRIL Large encoder",
+      source: "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    }
+  - {
+      value: "11",
+      label: "XGBoost models in the optional layer",
+      source: "https://github.com/Yogendergodara/hydra-sensitive-data-detection#optional-second-stage-approach-3-with-xgboost",
+      highlight: true,
+    }
+  - {
+      value: "11",
+      label: "Indian languages in phase-1 training",
+      source: "https://github.com/Yogendergodara/hydra-sensitive-data-detection#training-pipeline",
+      highlight: true,
+    }
+  - {
+      value: "3",
+      label: "automated training phases",
+      source: "https://github.com/Yogendergodara/hydra-sensitive-data-detection#train",
+    }
+decisions:
+  - decision: One shared encoder with 7 heads, not 7 models.
+    why: The expensive encoder runs once per window; each head is a small span classifier on top. Adding a category means adding a head, not training another model.
+    tradeoff: Heads are built to the encoder's hidden size, so swapping the encoder means rebuilding them.
+  - decision: Each head scores spans, not single tokens.
+    why: Candidate spans of up to 8 tokens are scored from their start and end token representations, so results point to exact character offsets.
+    tradeoff: Candidate spans are capped at 8 tokens.
+  - decision: Train a keep/drop filter on Hydra's own mistakes.
+    why: Hydra runs on labelled data, each prediction is marked right or wrong, and 5 XGBoost keep/drop models learn which kinds of finding to drop.
+    tradeoff: If Hydra is biased, the filter can reinforce that bias.
+  - decision: Resolve cross-category overlaps by "higher score wins".
+    why: Two heads can flag the same span, for example PCI and finance. Keeping the higher-scoring one returns a single result per span.
+    tradeoff: The category label can be arbitrary, such as always PCI, even when finance fits better.
+stack: [PyTorch, HF Transformers, MuRIL, XGBoost, FastAPI, Docker, Python]
+limitations:
+  - Accuracy is not yet measured. The repo stores no evaluation results, so it makes no accuracy claim. Next step is an evaluation on a labelled held-out set.
+  - The XGBoost layer sees only span text, with no left or right context. Adding context-window features is the planned fix.
+  - One detection threshold covers all heads, and the encoder is frozen in phase 2. Per-head thresholds are planned.
+  - There are no automated tests yet.
+links:
+  github: https://github.com/Yogendergodara/hydra-sensitive-data-detection
+diagram: ./architecture.svg
+diagramAlt: Input text goes through sliding windows to a shared MuRIL encoder and 7 heads. An optional XGBoost gate and 5 span models run in parallel. Merge and dedupe, then optional keep/drop, give the findings.
+cover: ./cover.webp
+coverAlt: Hydra training dashboard with the banner "7 heads - PII, PCI, PHI, Finance, Conditional, Secrets, Custom" above the upload step for CSV or JSON training data.
+---

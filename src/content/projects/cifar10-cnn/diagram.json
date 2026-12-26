@@ -1,0 +1,68 @@
+﻿{
+  "boxes": [
+    {
+      "id": "data",
+      "label": "CIFAR-10 data",
+      "note": "5,000-image validation split held out",
+      "kind": "infra",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "train",
+      "label": "Train ResNet",
+      "note": "from scratch, 30 epochs on CPU",
+      "kind": "llm",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "calibrate",
+      "label": "Calibrate",
+      "note": "temp. scaling on validation set",
+      "kind": "code",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "evaluate",
+      "label": "Evaluate",
+      "note": "accuracy, F1, ECE, confusion matrix",
+      "kind": "verify",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "export",
+      "label": "ONNX export",
+      "note": "output parity check vs PyTorch",
+      "kind": "code",
+      "col": 4,
+      "row": 0
+    },
+    {
+      "id": "gate",
+      "label": "Release gate",
+      "note": "accuracy, ECE, class checks",
+      "kind": "verify",
+      "col": 5,
+      "row": 0
+    },
+    {
+      "id": "serve",
+      "label": "FastAPI + ONNX Runtime",
+      "note": "Docker, Prometheus /metrics",
+      "kind": "infra",
+      "col": 6,
+      "row": 0
+    }
+  ],
+  "edges": [
+    ["data", "train"],
+    ["train", "calibrate"],
+    ["calibrate", "evaluate"],
+    ["evaluate", "export"],
+    ["export", "gate"],
+    ["gate", "serve", "pass"]
+  ]
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "value": "2 edges",
+    "label": "smallest safe fix for scenario S2",
+    "source": "https://github.com/Yogendergodara/breachpath#the-30-second-story-scenario-s2",
+    "evidence": "`algo.maxFlow` says 2 edges are enough"
+  },
+  {
+    "value": "23/23",
+    "label": "business needs still work after the fix",
+    "source": "https://github.com/Yogendergodara/breachpath#screenshots",
+    "evidence": "max flow 0, BFS reaches no jewel, 23/23 needs ok, collateral 0."
+  },
+  {
+    "value": "0",
+    "label": "other users lose access (collateral, S2)",
+    "source": "https://github.com/Yogendergodara/breachpath#the-30-second-story-scenario-s2",
+    "evidence": "Collateral: 0 other people lose access."
+  },
+  {
+    "value": "7 of 7",
+    "label": "scenarios with a safe fix found (fast)",
+    "source": "https://github.com/Yogendergodara/breachpath#evaluation",
+    "evidence": "| **BreachPath (fast)** | 7 of 7 | **0** | **0** | 0.00 |"
+  },
+  {
+    "value": "8 scenarios",
+    "label": "scored against 4 baselines",
+    "source": "https://github.com/Yogendergodara/breachpath#screenshots",
+    "evidence": "BreachPath (fast and agent) against the four baselines on all 8 scenarios"
+  },
+  {
+    "value": "111.8 ms",
+    "label": "fast-mode p95, S1–S8 × 5, laptop",
+    "source": "https://github.com/Yogendergodara/breachpath#latency",
+    "evidence": "| NFR-L2 | fast mode `/analyze`, S1–S8 × 5 | p95 < 1 s | **p95 111.8 ms** | met |"
+  },
+  {
+    "value": "6",
+    "label": "business needs broken by B-disable across 8 scenarios",
+    "source": "https://github.com/Yogendergodara/breachpath#evaluation",
+    "evidence": "| B-disable | 4 of 7 | 6 | 0 | 1.00 |"
+  },
+  {
+    "value": "8",
+    "label": "permission kinds stored as one :ATTACK type",
+    "source": "https://github.com/Yogendergodara/breachpath#graph-data-model",
+    "evidence": "**Every edge is stored as one relationship type, `:ATTACK`.** The real meaning is in its property `kind`. Why: `algo.maxFlow` accepts exactly one relationship type."
+  },
+  {
+    "value": "8",
+    "label": "edge kinds (MEMBER_OF ... AUTHENTICATES_AS)",
+    "source": "https://github.com/Yogendergodara/breachpath#graph-data-model",
+    "evidence": "The 8 kinds:"
+  },
+  {
+    "value": "6 hops",
+    "label": "attack paths listed up to MAX_HOPS",
+    "source": "https://github.com/Yogendergodara/breachpath#cypher-queries-and-graph-algorithms-used",
+    "evidence": "every attack path to a jewel (up to `MAX_HOPS` = 6), shortest first"
+  },
+  {
+    "value": "8-hop",
+    "label": "S7 path beyond the 6-hop listing bound",
+    "source": "https://github.com/Yogendergodara/breachpath#graph-data-model",
+    "evidence": "| S7 | an 8-hop path beyond the 6-hop listing bound | completeness |"
+  },
+  {
+    "value": "12",
+    "label": "stale analysts lose access under the worse S8 cut",
+    "source": "https://github.com/Yogendergodara/breachpath#screenshots",
+    "evidence": "The first has collateral 0, the second would make 12 stale analysts lose access."
+  },
+  {
+    "value": "4",
+    "label": "write guards",
+    "source": "https://github.com/Yogendergodara/breachpath#code-tour-read-in-this-order",
+    "evidence": "sandbox, simulation, apply, and the four write guards."
+  },
+  {
+    "value": "6 simulations (4 for LLM)",
+    "label": "cap per incident",
+    "source": "https://github.com/Yogendergodara/breachpath#mcp-and-agents",
+    "evidence": "at most 3 sandboxes and 6 simulations per incident and 20 graphs in total. The LLM may use 4 of the 6 simulations"
+  },
+  {
+    "value": "not better",
+    "label": "agent column vs fast column in eval",
+    "source": "https://github.com/Yogendergodara/breachpath#evaluation",
+    "evidence": "**The agent column is not better than the fast column** in this table"
+  },
+  {
+    "value": "104.8 s",
+    "label": "one fresh agent run (target p50 < 45 s)",
+    "source": "https://github.com/Yogendergodara/breachpath#latency",
+    "evidence": "| NFR-L4 | agent mode, full incident | p50 < 45 s | cached LLM answers: **p50 3.8 s**. One fresh run with real LLM calls: **104.8 s** (Groq rate-limit retries;"
+  },
+  {
+    "value": "8 synthetic scenarios, one run each",
+    "label": "eval scale",
+    "source": "https://github.com/Yogendergodara/breachpath#evaluation",
+    "evidence": "**Scale:** 8 synthetic scenarios, one run each, free-tier models."
+  },
+  {
+    "value": "0 jewels listed by LLM",
+    "label": "one live S7 run, 2026-10-17",
+    "source": "https://github.com/Yogendergodara/breachpath#graph-guarantees-llm-chooses",
+    "evidence": "the model listed no jewel (`llm_jewels` empty), the notes said `LLM missed: db:s7-billing`, and the code BFS still reported `db:s7-billing`. One run, not a rate"
+  },
+  {
+    "value": "agent column older",
+    "label": "agent column run at commit 55daa16, not re-run",
+    "source": "https://github.com/Yogendergodara/breachpath#evaluation",
+    "evidence": "**The agent column is older than the code.** It was run at commit 55daa16."
+  },
+  {
+    "value": "no deny rules",
+    "label": "simplified permission model; one compromised identity per incident",
+    "source": "https://github.com/Yogendergodara/breachpath#limitations",
+    "evidence": "**A simplified permission model:** no deny rules, conditions, permission boundaries or resource policies; control is transitive. **One compromised identity per incident.**"
+  },
+  {
+    "value": "protected capacity",
+    "label": "each need protected with capacity above all removable edges",
+    "source": "https://github.com/Yogendergodara/breachpath#the-min-cut-idea-coregraphmincutpy",
+    "evidence": "Any cut that includes one costs more than all removable edges together"
+  }
+]

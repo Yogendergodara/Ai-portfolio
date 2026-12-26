@@ -1,0 +1,28 @@
+[
+  {
+    "id": "silver-medal",
+    "icon": "medal",
+    "title": "Silver Medal · Rank 108",
+    "detail": "HackerRank Orchestrate Hackathon, Sept 2026",
+    "link": "https://github.com/Yogendergodara/buy-or-wait-financial-agent"
+  },
+  {
+    "id": "oci",
+    "icon": "cloud",
+    "title": "OCI 2025 Certified Architect Associate",
+    "detail": "Oracle Cloud Infrastructure"
+  },
+  {
+    "id": "security-certs",
+    "icon": "shield",
+    "title": "Google Cybersecurity Certificate · Cisco Ethical Hacker",
+    "detail": "Cybersecurity certifications"
+  },
+  {
+    "id": "dsa",
+    "icon": "code",
+    "title": "400+ DSA problems solved",
+    "detail": "LeetCode 200+, GeeksforGeeks 200+",
+    "link": "https://leetcode.com/u/godarayogender362/"
+  }
+]

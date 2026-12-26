@@ -1,0 +1,78 @@
+{
+  "boxes": [
+    {
+      "id": "leak",
+      "label": "Leaked key",
+      "note": "Stolen identity, e.g. user:ravi",
+      "kind": "human",
+      "col": 0,
+      "row": 0.5
+    },
+    {
+      "id": "paths",
+      "label": "Find paths and jewels",
+      "note": "Cypher paths to 6 hops; BFS has no limit",
+      "kind": "code",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "agents",
+      "label": "Investigator and Planner",
+      "note": "LLM picks tools, then a verified cut",
+      "kind": "llm",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "mincut",
+      "label": "Min-cut",
+      "note": "algo.maxFlow; business edges protected",
+      "kind": "code",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "sandbox",
+      "label": "Sandbox copy",
+      "note": "Executor removes the cut edges in a copy",
+      "kind": "code",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "verify",
+      "label": "Verifier",
+      "note": "Max flow 0, no jewel reached, needs ok",
+      "kind": "verify",
+      "col": 4,
+      "row": 0
+    },
+    {
+      "id": "report",
+      "label": "Reporter",
+      "note": "LLM writes, code checks every id",
+      "kind": "llm",
+      "col": 5,
+      "row": 0.5
+    },
+    {
+      "id": "falkor",
+      "label": "FalkorDB",
+      "note": "Baseline and sandbox graphs, jobs, state",
+      "kind": "infra",
+      "col": 3,
+      "row": 1
+    }
+  ],
+  "edges": [
+    ["leak", "paths"],
+    ["agents", "paths", "tools via MCP"],
+    ["paths", "mincut"],
+    ["agents", "mincut"],
+    ["mincut", "sandbox"],
+    ["sandbox", "verify"],
+    ["verify", "report"],
+    ["sandbox", "falkor", "GRAPH.COPY"]
+  ]
+}

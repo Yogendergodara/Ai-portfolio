@@ -1,0 +1,75 @@
+---
+title: Campaign Budget Agent
+tagline: Decides which ads to fund for 30 campaigns, with Python owning every number.
+kind: hackathon
+badges: [hackathon]
+event: HackerRank Orchestrate, Dec 2026
+date: 2026-12-20
+order: 1
+featured: true
+role: "Built the offline batch agent: decision engine, validated LLM narrative layer, independent evaluator and 335 tests."
+problem: >-
+  A marketing agency runs ads for 30 clients, each with a fixed budget, one metric to improve and one limit that must hold. For 500 review-day requests the agent must say which ads to fund, where and how much, using only evidence reported on or before the decision date.
+whyHard:
+  - "Results arrive at different times: one ad has the most clicks, another more confirmed outcomes, a third market is still reporting."
+  - A pending count is null and must never be funded, while a measured zero is a real result. Mixing them funds an ad on no evidence.
+  - Every request has an as_of date, so no row reported after it may reach any later module.
+  - Ten question families share one pipeline, from plain allocation to priced test proposals.
+metrics:
+  - {
+      value: "335",
+      label: "tests passing",
+      source: "https://github.com/Yogendergodara/campaign-budget-agent#9-testing",
+      highlight: true,
+    }
+  - {
+      value: "500 PASS",
+      label: "independent evaluator, 0 WARN, 0 FAIL",
+      source: "https://github.com/Yogendergodara/campaign-budget-agent#8-the-evaluator",
+      highlight: true,
+    }
+  - {
+      value: "$0.00",
+      label: "estimated cost of the 500-request run",
+      source: "https://github.com/Yogendergodara/campaign-budget-agent#10-results-cost-and-known-limitations",
+      highlight: true,
+    }
+  - {
+      value: "37/37",
+      label: "worked sample plans matched exactly",
+      source: "https://github.com/Yogendergodara/campaign-budget-agent#8-the-evaluator",
+    }
+  - {
+      value: "553,380",
+      label: "tokens for the whole run",
+      source: "https://github.com/Yogendergodara/campaign-budget-agent#10-results-cost-and-known-limitations",
+    }
+decisions:
+  - decision: Python decides every number; the LLM only writes text.
+    why: A wrong number becomes a unit-testable bug, not a hallucination. The LLM gets a fact pack and may use only its numbers and ids; a validator rejects text crediting elements the pack does not.
+    tradeoff: Rationale text is bounded by the fact pack, and model text is not reproducible across providers or days.
+  - decision: An independent evaluator re-derives every plan from raw rows.
+    why: It reuses only the data loader, so a bug cannot hide by being wrong in the same way twice. It checks contract, evidence, re-computation, decision and the 37 samples.
+    tradeoff: The rules live in two code paths that must both be kept right.
+  - decision: Missing is null, never zero; unfunded money stays unallocated.
+    why: Funding an ad on a pending count is the most common way to spend on no evidence. A gate demands confirmed primary and secondary metrics inside the limit.
+    tradeoff: Budget is deliberately left unspent when evidence is missing, pending or breaks a limit.
+  - decision: At most one LLM call per case, cached by prompt, on a free tier.
+    why: It keeps the run at $0.00 and repeatable. A rerun with the same cache gives the same file.
+    tradeoff: 224 cases keep template text by choice, because the free-tier quota cannot cover every family.
+stack:
+  - Python 3.11
+  - SQLite
+  - Groq (gpt-oss-120b/20b)
+  - OpenAI-compatible client
+  - Pydantic
+  - pytest
+limitations:
+  - 224 cases use template text by choice and 9 more got no accepted LLM answer before the quota cut-off. Their numbers come from the same code; only the prose differs.
+  - Image and video descriptions were skipped because the vision route was unavailable (Groq 403, Mistral 402). Creative text uses copy and video segment metrics.
+  - The free-tier daily token quota is the practical throughput limit for LLM-written text.
+links:
+  github: https://github.com/Yogendergodara/campaign-budget-agent
+diagram: ./architecture.svg
+diagramAlt: Requests and SQLite data feed a spec parser and a read-only evidence store, which feed a pure-Python decision engine. Its numbers and a fact pack go to the assembler and the narrative LLM; the evaluator re-checks output.csv.
+---

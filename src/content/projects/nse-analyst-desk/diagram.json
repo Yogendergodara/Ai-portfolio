@@ -1,0 +1,68 @@
+{
+  "boxes": [
+    {
+      "id": "universe",
+      "label": "500 NSE symbols",
+      "note": "mock adapter, synthetic data",
+      "kind": "infra",
+      "col": 0,
+      "row": 0.5
+    },
+    {
+      "id": "screen",
+      "label": "Screen + rank",
+      "note": "500 → 50 → 15, no LLM",
+      "kind": "code",
+      "col": 1,
+      "row": 0.5
+    },
+    {
+      "id": "evidence",
+      "label": "Evidence pack",
+      "note": "~1.5 KB of facts, each with an ID",
+      "kind": "code",
+      "col": 2,
+      "row": 0.5
+    },
+    {
+      "id": "analysts",
+      "label": "5 LLM analysts",
+      "note": "cite fact IDs; scores stay in code",
+      "kind": "llm",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "validator",
+      "label": "Validator",
+      "note": "drops uncited claims and off-table numbers",
+      "kind": "verify",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "chief",
+      "label": "Chief",
+      "note": "code fuses scores; LLM writes the thesis",
+      "kind": "code",
+      "col": 4,
+      "row": 0
+    },
+    {
+      "id": "top10",
+      "label": "Top 10",
+      "note": "advisory only; CI test bars orders",
+      "kind": "verify",
+      "col": 4,
+      "row": 1
+    }
+  ],
+  "edges": [
+    ["universe", "screen"],
+    ["screen", "evidence", "top 15"],
+    ["evidence", "analysts"],
+    ["analysts", "validator"],
+    ["validator", "chief"],
+    ["chief", "top10"]
+  ]
+}

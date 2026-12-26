@@ -1,0 +1,98 @@
+[
+  {
+    "value": "Rank 108",
+    "label": "Silver Medal, HackerRank Orchestrate (metric)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent",
+    "evidence": "Silver Medal (rank 108"
+  },
+  {
+    "value": "107",
+    "label": "tests passing, offline, no API key (metric)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
+    "evidence": "python -m pytest            # 107 tests, ~1 s, offline, no API key needed"
+  },
+  {
+    "value": "20/25",
+    "label": "status exact match, offline, n=25 (metric)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
+    "evidence": "| `affordability_status` | 20/25 |"
+  },
+  {
+    "value": "4/25",
+    "label": "safe-amount exact match, offline, n=25 (metric)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
+    "evidence": "| `amount_safe_to_pay` | 4/25 |"
+  },
+  {
+    "value": "250",
+    "label": "requests answered, one CSV row each (metric)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#quick-start-with-docker",
+    "evidence": "# -> out/output.csv (250 rows)"
+  },
+  {
+    "value": "12",
+    "label": "output guardrails per row (metric)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#how-it-works",
+    "evidence": "Runs 12 output guardrails. A row that fails any of them is replaced with the safest valid row."
+  },
+  {
+    "value": "250",
+    "label": "requests in the problem text",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#quick-start-with-docker",
+    "evidence": "# -> out/output.csv (250 rows)"
+  },
+  {
+    "value": "90-day",
+    "label": "forecast window (problem)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#how-it-works",
+    "evidence": "then projects the balance day by day over the 90-day forecast window."
+  },
+  {
+    "value": "16",
+    "label": "blank-amount events read from images (whyHard, diagram)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#how-it-works",
+    "evidence": "Reads the missing amount for each of the 16 blank-amount events from its linked image."
+  },
+  {
+    "value": "5 of 250",
+    "label": "rows differed in one cold run at temperature=0 (whyHard)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#known-limitations",
+    "evidence": "in one measured cold run, 5 of 250 rows came out differently because the model extracted different claims, even at `temperature=0`."
+  },
+  {
+    "value": "11 of 250",
+    "label": "rows where offline mode differs from the committed output (decision 1, limitation 2)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#known-limitations",
+    "evidence": "Offline mode gives a different result on 11 of the 250 rows."
+  },
+  {
+    "value": "roughly 730",
+    "label": "model calls in a cold-cache full run (decision 4)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#run-modes-and-configuration",
+    "evidence": "On a cold cache, a full run makes roughly 730 model calls (about 45 minutes at `RPM_BUDGET=30`)."
+  },
+  {
+    "value": "6-key",
+    "label": "plan ranking order (decision 3)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#how-it-works",
+    "evidence": "searches for spending changes, and ranks plans by the spec's 6-key order."
+  },
+  {
+    "value": "4 of 25 / about 9%",
+    "label": "safe amount exact rows; average overshoot (limitation 1)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#known-limitations",
+    "evidence": "is exact on only 4 of the 25 labelled rows.** The balance curve has the right shape (its lowest point falls 1–4 days before the next salary in every labelled row), but its values run about 9% too high on average."
+  },
+  {
+    "value": "Python 3.13+ / 3.12",
+    "label": "package named `code` breaks debugger on 3.13+; Docker uses 3.12 (limitation 3)",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#known-limitations",
+    "evidence": "on Python 3.13+ the debugger (`pdb` / `breakpoint()`) can't be imported. `pytest.ini` disables pytest's debugger plugin so the tests still run, but `--pdb` isn't available. Use Python 3.12 (as the Docker image does) if you need the debugger."
+  },
+  {
+    "value": "no number",
+    "label": "decision 1/2/3 rationale (no CoT over arithmetic; auditor flags only, no revise loop; 6-level ranking as pure comparator): qualitative, from docs",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent/blob/main/docs/ARCHITECTURE_PATTERNS.md",
+    "evidence": "Chain-of-thought over currency arithmetic is exactly how you lose exact match."
+  }
+]

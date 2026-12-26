@@ -1,0 +1,65 @@
+[
+  {
+    "value": "500 → 10",
+    "label": "symbols narrowed over 4 stages",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk#the-core-idea",
+    "evidence": "500 symbols ──rule screen──▶ 50 ──factor + ML rank──▶ 15 ──LLM analysts──▶ Chief ──▶ Top 10"
+  },
+  {
+    "value": "5 + 1",
+    "label": "analyst agents + one chief",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk#layout",
+    "evidence": "agents/       5 analysts, chief, orchestrator (asyncio, not LangGraph)",
+    "manual": "the 1 is \"chief\" in the quoted line"
+  },
+  {
+    "value": "CI-enforced",
+    "label": "no order-placement path can merge",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/backend/tests/test_architecture.py",
+    "evidence": "Spec NFR-506: advisory only is enforced by CI, not by convention.",
+    "manual": "qualitative: no number; the architecture test is a required CI gate"
+  },
+  {
+    "value": "2 / 11",
+    "label": "MCP servers / tool domains",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk#layout",
+    "evidence": "mcp_servers/  two servers (alphadesk-data read-only, alphadesk-desk stateful), 11 tool domains  (MCP protocol)",
+    "manual": "the 2 is spelled \"two servers\" in the quoted line"
+  },
+  {
+    "value": "1,000",
+    "label": "labelled outcomes before ML trains",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk#known-limitations",
+    "evidence": "it refuses to train below 1,000 labelled outcomes, so Stage 2 runs on the factor composite until real history accumulates."
+  },
+  {
+    "value": "~1.5 KB",
+    "label": "evidence pack per agent (decision 1)",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk#the-core-idea",
+    "evidence": "only a ~1.5 KB Evidence Pack of pre-computed facts, each with an ID."
+  },
+  {
+    "value": "2%",
+    "label": "validator number tolerance (decision 1)",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/backend/alphadesk/algo/validator.py",
+    "evidence": "TOLERANCE = 0.02  # 2% — allows honest rounding in prose, not invented figures"
+  },
+  {
+    "value": "15",
+    "label": "stocks the LLM analysts read (whyHard, diagramAlt)",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk#the-core-idea",
+    "evidence": "500 symbols ──rule screen──▶ 50 ──factor + ML rank──▶ 15 ──LLM analysts──▶ Chief ──▶ Top 10"
+  },
+  {
+    "value": "eleven",
+    "label": "servers in the earlier MCP design (decision 4)",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/backend/alphadesk/mcp_servers/registry.py",
+    "evidence": "An earlier version of this file declared eleven servers, one per domain."
+  },
+  {
+    "value": "synthetic",
+    "label": "market data is a mock NSE adapter (limitation 1)",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk#known-limitations",
+    "evidence": "The mock adapter is internally consistent (real betas, correlations, volatility clustering) but it is not the NSE."
+  }
+]

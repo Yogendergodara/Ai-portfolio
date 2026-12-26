@@ -1,0 +1,86 @@
+[
+  {
+    "value": "7",
+    "label": "detection heads on one encoder",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    "evidence": "One encoder (MuRIL Large, 1024-d) + **7 fixed span heads** (pii, pci, phi, finance, conditional, secrets, custom)."
+  },
+  {
+    "value": "1024-d",
+    "label": "shared MuRIL Large encoder",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    "evidence": "One encoder (MuRIL Large, 1024-d) + **7 fixed span heads** (pii, pci, phi, finance, conditional, secrets, custom)."
+  },
+  {
+    "value": "11",
+    "label": "XGBoost models in the optional layer",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#optional-second-stage-approach-3-with-xgboost",
+    "evidence": "To cut false positives, detections can go through a layer of 11 small XGBoost models:"
+  },
+  {
+    "value": "11",
+    "label": "Indian languages in phase-1 training",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#training-pipeline",
+    "evidence": "| **1** | Train the encoder and all 7 heads, one language after another | [Naamapadam](https://huggingface.co/datasets/ai4bharat/naamapadam) Indic NER, 11 languages |"
+  },
+  {
+    "value": "3",
+    "label": "automated training phases",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#train",
+    "evidence": "python run_auto_train.py                 # Phase 1 + 2 + 3"
+  },
+  {
+    "value": "8",
+    "label": "max tokens per candidate span (decision 2)",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#architecture",
+    "evidence": "Each head scores candidate spans (up to 8 tokens) using their start and end"
+  },
+  {
+    "value": "5",
+    "label": "XGBoost keep/drop models (decision 3, diagram)",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#optional-second-stage-approach-3-with-xgboost",
+    "evidence": "5 keep/drop models<br/>keep or drop each finding"
+  },
+  {
+    "value": "5",
+    "label": "XGBoost span models, one per head (diagram)",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#optional-second-stage-approach-3-with-xgboost",
+    "evidence": "P[5 XGBoost span models<br/>one per head]"
+  },
+  {
+    "value": "claim",
+    "label": "limitation: accuracy not measured, no stored evaluation results",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#status-and-limitations",
+    "evidence": "**Accuracy is not yet measured.** The repository has no stored evaluation results, so it makes no"
+  },
+  {
+    "value": "claim",
+    "label": "limitation: no automated tests",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection#status-and-limitations",
+    "evidence": "There are no automated tests yet."
+  },
+  {
+    "value": "claim",
+    "label": "limitation: XGBoost sees span text only, no context",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    "evidence": "span features use only the span text (and hydra_score, category). No left/right context."
+  },
+  {
+    "value": "claim",
+    "label": "limitation: single threshold for all heads; encoder frozen in phase 2",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    "evidence": "**Single threshold for all heads** | One detection threshold for Hydra (and one for XGBoost parallel)."
+  },
+  {
+    "value": "claim",
+    "label": "decision 4: cross-category dedupe, higher score wins; PCI vs finance example",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    "evidence": "when two heads flag the same span (e.g. PCI vs finance), we keep the one with higher score."
+  },
+  {
+    "value": "claim",
+    "label": "decision 3 trade-off: keep/drop can reinforce Hydra bias",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    "evidence": "If Hydra is biased, keep_drop can reinforce that bias."
+  }
+]

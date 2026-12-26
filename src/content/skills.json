@@ -1,0 +1,44 @@
+[
+  {
+    "id": "agentic-ai",
+    "title": "Agentic AI & LLMs",
+    "items": [
+      "Multi-agent systems",
+      "LangGraph",
+      "MCP",
+      "RAG",
+      "pgvector",
+      "Prompt & tool design",
+      "LLM evaluation"
+    ]
+  },
+  {
+    "id": "ml-dl",
+    "title": "ML / Deep Learning",
+    "items": [
+      "PyTorch",
+      "TensorFlow/Keras",
+      "Transformers",
+      "NER",
+      "QLoRA fine-tuning",
+      "XGBoost",
+      "Model calibration",
+      "ONNX"
+    ]
+  },
+  {
+    "id": "vision",
+    "title": "Computer Vision",
+    "items": ["YOLO", "Object tracking", "Vision-language models"]
+  },
+  {
+    "id": "backend",
+    "title": "Backend",
+    "items": ["Python", "FastAPI", "REST/WebSocket", "PostgreSQL", "Redis", "Java", "Spring Boot"]
+  },
+  {
+    "id": "devops",
+    "title": "DevOps & Cloud",
+    "items": ["Docker", "GitHub Actions", "Oracle Cloud (OCI)", "Linux", "pytest"]
+  }
+]

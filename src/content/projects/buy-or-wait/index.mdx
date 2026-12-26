@@ -1,0 +1,81 @@
+---
+title: Buy or Wait
+tagline: "Decides if you can safely afford a purchase: pay now, split it, wait or skip."
+kind: hackathon
+badges: [silver-medal, hackathon]
+event: HackerRank Orchestrate, Sept 2026
+date: 2026-09-13
+order: 4
+featured: false
+role: Built the LangGraph agent, deterministic solver, 12 output guardrails, test suite and Docker setup.
+problem: >-
+  For 250 requests, the agent must say how much a user can safely pay today and how to pay: in full, partly, in instalments, wait or skip. It reads balances, bills, multilingual messages and scanned images, yet every amount, date and plan must be exact and hold over a 90-day forecast.
+whyHard:
+  - Messages can carry prompt injection, so a guard screens each one and the claim schema has no action words.
+  - A wrong safe amount flows into the status, method, plan and explanation fields of the same row.
+  - 16 events have a blank amount that only a linked image shows, so a vision model has to read it.
+  - "Model output varies: in one cold run, 5 of 250 rows came out differently even at temperature=0."
+metrics:
+  - {
+      value: "Rank 108",
+      label: "Silver Medal, HackerRank Orchestrate",
+      source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent",
+      highlight: true,
+    }
+  - {
+      value: "107",
+      label: "tests passing, offline, no API key",
+      source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
+      highlight: true,
+    }
+  - {
+      value: "20/25",
+      label: "status exact match, offline, n=25",
+      source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
+      highlight: true,
+    }
+  - {
+      value: "4/25",
+      label: "safe-amount exact match, offline, n=25",
+      source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
+    }
+  - {
+      value: "250",
+      label: "requests answered, one CSV row each",
+      source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent#quick-start-with-docker",
+    }
+  - {
+      value: "12",
+      label: "output guardrails per row",
+      source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent#how-it-works",
+    }
+decisions:
+  - decision: The LLM reads evidence; deterministic Python computes every number.
+    why: Chain-of-thought over currency arithmetic loses exact match. All 250 rows can be produced with no model and no API key.
+    tradeoff: Offline mode ignores messages and estimates blank amounts; it differs from the LLM run on 11 of 250 rows.
+  - decision: The auditor LLM may veto a row but never edit a number.
+    why: Unbounded self-revision would break determinism. A row that fails a guardrail is replaced with the safest valid row.
+    tradeoff: A fallback row is safe but generic, not a repaired answer.
+  - decision: Rank plans with the spec's 6-key order in code, not with an LLM.
+    why: The order is fully specified, so an LLM-written plan would swap a proven rule for nondeterminism.
+    tradeoff: Only enumerated legal plans are considered; the agent never invents one outside the rules.
+  - decision: Cache every model response on disk, keyed by a hash of its input.
+    why: A warm cache makes re-runs free, offline and identical. A cold full run makes roughly 730 model calls.
+    tradeoff: The cache is gitignored, so the committed output.csv can't be reproduced from a fresh clone.
+stack:
+  - Python
+  - LangGraph
+  - Mistral ministral-14b
+  - Gemini 2.5 Flash
+  - OpenRouter
+  - pytest
+  - Docker
+limitations:
+  - The safe amount is exact on only 4 of 25 labelled rows and runs about 9% high on average; five investigations did not close the gap.
+  - The committed output.csv came from a warm cache that is not in the repo; offline mode differs on 11 of 250 rows.
+  - The package is named `code`, a built-in Python module, so the debugger breaks on Python 3.13+; the Docker image uses 3.12.
+links:
+  github: https://github.com/Yogendergodara/buy-or-wait-financial-agent
+diagram: ./architecture.svg
+diagramAlt: Each request is ingested, then guard, extractor and resolver turn messages into typed claims while vision reads 16 blank amounts. Code projects a 90-day balance, the solver picks the safe amount and ranked plan, and the verifier and auditor check the row.
+---

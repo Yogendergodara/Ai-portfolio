@@ -1,0 +1,78 @@
+{
+  "boxes": [
+    {
+      "id": "ingest",
+      "label": "Ingest",
+      "note": "250 requests, FX converted",
+      "kind": "code",
+      "col": 0,
+      "row": 0.5
+    },
+    {
+      "id": "text",
+      "label": "Guard, extract, resolve",
+      "note": "messages become typed claims",
+      "kind": "llm",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "vision",
+      "label": "Vision",
+      "note": "reads 16 blank amounts",
+      "kind": "llm",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "proj",
+      "label": "Projection",
+      "note": "90-day balance, day by day",
+      "kind": "code",
+      "col": 2,
+      "row": 0.5
+    },
+    {
+      "id": "solver",
+      "label": "Solver",
+      "note": "safe amount, date, ranking",
+      "kind": "code",
+      "col": 3,
+      "row": 0.5
+    },
+    {
+      "id": "format",
+      "label": "Formatter",
+      "note": "plan strings, templates",
+      "kind": "code",
+      "col": 4,
+      "row": 0.5
+    },
+    {
+      "id": "verify",
+      "label": "Verifier",
+      "note": "12 guardrails, else safe row",
+      "kind": "verify",
+      "col": 5,
+      "row": 0.5
+    },
+    {
+      "id": "audit",
+      "label": "Auditor",
+      "note": "may veto, never edits",
+      "kind": "llm",
+      "col": 6,
+      "row": 0.5
+    }
+  ],
+  "edges": [
+    ["ingest", "text"],
+    ["ingest", "vision"],
+    ["text", "proj", "claims"],
+    ["vision", "proj", "amounts"],
+    ["proj", "solver"],
+    ["solver", "format"],
+    ["format", "verify"],
+    ["verify", "audit", "row"]
+  ]
+}

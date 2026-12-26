@@ -1,0 +1,80 @@
+[
+  {
+    "value": "335",
+    "label": "tests passing",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#9-testing",
+    "evidence": "335 tests, about 16 seconds, no network and no key required."
+  },
+  {
+    "value": "500 PASS",
+    "label": "independent evaluator, 0 WARN, 0 FAIL",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#8-the-evaluator",
+    "evidence": "Result on the submitted file: **500 PASS, 0 WARN, 0 FAIL**, and 37/37 on L4."
+  },
+  {
+    "value": "$0.00",
+    "label": "estimated cost of the 500-request run",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#10-results-cost-and-known-limitations",
+    "evidence": "| Estimated cost | $0.00 (free tier) |"
+  },
+  {
+    "value": "37/37",
+    "label": "worked sample plans matched exactly",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#8-the-evaluator",
+    "evidence": "Result on the submitted file: **500 PASS, 0 WARN, 0 FAIL**, and 37/37 on L4."
+  },
+  {
+    "value": "553,380",
+    "label": "tokens for the whole run",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#10-results-cost-and-known-limitations",
+    "evidence": "| Tokens | 457,186 in / 96,194 out = 553,380 (about 1,107 per request) |"
+  },
+  {
+    "value": "30 clients",
+    "label": "problem: agency clients",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#1-the-problem-and-the-use-case",
+    "evidence": "A marketing agency runs ads for 30 clients. Each client has a fixed remaining budget,"
+  },
+  {
+    "value": "500",
+    "label": "problem: requests",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#1-the-problem-and-the-use-case",
+    "evidence": "For each of the 500 requests the agent answers the question a budget owner asks on review day:"
+  },
+  {
+    "value": "Ten",
+    "label": "whyHard: question families",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#the-ten-kinds-of-question",
+    "evidence": "The requests fall into ten families, detected from the question text:"
+  },
+  {
+    "value": "null vs 0",
+    "label": "whyHard/decision: pending vs measured zero",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#2-why-we-built-it-this-way",
+    "evidence": "A pending count is `null` and is never funded. A measured zero is `0`. Mixing them up is the most common way to fund an ad on no evidence."
+  },
+  {
+    "value": "224",
+    "label": "limitation/decision: cases with template text by choice",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#10-results-cost-and-known-limitations",
+    "evidence": "**224 cases use template text by choice** (families `ALLOCATE`, `CAPACITY`, `SINGLE_BLOCK`), and **9 more** (7 `CREDIT_EDIT`, 2 `PLACEMENT_REVIEW`)"
+  },
+  {
+    "value": "9",
+    "label": "limitation: cases with no accepted LLM answer before quota cut-off",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#10-results-cost-and-known-limitations",
+    "evidence": "and **9 more** (7 `CREDIT_EDIT`, 2 `PLACEMENT_REVIEW`) got no accepted LLM answer before the free-tier quota and deadline cut-off."
+  },
+  {
+    "value": "403 / 402",
+    "label": "limitation: vision route unavailable",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#10-results-cost-and-known-limitations",
+    "evidence": "The vision route was unavailable (Groq returned 403 for the vision model, Mistral 402)."
+  },
+  {
+    "value": "one call per case",
+    "label": "decision: at most one LLM call per case, cached",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent#2-why-we-built-it-this-way",
+    "evidence": "One LLM call per case at most, cached by prompt, run on a free tier."
+  }
+]

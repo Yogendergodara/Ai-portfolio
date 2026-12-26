@@ -1,0 +1,78 @@
+---
+title: CIFAR-10 CNN
+tagline: A ResNet trained on CPU, calibrated, exported to ONNX and served as a tested API.
+kind: personal
+badges: []
+date: 2026-10-14
+order: 7
+featured: false
+role: Built the ResNet from scratch in PyTorch, plus training, calibration, ONNX export, release gate, serving and tests.
+problem: >-
+  A CIFAR-10 classifier that prints one accuracy number is not ready to ship: its confidence can be wrong, the exported model can differ from the trained one, and nothing stops a worse model from replacing a better one. This pipeline trains a ResNet on CPU, calibrates it, exports it with a parity check, gates the release and serves it from a container.
+whyHard:
+  - "Training on a CPU only: a 0.31M-parameter ResNet takes about 45 minutes for 30 epochs."
+  - 'Raw confidence was off: ECE was 0.098 before calibration, so "90% sure" could not be trusted.'
+  - The ONNX export must match PyTorch, or the model that is served differs from the one that was tested.
+  - A new model must not win on average while one class gets worse, so the gate caps any class drop at 2 points.
+metrics:
+  - {
+      value: "86.44%",
+      label: "test accuracy (10,000 images)",
+      source: "https://github.com/Yogendergodara/Cnn_Models#results",
+      highlight: true,
+    }
+  - {
+      value: "0.098 → 0.0086",
+      label: "ECE before → after temp. scaling",
+      source: "https://github.com/Yogendergodara/Cnn_Models#results",
+      highlight: true,
+    }
+  - {
+      value: "~45 min",
+      label: "CPU training, 30 epochs",
+      source: "https://github.com/Yogendergodara/Cnn_Models#results",
+      highlight: true,
+    }
+  - {
+      value: "~0.31M",
+      label: "ResNet parameters",
+      source: "https://github.com/Yogendergodara/Cnn_Models#results",
+    }
+  - {
+      value: "0.864",
+      label: "macro F1 on the test set",
+      source: "https://github.com/Yogendergodara/Cnn_Models#results",
+    }
+decisions:
+  - decision: Calibrate with temperature scaling on a held-out validation set.
+    why: One fitted temperature (0.64) cut ECE from 0.098 to 0.0086, about 11× lower, so a stated confidence matches how often the model is right.
+    tradeoff: One scalar fixes confidence only, not the weak classes. It needs a 5,000-image validation split held out of training.
+  - decision: Export to ONNX with a parity check; serve on ONNX Runtime only.
+    why: The export compares its outputs with PyTorch before saving. The serving image has no PyTorch, so it stays small.
+    tradeoff: Two exported files to keep in step (model.onnx, model.pt2), and weights are not in git, so a run must be copied in first.
+  - decision: Block releases with a gate script.
+    why: check_release.py rejects a model unless accuracy ≥ 85%, ECE ≤ 0.05, the exported files exist and no class drops over 2 points.
+    tradeoff: The thresholds are fixed numbers, and the per-class check only runs when a baseline run is passed with --baseline.
+  - decision: Serve with the fitted temperature and flip augmentation, and flag low confidence.
+    why: Serving uses the same temperature and flip averaging as evaluation, so served accuracy matches the report. Under 50% confidence goes to human review.
+    tradeoff: The 50% cutoff is a fixed constant in the API, and the repo has no human-review step behind the flag.
+stack:
+  - PyTorch
+  - ONNX Runtime
+  - FastAPI
+  - Prometheus
+  - Docker
+  - Python
+  - pytest
+  - GitHub Actions
+limitations:
+  - Cat is the weakest class at 70.4% test accuracy, then bird at 77.6%. Both are often confused with other animals.
+  - The result is the small CPU model. A ResNet-18 config is included but was not trained to completion here.
+  - Model weights are not stored in git. Train a run, or copy one into runs/best_model/, before serving.
+links:
+  github: https://github.com/Yogendergodara/Cnn_Models
+diagram: ./architecture.svg
+diagramAlt: "Flow left to right: CIFAR-10 data, ResNet training, temperature-scaling calibration, evaluation, ONNX export with a parity check, a release gate, then a FastAPI and ONNX Runtime Docker service with Prometheus metrics."
+cover: ./cover.webp
+coverAlt: "Training curves over 30 epochs: loss falls from about 2.2 to about 1.2 on train and to about 0.5 on validation; validation accuracy reaches about 0.86."
+---
