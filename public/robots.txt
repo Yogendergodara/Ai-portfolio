@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yogendergodara.vercel.app/sitemap-index.xml

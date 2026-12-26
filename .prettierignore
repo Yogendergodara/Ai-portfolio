@@ -1,0 +1,12 @@
+dist/
+.astro/
+.vercel/
+.lighthouseci/
+node_modules/
+pnpm-lock.yaml
+public/
+# planning documents keep their hand-aligned tables
+docs/
+README.md
+TASK.md
+PROMPTS.md

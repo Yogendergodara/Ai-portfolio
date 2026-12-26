@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+/* Self-hosted fonts (files in public/fonts/, latin subset). */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/inter-variable-latin.woff2") format("woff2-variations");
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("/fonts/jetbrains-mono-variable-latin.woff2") format("woff2-variations");
+}
+
+/* `inline` is required: these tokens point at other CSS variables (--bg, ...) that change per theme. */
+@theme inline {
+  --font-sans: "Inter Variable", "Inter Fallback", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+}
+
+:root,
+[data-theme="dark"] {
+  --bg: #070b14;
+  --surface: #0e1424;
+  --surface-2: #151d31;
+  --border: #1e2840;
+  --text: #e8ecf4;
+  --muted: #9aa4b8;
+  --subtle: #6b7489;
+  --accent: #22d3ee;
+  --accent-2: #a78bfa;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --danger: #fb7185;
+  --glow: 0 0 0 1px rgb(34 211 238 / 0.35), 0 8px 40px -12px rgb(34 211 238 / 0.35);
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f6f8fc;
+  --surface-2: #eef2f8;
+  --border: #e2e8f0;
+  --text: #0b1220;
+  --muted: #475569;
+  --subtle: #64748b;
+  --accent: #0e7490;
+  --accent-2: #6d28d9;
+  --success: #047857;
+  --warning: #b45309;
+  --danger: #be123c;
+  --glow: 0 0 0 1px rgb(14 116 144 / 0.3), 0 8px 30px -12px rgb(14 116 144 / 0.25);
+  color-scheme: light;
+}
+
+/* Metric-matched fallback: no layout shift when Inter loads (values re-checked in phase 6). */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial");
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@view-transition {
+  navigation: auto; /* native cross-document page transitions, zero JS */
+}
+
+/* Two separate rules on purpose: in one selector list, a browser that does not know
+   ::view-transition-group would drop the whole rule, including the `*` part. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+body {
+  min-height: 100dvh;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -1,0 +1,37 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href="/fonts/inter-variable-latin.woff2"
+      crossorigin
+    />
+    <meta name="generator" content={Astro.generator} />
+    <!-- No-flash theme: runs before first paint. -->
+    <script is:inline>
+      document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "dark";
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
