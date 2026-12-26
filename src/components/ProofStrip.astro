@@ -1,17 +1,17 @@
 ---
-// Four numbers, each linked to where it can be checked. 2×2 on phones, one row from 768 px.
+// Three numbers in one row, each linked to where it can be checked.
 import type { ProofStat } from "../data/site";
 import { ui } from "../data/site";
 import CountValue from "./CountValue.astro";
 
 interface Props {
-  stats: [ProofStat, ProofStat, ProofStat, ProofStat];
+  stats: [ProofStat, ProofStat, ProofStat];
 }
 const { stats } = Astro.props;
 ---
 
 <section class="container-page" aria-label={ui.proofLabel}>
-  <ul class="grid grid-cols-2 gap-3 md:grid-cols-4">
+  <ul class="grid grid-cols-3 gap-3 md:gap-4">
     {stats.map((stat) => (
       <li class="min-w-0">
         <a
@@ -19,7 +19,7 @@ const { stats } = Astro.props;
           target="_blank"
           rel="noopener noreferrer"
           title={`Source: ${stat.source}`}
-          class="btn bg-surface border-border hover:border-accent rounded-card flex h-full flex-col gap-2 border p-4 md:p-5"
+          class="btn bg-surface border-border hover:border-accent rounded-card flex h-full flex-col gap-2 border p-3 md:p-5"
         >
           <span class="flex">
             <CountValue value={stat.value} class="text-stat" />

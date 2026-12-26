@@ -1,5 +1,6 @@
 ---
 import { site, ui } from "../data/site";
+import MotionToggle from "./MotionToggle.astro";
 
 const year = new Date().getFullYear(); // build time
 ---
@@ -10,6 +11,7 @@ const year = new Date().getFullYear(); // build time
       © {year} {site.name}
     </p>
     <p class="flex flex-wrap items-center gap-x-4">
+      <MotionToggle />
       <span>{ui.builtWith}</span>
       <a
         href={site.links.source}

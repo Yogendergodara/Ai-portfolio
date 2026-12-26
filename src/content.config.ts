@@ -53,6 +53,11 @@ const projects = defineCollection({
         cover: image().optional(), // screenshot for the card
         coverAlt: z.string().max(200).optional(),
         // More real UI screenshots for the case study (the cover is shown there too).
+        // What the project is, for the hero radar; every tag has a quote in scripts/source-evidence/.
+        areas: z
+          .array(z.enum(["agents", "evals", "cv", "ml", "mlops"]))
+          .min(1)
+          .max(4),
         screenshots: z
           .array(z.object({ src: image(), alt: z.string().min(30).max(200) }))
           .max(3)

@@ -10,5 +10,17 @@
     "label": "sentences of overlap between child chunks",
     "source": "https://github.com/Yogendergodara/agentic_research_contract/blob/main/document_core/document_core/config.py",
     "evidence": "child_chunk_overlap_sentences: int = 2"
+  },
+  {
+    "value": "area:agents",
+    "label": "radar area agents",
+    "source": "https://github.com/Yogendergodara/agentic_research_contract/blob/main/README.md",
+    "evidence": "**Contract review agent** (LangGraph library"
+  },
+  {
+    "value": "area:evals",
+    "label": "radar area evals",
+    "source": "https://github.com/Yogendergodara/agentic_research_contract/blob/main/document_core/document_core/services/grounding.py",
+    "evidence": "Quote verification for dual grounding."
   }
 ]

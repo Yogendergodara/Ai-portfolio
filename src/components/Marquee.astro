@@ -1,0 +1,30 @@
+---
+// An endless row of tags (CSS only). Without JavaScript or with reduced motion it is one static, wrapped list;
+// the second copy that makes the loop seamless is hidden from screen readers.
+import TechTag from "./TechTag.astro";
+
+interface Props {
+  items: string[];
+  label: string;
+}
+const { items, label } = Astro.props;
+---
+
+<div class="marquee" data-loop>
+  <div class="marquee-track">
+    <ul class="marquee-set" aria-label={label}>
+      {items.map((name) => (
+        <li class="flex">
+          <TechTag name={name} />
+        </li>
+      ))}
+    </ul>
+    <ul class="marquee-set marquee-copy" aria-hidden="true">
+      {items.map((name) => (
+        <li class="flex">
+          <TechTag name={name} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,14 @@
+---
+// Hero tile 3: a globe turned to India. The page holds a static dotted globe (scripts/gen-globe.mjs), used as a
+// CSS mask so it takes the theme's colour; from 768 px, with WebGL and motion allowed, the live globe is drawn
+// over it (src/scripts/motion/globe.ts).
+import dots from "../assets/globe-dots.svg?url";
+import { bento } from "../data/site";
+---
+
+<p class="font-mono text-eyebrow text-muted">{bento.globe}</p>
+<div class="globe" data-globe role="img" aria-label={bento.globeAlt}>
+  <span class="globe-static" style={`--globe-dots:url("${dots}")`}></span>
+  <span class="globe-marker"></span>
+  <canvas data-globe-canvas></canvas>
+</div>

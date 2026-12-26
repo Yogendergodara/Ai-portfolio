@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check && tsc --noEmit",
-    "build": "astro build",
+    "build": "node scripts/fetch-commits.mjs && astro build",
     "preview": "astro preview",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -20,6 +20,8 @@
     "astro": "astro",
     "verify:sources": "node scripts/verify-sources.mjs",
     "diagrams": "node scripts/gen-diagrams.mjs",
+    "globe": "node scripts/gen-globe.mjs",
+    "commits": "node scripts/fetch-commits.mjs",
     "contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
     "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.3",
+    "cobe": "^2.2.1",
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {

@@ -124,5 +124,17 @@
     "label": "each need protected with capacity above all removable edges",
     "source": "https://github.com/Yogendergodara/breachpath#the-min-cut-idea-coregraphmincutpy",
     "evidence": "Any cut that includes one costs more than all removable edges together"
+  },
+  {
+    "value": "area:agents",
+    "label": "radar area agents",
+    "source": "https://github.com/Yogendergodara/breachpath/blob/main/README.md",
+    "evidence": "An attack-path agent on FalkorDB that fixes the problem and proves the fix."
+  },
+  {
+    "value": "area:evals",
+    "label": "radar area evals",
+    "source": "https://github.com/Yogendergodara/breachpath/blob/main/core/tools/verify.py",
+    "evidence": "def verify_fix(sandbox, src):"
   }
 ]

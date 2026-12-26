@@ -94,5 +94,17 @@
     "label": "events the geometry misses never reach the judge (limitations, decision)",
     "source": "https://github.com/Yogendergodara/flytbase-prep/blob/main/docs/DESIGN.md",
     "evidence": "Anything geometry misses never reaches the judge — recall responsibility sits in Stage 3"
+  },
+  {
+    "value": "area:cv",
+    "label": "radar area cv",
+    "source": "https://github.com/Yogendergodara/flytbase-prep/blob/main/README.md",
+    "evidence": "real-time anomaly detection in drone and CCTV video"
+  },
+  {
+    "value": "area:ml",
+    "label": "radar area ml",
+    "source": "https://github.com/Yogendergodara/flytbase-prep/blob/main/README.md",
+    "evidence": "YOLO11 (fine-tuned on aerial VisDrone images, with a night variant)"
   }
 ]

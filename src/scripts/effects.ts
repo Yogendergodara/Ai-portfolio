@@ -1,11 +1,11 @@
-// The site's only client script (besides the 400-byte theme script in <head>). Astro bundles and minifies it.
-//   - theme toggle (one delegated click handler, any number of toggles)
-//   - one IntersectionObserver: reveal on scroll, count-up, terminal replay, pause of the animated border
-//   - phone menu: close after a choice, on Escape, on a click outside
+// The script every page loads (besides the small theme script in <head>). No library; Astro bundles and minifies it.
+//   - theme toggle and "Pause motion" (delegated click handlers, any number of buttons)
+//   - copy email, the IST clock, the highlight of the bottom navigation
+//   - one IntersectionObserver: reveal on scroll, count-up, terminal replay, pause of CSS loops off screen
 //   - cursor spotlight (one delegated pointermove listener, rAF-throttled, pointer devices only)
-// Everything is progressive enhancement: the HTML already holds the final text and visible content; with
-// reduced motion nothing is animated and the final state is shown at once. Only transform and opacity
-// animate in CSS; the count-up changes text, which never changes the width (min-width in ch + tabular-nums).
+// Heavier motion lives in motion/ and is imported after the page is idle. Everything is progressive enhancement:
+// the HTML already holds the final text and visible content; with reduced motion nothing is animated and the
+// final state is shown at once.
 
 const root = document.documentElement;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,19 +32,109 @@ document.addEventListener("click", (event) => {
   setTimeout(() => root.classList.remove("theme-fade"), 250);
 });
 
-// ------------------------------------------------------------------------------------------ phone menu
-// <details> opens and closes by itself; this only closes it after a choice, on Escape and on a click elsewhere.
-const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");
-if (menu) {
-  document.addEventListener("click", (event) => {
-    const target = event.target as Element;
-    if (!menu.contains(target) || target.closest("a")) menu.open = false;
+// ------------------------------------------------------------------------------------------ pause motion
+const syncMotion = () => {
+  const paused = root.dataset.motion === "paused";
+  document
+    .querySelectorAll("[data-motion-toggle]")
+    .forEach((b) => b.setAttribute("aria-pressed", String(paused)));
+};
+syncMotion();
+document.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element) || !event.target.closest("[data-motion-toggle]")) return;
+  const pause = root.dataset.motion !== "paused";
+  if (pause) root.dataset.motion = "paused";
+  else delete root.dataset.motion;
+  try {
+    localStorage.setItem("motion", pause ? "paused" : "on");
+  } catch {
+    /* storage blocked: the choice just does not persist */
+  }
+  syncMotion();
+  document.dispatchEvent(new Event("motionchange"));
+});
+
+// ------------------------------------------------------------------------------------------ copy email
+document.addEventListener("click", async (event) => {
+  if (!(event.target instanceof Element)) return;
+  const button = event.target.closest<HTMLElement>("[data-copy]");
+  if (!button) return;
+  const status = button.closest("[data-copy-scope]")?.querySelector("[data-copy-status]");
+  let message = button.dataset.done ?? "";
+  try {
+    await navigator.clipboard.writeText(button.dataset.copy ?? "");
+  } catch {
+    message = button.dataset.failed ?? "";
+  }
+  if (status) status.textContent = message;
+});
+
+// ------------------------------------------------------------------------------------------ IST clock
+const clocks = document.querySelectorAll<HTMLTimeElement>("time[data-ist]");
+if (clocks.length) {
+  const format = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !menu.open) return;
-    menu.open = false;
-    menu.querySelector("summary")?.focus();
-  });
+  const tick = () => {
+    const now = new Date();
+    clocks.forEach((clock) => {
+      clock.textContent = `${format.format(now)} ${clock.dataset.suffix}`;
+      clock.dateTime = now.toISOString();
+    });
+    setTimeout(tick, 60_000 - (now.getTime() % 60_000)); // on the minute
+  };
+  tick();
+}
+
+// ------------------------------------------------------------------------------------------ bottom navigation
+// On the home page the highlight follows the section in view. Elsewhere it stays where the page put it.
+// Observers, not scroll handlers: reading positions here would force a layout of the whole page during load
+// (mobile browsers fire `resize` right after it), which was the longest task of the page.
+const pill = document.querySelector<HTMLElement>("[data-pill]");
+if (pill && "IntersectionObserver" in window) {
+  const links = [...pill.querySelectorAll<HTMLAnchorElement>("a[data-section]")];
+  const targets = links.map((a) => document.getElementById(a.dataset.section ?? ""));
+  if (targets.some(Boolean)) {
+    const passed = new Set<Element>(); // sections whose top is above a line 40 % down the screen
+    let atEnd = false;
+    const mark = () => {
+      let active = 0;
+      targets.forEach((el, i) => {
+        if (el && passed.has(el)) active = i;
+      });
+      if (atEnd) active = links.length - 1; // the last section can be too short to reach that line
+      pill.style.setProperty("--i", String(active));
+      links.forEach((a, i) => {
+        if (i === active) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+    };
+    // The observed area reaches far above the screen, so "intersecting" means "starts above the line".
+    const line = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) passed.add(entry.target);
+          else passed.delete(entry.target);
+        }
+        mark();
+      },
+      { rootMargin: "100000px 0px -60% 0px" },
+    );
+    targets.forEach((el) => el && line.observe(el));
+    const footer = document.querySelector("footer");
+    if (footer) {
+      new IntersectionObserver(
+        ([entry]) => {
+          atEnd = entry.intersectionRatio >= 0.95;
+          mark();
+        },
+        { threshold: [0, 0.95] },
+      ).observe(footer);
+    }
+  }
 }
 
 // ------------------------------------------------------------------------------------------ count-up
@@ -110,7 +200,7 @@ async function playTerminal(pre: HTMLElement) {
 
 // ------------------------------------------------------------------------------------------ one observer
 const watched = document.querySelectorAll<HTMLElement>(
-  "[data-reveal], [data-count], [data-terminal], [data-border-anim]",
+  "[data-reveal], [data-count], [data-terminal], [data-loop]",
 );
 
 if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -121,13 +211,13 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
     (entries) => {
       for (const entry of entries) {
         const el = entry.target as HTMLElement;
-        if ("borderAnim" in el.dataset) el.classList.toggle("in-view", entry.isIntersecting); // runs only on screen
+        if ("loop" in el.dataset) el.classList.toggle("in-view", entry.isIntersecting); // CSS loops run only on screen
         if (!entry.isIntersecting || el.dataset.played) continue;
         el.dataset.played = "1";
         if ("reveal" in el.dataset) el.classList.add("is-visible");
         if ("count" in el.dataset) countUp(el);
         if ("terminal" in el.dataset) void playTerminal(el);
-        if (!("borderAnim" in el.dataset)) observer.unobserve(el);
+        if (!("loop" in el.dataset)) observer.unobserve(el);
       }
     },
     { threshold: 0.15 },

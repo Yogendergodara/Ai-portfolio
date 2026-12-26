@@ -1,0 +1,40 @@
+---
+// Hero tile 7: the newest commit of up to five project repos, as of the build (scripts/fetch-commits.mjs).
+import { bento } from "../data/site";
+import { commitFeed } from "../lib/commits";
+
+const date = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const show = (iso: string) => date.format(new Date(`${iso}T00:00:00Z`));
+---
+
+<p class="font-mono text-eyebrow text-muted">{bento.commits}</p>
+<ul class="divide-border mt-2 flex flex-col divide-y">
+  {commitFeed.commits.map((commit) => (
+    <li>
+      <a
+        href={commit.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="group flex min-h-11 flex-col justify-center py-2"
+      >
+        <span class="font-mono text-tag text-muted flex justify-between gap-3">
+          <span>{commit.project}</span>
+          <span class="shrink-0">{show(commit.date)}</span>
+        </span>
+        <span class="text-small text-text group-hover:text-accent mt-1 [overflow-wrap:anywhere]">
+          {commit.subject}
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+{commitFeed.fetchedAt && (
+  <p class="text-small text-muted mt-2">
+    {bento.asOf} {show(commitFeed.fetchedAt)}
+  </p>
+)}

@@ -82,5 +82,11 @@
     "label": "decision 3 trade-off: keep/drop can reinforce Hydra bias",
     "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
     "evidence": "If Hydra is biased, keep_drop can reinforce that bias."
+  },
+  {
+    "value": "area:ml",
+    "label": "radar area ml",
+    "source": "https://github.com/Yogendergodara/hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md",
+    "evidence": "One encoder (MuRIL Large, 1024-d)"
   }
 ]

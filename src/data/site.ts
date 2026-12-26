@@ -31,13 +31,9 @@ export interface ProofStat {
   source: string; // where the number comes from; shown on hover and checked in CI
 }
 
-// Exactly four stats (ProofStrip). Sources must be public pages; the resume PDF is private.
-export const proofStrip: [ProofStat, ProofStat, ProofStat, ProofStat] = [
-  {
-    value: "Rank 108",
-    label: "Silver Medal, HackerRank Orchestrate, Sept 2026",
-    source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent",
-  },
+// Exactly three stats (ProofStrip; the medal has its own hero tile). Sources must be public pages: the resume
+// PDF is private.
+export const proofStrip: [ProofStat, ProofStat, ProofStat] = [
   {
     value: "8",
     label: "AI/ML projects on GitHub",
@@ -56,6 +52,42 @@ export const proofStrip: [ProofStat, ProofStat, ProofStat, ProofStat] = [
   },
 ];
 
+// Hero tile 4.
+export const medal = {
+  title: "Silver Medal",
+  rankLabel: "Rank",
+  rank: "108",
+  event: "HackerRank Orchestrate, Sept 2026",
+  source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent",
+} as const;
+
+// Text of the hero tiles (DESIGN §6.4).
+export const bento = {
+  label: "Overview",
+  status: "// status",
+  globe: "// based in India",
+  globeAlt: "Globe with India marked",
+  award: "// award",
+  radar: "// project areas",
+  radarCaption: "Projects per area",
+  commits: "// recent commits",
+  asOf: "As of",
+  contact: "// contact",
+  stack: "// stack",
+  clockFallback: "IST (UTC+5:30)",
+  clockSuffix: "IST",
+  pauseMotion: "Pause motion",
+} as const;
+
+// Radar axes, clockwise from the top. The key is what a project lists under `areas`.
+export const radarAreas = [
+  { id: "evals", label: "Evals & grounding" },
+  { id: "agents", label: "Agents" },
+  { id: "ml", label: "ML" },
+  { id: "cv", label: "CV" },
+  { id: "mlops", label: "MLOps" },
+] as const;
+
 export const writing = {
   title: "Fixing a Leaked Key Without Breaking the Company",
   summary: "How BreachPath uses FalkorDB, max-flow and sandbox verification.",
@@ -68,11 +100,11 @@ export const ui = {
   skip: "Skip to content",
   monogram: "YG.",
   navLabel: "Main",
-  menu: "Menu",
+  // The floating pill at the bottom. `id` is the section it points to; "" is the top of the home page.
   nav: [
+    { label: "Home", id: "" },
     { label: "Projects", id: "projects" },
     { label: "Experience", id: "experience" },
-    { label: "Skills", id: "skills" },
     { label: "Contact", id: "contact" },
   ],
   resume: "Resume",

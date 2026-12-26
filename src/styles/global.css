@@ -702,3 +702,298 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
     animation: none !important;
   }
 }
+
+/* ------------------------------- bento hero (DESIGN §6.4) ---------------------------------- */
+/* DOM order is the reading order: 1 name, 2 status, 3 globe, 4 medal, 5 terminal, 6 radar, 7 commits, 8 contact,
+   9 stack. One column on phones, 6 from 768 px, 12 from 1024 px. */
+.bento {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.t-name {
+  overflow: hidden;
+}
+@media (min-width: 768px) {
+  .bento {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .t-name,
+  .t-medal,
+  .t-terminal,
+  .t-contact,
+  .t-stack {
+    grid-column: 1 / -1;
+  }
+  .t-status,
+  .t-radar {
+    grid-column: 1 / 4;
+  }
+  .t-globe,
+  .t-commits {
+    grid-column: 4 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .bento {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .t-name {
+    grid-column: 1 / 9;
+    grid-row: 1 / 3;
+  }
+  .t-status {
+    grid-column: 9 / -1;
+    grid-row: 1;
+  }
+  .t-globe {
+    grid-column: 9 / -1;
+    grid-row: 2;
+  }
+  .t-medal {
+    grid-column: 1 / 4;
+    grid-row: 3;
+  }
+  .t-terminal {
+    grid-column: 4 / 10;
+    grid-row: 3;
+  }
+  .t-radar {
+    grid-column: 10 / -1;
+    grid-row: 3;
+  }
+  .t-commits {
+    grid-column: 1 / 7;
+    grid-row: 4;
+  }
+  .t-contact {
+    grid-column: 7 / -1;
+    grid-row: 4;
+  }
+  .t-stack {
+    grid-column: 1 / -1;
+    grid-row: 5;
+  }
+}
+
+/* The name: one span per letter (written at build time), coloured along the accent gradient. */
+.name-letter {
+  color: color-mix(in oklab, var(--accent), var(--accent-2) var(--t));
+}
+@keyframes letter-shimmer {
+  50% {
+    color: var(--text);
+  }
+}
+/* Entrance (tiles 2-9 only: the name tile holds the LCP and is never hidden) and the one shimmer. */
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bento > :not(.t-name) {
+    animation: tile-in 500ms var(--ease-reveal) calc(var(--i) * 40ms) backwards;
+  }
+  .name-letter {
+    animation: letter-shimmer 1.2s ease-in-out calc(700ms + var(--n) * 45ms);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  .bento > :not(.t-name) {
+    animation-delay: calc(var(--i) * 70ms);
+  }
+}
+
+.neural-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.2;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000, transparent 75%);
+}
+@media (min-width: 768px) {
+  .neural-field {
+    opacity: 0.4;
+    -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000 90%);
+    mask-image: linear-gradient(100deg, transparent 35%, #000 90%);
+  }
+}
+
+/* Globe: the static dots (a mask, so they take the theme's colour), then the live canvas over them. */
+.globe {
+  position: relative;
+  width: 100%;
+  max-width: 13rem;
+  aspect-ratio: 1;
+  margin: 0.5rem auto 0;
+}
+.globe::before,
+.globe-static,
+.globe canvas {
+  position: absolute;
+  inset: 0;
+}
+.globe::before {
+  content: "";
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 65%
+  );
+}
+.globe-static {
+  background: var(--muted);
+  opacity: 0.7;
+  -webkit-mask: var(--globe-dots) center / contain no-repeat;
+  mask: var(--globe-dots) center / contain no-repeat;
+}
+.globe-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.globe canvas {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 400ms ease-out;
+}
+.globe.live canvas {
+  opacity: 1;
+}
+.globe.live::before,
+.globe.live .globe-static,
+.globe.live .globe-marker {
+  opacity: 0;
+}
+
+/* Marquee: a wrapped list unless JavaScript runs (for the pause button) and motion is allowed. */
+.marquee-set {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.marquee-copy {
+  display: none;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js .marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  }
+  html.js .marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 30s linear infinite paused;
+  }
+  html.js .marquee.in-view .marquee-track {
+    animation-play-state: running; /* only while on screen (effects.ts) */
+  }
+  html.js .marquee-set {
+    flex-wrap: nowrap;
+    padding-right: 0.5rem; /* the gap between the two copies, so the loop has no jump */
+  }
+  html.js .marquee-copy {
+    display: flex;
+  }
+  html.js .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+/* "Pause motion": stops what moves by itself. (The dashes inside the diagram images cannot be reached from here.) */
+html[data-motion="paused"] .aurora,
+html[data-motion="paused"] .status-dot::after,
+html[data-motion="paused"] .marquee-track,
+html[data-motion="paused"] .border-spin::before,
+html[data-motion="paused"] [data-terminal] [data-line].term-last::after {
+  animation-play-state: paused !important;
+}
+html[data-motion="paused"] .role-word {
+  animation: none; /* the first word stays */
+}
+.motion-icon {
+  width: 0.625rem;
+  height: 0.75rem;
+  border-inline: 3px solid currentColor;
+}
+.motion-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.motion-toggle[aria-pressed="true"] .motion-icon {
+  border-inline: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* ------------------------------- floating bottom navigation -------------------------------- */
+html {
+  scroll-padding-bottom: 5rem; /* focused elements stay clear of the pill */
+}
+body {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+.pill-nav {
+  position: fixed;
+  z-index: 40;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(24rem, 100% - 1.5rem);
+  translate: -50% 0;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 30px -12px rgb(0 0 0 / 0.5);
+  view-transition-name: pill-nav;
+}
+.pill-highlight {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 4);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  transform: translateX(calc(var(--i) * 100%));
+}
+.pill-highlight[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pill-highlight {
+    transition: transform 250ms ease-out;
+  }
+}
+.pill-nav a[aria-current] {
+  color: var(--text);
+  font-weight: 600;
+}
+@media print {
+  .pill-nav {
+    display: none;
+  }
+}

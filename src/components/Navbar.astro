@@ -1,14 +1,10 @@
 ---
-// Sticky top bar. The blurred background fades in over the first 8 px of scroll with a CSS scroll timeline (solid
-// where that is unsupported, see global.css). The phone menu is a <details> element: it works without JavaScript;
-// effects.ts only closes it after a choice, on Escape and on a click outside.
+// Sticky top bar: logo, theme toggle, Resume. The section links are in the floating PillNav. The blurred
+// background fades in over the first 8 px of scroll with a CSS scroll timeline (solid where that is unsupported,
+// see global.css).
 import { site, ui } from "../data/site";
 import Button from "./Button.astro";
-import Icon from "./Icon.astro";
 import ThemeToggle from "./ThemeToggle.astro";
-
-const linkClass =
-  "rounded-button text-muted hover:text-text hover:bg-surface-2 text-small inline-flex min-h-11 items-center px-3";
 ---
 
 <header class="site-header">
@@ -20,37 +16,11 @@ const linkClass =
     >
       {ui.monogram}
     </a>
-    <nav aria-label={ui.navLabel} class="flex items-center gap-2">
-      <ul class="hidden items-center gap-1 md:flex">
-        {ui.nav.map((item) => (
-          <li>
-            <a href={`/#${item.id}`} class={linkClass}>
-              {item.label}
-            </a>
-          </li>
-        ))}
-      </ul>
+    <div class="flex items-center gap-2">
       <ThemeToggle />
       <Button href={site.links.resume} variant="secondary" class="text-small">
         {ui.resume}
       </Button>
-      <details class="relative md:hidden" data-menu>
-        <summary
-          class="btn rounded-button text-muted hover:bg-surface-2 hover:text-text flex size-11 cursor-pointer list-none items-center justify-center"
-          aria-label={ui.menu}
-        >
-          <Icon name="menu" />
-        </summary>
-        <ul class="bg-surface border-border rounded-card absolute top-13 right-0 w-48 border p-2">
-          {ui.nav.map((item) => (
-            <li>
-              <a href={`/#${item.id}`} class:list={[linkClass, "w-full"]}>
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </details>
-    </nav>
+    </div>
   </div>
 </header>

@@ -1,0 +1,29 @@
+---
+// Hero tile 4: the hackathon medal. "Rank" is text; the number counts up (CountValue).
+import { bento, medal, ui } from "../data/site";
+import CountValue from "./CountValue.astro";
+import Icon from "./Icon.astro";
+---
+
+<div class="flex h-full flex-col justify-between gap-3">
+  <p class="font-mono text-eyebrow text-muted">{bento.award}</p>
+  <div class="flex flex-col items-start gap-2 md:flex-row md:items-center md:gap-6 lg:flex-col lg:items-start lg:gap-2">
+    <p class="text-warning flex items-center gap-2 font-semibold">
+      <Icon name="medal" size={22} />
+      {medal.title}
+    </p>
+    <p class="flex items-baseline gap-2">
+      <span class="text-h3 text-muted">{medal.rankLabel}</span>
+      <CountValue value={medal.rank} class="text-display" />
+    </p>
+    <p class="text-small text-muted">{medal.event}</p>
+  </div>
+  <a
+    href={medal.source}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="text-accent text-small inline-flex min-h-11 items-center self-start underline underline-offset-4"
+  >
+    {ui.source} ↗<span class="sr-only">: {medal.title}</span>
+  </a>
+</div>

@@ -119,7 +119,7 @@ const projects = defineCollection({
       coverAlt: z.string().max(200).optional(),
       screenshots: z.array(z.object({ src: image(), alt: z.string().min(30).max(200) })).max(3).default([]),
       credits: z.string().max(200).optional(),       // team members / borrowed work
-      areas: z.array(z.enum(["agents", "rag", "cv", "ml", "mlops"])).min(1).max(3), // Phase 5b: radar tile
+      areas: z.array(z.enum(["agents", "evals", "cv", "ml", "mlops"])).min(1).max(4), // radar tile
     })
     .refine(p => p.kind !== "team" || !!p.credits, "team projects must have credits")
     .refine(p => p.kind === "work" || !!p.links.github, "non-work projects need a GitHub link")
@@ -139,20 +139,20 @@ const experience = defineCollection({
 export const collections = { projects, experience };
 ```
 
-**Proposed `areas` (Phase 5b). The owner confirms them before 5b.2, because the radar counts them.**
+**`areas` of each project (Phase 5b; from repository evidence only).** Each tag has a quote in `scripts/source-evidence/<slug>.json` (value `area:<name>`), and `pnpm verify:sources` fails without it.
 
 | Project | areas | Based on |
 |---|---|---|
-| Campaign Budget Agent | agents | Agent with a code decision engine |
-| AlphaDesk | agents | LLM analysts, MCP servers |
-| BreachPath | agents | Agent pipeline with MCP tools |
-| Buy or Wait | agents | LangGraph agent |
-| Hydra | ml | Multi-head NER model |
-| FlytBase | cv | Detection cascade and VLM judging of video |
-| CIFAR-10 CNN | cv, ml, mlops | Model, calibration, ONNX export, release gate, serving |
-| Research & Contract Review Agents | agents, rag | Retrieval and indexing library |
+| Campaign Budget Agent | agents, evals | Agent; independent evaluator of its decisions |
+| AlphaDesk | agents, evals, ml, mlops | LLM analysts; output validator; gradient-boosted trees; model-promotion gate in CI |
+| BreachPath | agents, evals | Attack-path agent; `verify_fix` |
+| Buy or Wait | agents, evals | LangGraph agent; 12 output guardrails |
+| Hydra | ml | MuRIL encoder and heads |
+| FlytBase | cv, ml | Video anomaly detection; fine-tuned YOLO11 |
+| CIFAR-10 CNN | cv, ml, mlops | Image classification pipeline; ResNet; release-gate script |
+| Research & Contract Review Agents | agents, evals | LangGraph review agent; quote verification |
 
-Counts today: Agents 5, RAG 1, CV 2, ML 2, MLOps 1.
+Counts: Evals & grounding 5, Agents 5, ML 4, CV 2, MLOps 2.
 
 ## 3. Example project file
 
@@ -224,8 +224,7 @@ All `.astro` (zero JS) unless marked **island**.
 | `DiagramPanel` | `src, alt, caption?` | Always-dark panel (`data-theme="dark"`) for the fixed-colour architecture SVGs (their edges are animated dashes, DESIGN §9.1); caption outside the panel |
 | `RoleRotator` | `words?` (4) | Rotating role line: CSS keyframes only, `aria-hidden` words plus a static `sr-only` sentence; first word shown without animation |
 | `TerminalReplay` | `title, lines` | Full text in the HTML; 35 ms/char typing of the command and output lines appearing, once, on view; every line has a source link (`src/data/terminal.ts`, verified by `pnpm verify:sources`) |
-| `Hero` | – | Up to Phase 5. Replaced by `BentoHero` in 5b.2 |
-| `ProofStrip` | `stats: {value,label,source}[]` (4 today; 3 from 5b.2) | Grid, mono numbers in accent colour |
+| `ProofStrip` | `stats: {value,label,source}[]` (3) | Grid, mono numbers in accent colour |
 | `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name` `title-<slug>` on the title and `diagram-<slug>` on the diagram (same names on the case-study page) |
 | `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags, both buttons. `wide`: spans 2 columns, details beside the title from 768 px |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
@@ -238,26 +237,25 @@ All `.astro` (zero JS) unless marked **island**.
 | `DecisionCard` | `decision, why, tradeoff` | 3 labelled rows |
 | `ResultsTable` | `metrics` | Columns: Metric, Value, Source (link) |
 | `TableOfContents` | `headings` | Sticky on desktop ≥ 1024 px, hidden on mobile |
-| `ContactBlock` | `email, links` | mailto button + **Copy email** (tiny inline script) |
+| `ContactBlock` | `email, links` | mailto button + **Copy email** (one delegated listener in `effects.ts`) |
 | `Footer` | – | © year, "Built with Astro", link to site source |
 | `Icon` | `name, size?` | The few Lucide icons, inlined, always decorative |
 | `CountValue` | `value, animate?` | Accent mono number with the count-up markup; used by `MetricPill` and `ProofStrip` |
 | `CardActions` | `project, compact?` | "Case study" and "GitHub ↗" on both card kinds; compact buttons are 36 px high with a 44 px hit area |
 | `Screenshots` | `shots` | The cover and any `screenshots`, one per row, lazy, each linking to the full-size file |
-| `BentoHero` (5b.2) | `projects`, `commits` | The 12 / 6 / 1-column grid of DESIGN §6.4; tiles in reading order |
-| `BentoTile` (5b.2) | `label?`, `class` | `Card` with reserved height, entrance index, `data-tilt`, `data-spotlight` |
-| `NameTile` (5b.2) | – | `<h1>`, `RoleRotator`, pitch, CTAs, `<canvas data-neural aria-hidden>` |
-| `StatusTile` (5b.2) | – | Status dot and text; `<time data-ist>` with a static IST fallback |
-| `GlobeTile` (5b.2) | – | Static SVG globe in the HTML; `data-globe` canvas laid over it when cobe loads |
-| `MedalTile` (5b.2) | – | "Rank" as text, 108 through `CountValue` (the current rule does not animate "Rank 108"), source link |
-| `RadarTile` (5b.2) | `counts` | Inline SVG computed at build time; `sr-only` list of the same counts |
-| `CommitsTile` (5b.2) | `commits` | Up to 5 rows: project, subject, date, link; "as of" build date |
-| `ContactTile` (5b.2) | – | Email + Copy, LinkedIn, GitHub. `ContactBlock`'s copy script becomes one delegated listener, since there are now two copy buttons |
-| `Marquee` (5b.2 / 5b.3) | `items`, `direction?`, `speed?` | CSS transform loop over two copies (the copy is `aria-hidden`); pauses on the Pause motion button; wraps statically without motion |
-| `PillNav` (5b.2) | – | Four links, sliding highlight, `aria-current`; plain links without JS |
+| `BentoHero` | `projects` | The 12 / 6 / 1-column grid of DESIGN §6.4; tiles in reading order. The status tile is inline here |
+| `BentoTile` | `area`, `index`, `class?` | One tile: grid area, entrance index, `data-spotlight` |
+| `NameTile` | – | `<h1>` split into letter spans at build time (with `aria-label`), `RoleRotator`, pitch, CTAs, `<canvas data-neural aria-hidden>` |
+| `GlobeTile` | – | Static SVG globe (`pnpm globe` writes it) used as a mask; `data-globe` canvas laid over it when cobe loads |
+| `MedalTile` | – | "Rank" as text, 108 through `CountValue`, source link |
+| `RadarTile` | `tags` (every project's `areas`) | Inline SVG computed at build time; `sr-only` list of the same counts |
+| `CommitsTile` | – | Up to 5 rows from `lib/commits.ts`: project, subject, date, link; "as of" date |
+| `ContactTile` | – | Email + Copy, LinkedIn, GitHub |
+| `Marquee` | `items`, `label` | CSS transform loop over two copies (the copy is `aria-hidden`); pauses on hover and on Pause motion; wraps statically without motion. 5b.3 adds direction and speed for the skills rows |
+| `PillNav` | – | Four links, sliding highlight, `aria-current`; plain links without JS |
 | `ViewSwitch` (5b.4) | – | Bento / List buttons (`aria-pressed`), hidden without JS |
 | `CursorLabel` (5b.4) | – | One element moved by `motion/cursor-label.ts` |
-| `MotionToggle` (5b.3) | – | "Pause motion" button (`aria-pressed`) |
+| `MotionToggle` | – | "Pause motion" button (`aria-pressed`) |
 | `ChatLauncher` | – | Button only; on click `import()`s `ChatPanel` |
 | `ChatPanel` **island** (vanilla JS module, phase 7) | – | Message list, input, streaming render, citations as links; no framework |
 
@@ -265,7 +263,7 @@ All `.astro` (zero JS) unless marked **island**.
 
 ### Home (`index.astro`)
 
-As built (Phase 5): `Hero`, `ProofStrip`, then the sections below. From Phase 5b:
+`BentoHero`, `ProofStrip`, then the sections below (`ViewSwitch`, the reel, the skills marquees and the closing line arrive in 5b.3–5b.4):
 
 ```
 BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
@@ -372,9 +370,9 @@ The same `[data-theme]` selectors work on any element, so a block can pin a them
 
 ## 8. Motion and client scripts
 
-**As built (Phase 3–5):** one module, `src/scripts/effects.ts` (theme toggle, phone menu, reveal, count-up, terminal replay, border pause, spotlight). Only `transform`, `opacity` and `box-shadow` animate; content is visible without JS; reduced motion shows final states.
+**Loaded with the page:** `src/scripts/effects.ts` (theme, pause motion, copy email, IST clock, pill highlight, reveal, count-up, terminal replay, border pause, spotlight). **After load and idle (5b.2):** `motion/index.ts` with `neural-field.ts` and `globe.ts`. Content is visible without JS; reduced motion shows final states.
 
-**Phase 5b (planned). Effects list and timings: DESIGN §9.2.**
+**Phase 5b. Effects list and timings: DESIGN §9.2.** Modules other than `env`, `neural-field` and `globe` are planned (5b.3–5b.4).
 
 ```
 src/scripts/
@@ -386,7 +384,7 @@ src/scripts/
     neural-field.ts    # canvas, no library
     decode.ts          # eyebrows, no library
     draw-in.ts         # radar and diagram wipes (IntersectionObserver + CSS)
-    closing-line.ts    # SplitText + ScrollTrigger (desktop); CSS fill elsewhere
+    closing-line.ts    # ScrollTrigger-scrubbed gradient (desktop); CSS fill elsewhere
     smooth-scroll.ts   # Lenis, wired to ScrollTrigger
     reel.ts            # ScrollTrigger: pinned horizontal projects
     pointer.ts         # tilt, magnetic buttons
@@ -403,7 +401,7 @@ src/scripts/
 | With the page (deferred module) | `effects.ts` | Everyone |
 | After `load`, then `requestIdleCallback` (timeout fallback) | `motion/index.ts` | Everyone with motion allowed |
 | …then, no library | neural field, decode, draw-in | Phones and up |
-| …then, fine pointer and ≥ 1024 px | GSAP, ScrollTrigger, SplitText, Lenis: smooth scroll, reel, closing line, tilt, magnetic, cursor label, marquee speed | Desktop |
+| …then, fine pointer and ≥ 1024 px | GSAP, ScrollTrigger, Lenis: smooth scroll, reel, diagram draw-in, closing line, tilt, magnetic, cursor label, marquee speed | Desktop |
 | …then, ≥ 768 px, WebGL, globe tile in view | cobe | Tablet and desktop |
 | Never | No motion library is requested | `prefers-reduced-motion: reduce` |
 
@@ -565,7 +563,7 @@ jobs:
 
 1. Repos: the `links.github` of every project.
 2. `GET https://api.github.com/repos/<owner>/<repo>/commits?author=Yogendergodara&per_page=20`, 5 s timeout, generic `User-Agent`.
-3. Keep a commit only if it has one parent and its first line passes the filter: not starting with `merge`, `revert`, `remove` or `chore`, and not mentioning secrets, keys, tokens, certificates, passwords, credentials or assistant config files (`CLAUDE.md`).
+3. Keep a commit only if it has one parent and its first line passes the filter: not starting with `merge`, `revert`, `remove` or `chore`, and not mentioning secrets, tokens, passwords, credentials, certificates, TLS, private, API or dev keys, `.env` files or assistant config files (`CLAUDE.md`). The word "key" alone is allowed.
 4. One commit per repo, the 5 newest. Stored: project title, subject (cut at 72 characters), date, URL. No author name or email.
 5. Cache in `node_modules/.cache/` for 1 hour. Without a token GitHub allows 60 requests an hour per IP, and build servers share IPs.
 6. On any error or rate limit, take that repo's entry from `src/data/commits.fallback.json`. The build never fails because of GitHub.

@@ -1,0 +1,48 @@
+---
+// Hero tile 1: the <h1> (LCP element), role line, pitch and the two buttons, with the ASCII neural field behind
+// (src/scripts/motion/neural-field.ts). The name is split into one span per letter at build time, so the
+// one-time shimmer is plain CSS. The heading's accessible name is the unsplit name.
+import { roles, site, ui } from "../data/site";
+import Button from "./Button.astro";
+import RoleRotator from "./RoleRotator.astro";
+
+const words = site.name.split(" ");
+const total = words.join("").length;
+let n = 0;
+const letters = words.map((word) =>
+  [...word].map((char) => {
+    const i = n++;
+    // position in the name → place on the accent → accent-2 gradient
+    return { char, style: `--n:${i};--t:${Math.round((i / (total - 1)) * 100)}%` };
+  }),
+);
+---
+
+<div class="relative flex h-full flex-col items-start justify-center gap-5 py-2 md:p-4">
+  <canvas class="neural-field" data-neural aria-hidden="true"></canvas>
+  <h1 class="text-display relative" aria-label={site.name}>
+    {letters.map((word, w) => (
+      <>
+        {w > 0 && " "}
+        <span class="inline-block" aria-hidden="true">
+          {word.map((letter) => (
+            <span class="name-letter" style={letter.style}>
+              {letter.char}
+            </span>
+          ))}
+        </span>
+      </>
+    ))}
+  </h1>
+  <p class="text-h3 text-muted relative">
+    <span aria-hidden="true">{site.jobTitle} · </span>
+    <RoleRotator prefix={site.jobTitle} words={roles} class="text-text" />
+  </p>
+  <p class="measure text-body text-muted relative">{site.pitch}</p>
+  <div class="relative flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+    <Button href="#projects">{ui.viewProjects}</Button>
+    <Button href={site.links.resume} variant="secondary">
+      {ui.resume}
+    </Button>
+  </div>
+</div>

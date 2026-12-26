@@ -6,7 +6,7 @@
 
 Measured with Lighthouse, mobile profile (simulated slow 4G, 4× CPU slowdown).
 
-**Changed for Phase 5b** (bento hero and motion system, owner decision 2026-12-26). `lighthouserc.json` changes with 5b.2; until then CI enforces the old TBT and script limits.
+**Changed for Phase 5b** (bento hero and motion system, owner decision 2026-12-26). `lighthouserc.json` carries these limits since 5b.2.
 
 | Metric | Budget | Before 5b | Why it matters |
 |---|---|---|---|
@@ -26,12 +26,12 @@ Measured with Lighthouse, mobile profile (simulated slow 4G, 4× CPU slowdown).
 | HTML | ≤ 40 KB |
 | CSS | ≤ 20 KB (inlined if small) |
 | JavaScript, phones (what Lighthouse mobile measures) | **≤ 50 KB gzip**, including everything loaded after idle |
-| JavaScript, desktop | **≤ 80 KB gzip** (see below) |
+| JavaScript, desktop | **≤ 60 KB gzip** (see below) |
 | Fonts | ≤ 110 KB (2 woff2 files, latin subset) |
 | Images above the fold | ≤ 15 KB (static globe SVG; the rest is text) |
 | **Total first load** | **≤ 350 KB** |
 
-**Why desktop has its own number.** The approved libraries measure (gzip of the published minified files, 2026-12-26): GSAP 3.15.1 core 28.4 KB, ScrollTrigger 18.0 KB, SplitText 3.7 KB, Lenis 1.3.32 7.0 KB, cobe 2.2.1 7.4 KB: **64.5 KB** before our own code. They cannot all fit in 50 KB. Phones load none of them (LLD §8), so 50 KB holds there with a wide margin.
+**Desktop number, open point for 5b.3.** Measured 2026-12-26 (esbuild minify + gzip -9): GSAP + ScrollTrigger 45.3 KB, Lenis 7.0 KB, cobe 7.4 KB: **59.7 KB** before our own code, against a 60 KB budget. GSAP core without its CSS plugin is smaller, but ScrollTrigger fails to run with it (tested in Chrome). The owner decides before 5b.3: drop Lenis, or raise the budget. Phones load none of these libraries (LLD §8). As built in 5b.2, the home page loads about 4.9 KB of JavaScript on phones and 12.7 KB from 768 px up.
 
 Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 
@@ -52,16 +52,16 @@ Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 - Astro ships **0 KB framework JS** by default.
 - With the page: the theme script (≈0.3 KB) and `effects.ts` (a few KB), no library.
 - **After first paint only:** `motion/index.ts` runs after `load` + `requestIdleCallback` and uses `import()` for each effect, so libraries are separate chunks that never block rendering or LCP.
-- **By device:** phones get no library; tablets add cobe; desktop (fine pointer, ≥ 1024 px) adds GSAP, ScrollTrigger, SplitText and Lenis. Reduced motion requests none of them.
+- **By device:** phones get no library; tablets add cobe; desktop (fine pointer, ≥ 1024 px) adds GSAP, ScrollTrigger and Lenis. Reduced motion requests none of them.
 - cobe is imported only when the globe tile is in view.
-- Loops (neural field, globe, marquees) stop off screen and in hidden tabs.
+- Loops (neural field, globe, marquees) stop off screen and in hidden tabs. The neural field and the globe do not animate below 768 px: in 5b.2 the field's redraw loop alone raised phone blocking time to about 2 s in Lighthouse.
 - Vercel Analytics script loaded with `defer` (≈1 KB).
 - Chat UI is **not loaded** until the visitor clicks "Ask" (`import()` on click).
 - No Three.js, Framer Motion, jQuery, icon fonts, or Mermaid in the browser.
 
 ### CSS
 - Tailwind v4 generates only the classes used (expected ≈10–15 KB gzip).
-- Animate `transform`, `opacity` and `box-shadow`; never `width`, `height`, `top`, `left`. Small paint-only exceptions, each on one element: `stroke-dashoffset` (diagrams, radar), `clip-path` (diagram wipe), `background-position` (name shimmer).
+- Animate `transform`, `opacity` and `box-shadow`; never `width`, `height`, `top`, `left`. Small paint-only exceptions: `stroke-dashoffset` (diagrams, radar), `clip-path` (diagram wipe), `color` on the name's letters (one wave).
 
 ### Fonts
 - Self-hosted **Inter Variable** and **JetBrains Mono Variable**, latin subset, `woff2` only.
@@ -93,14 +93,14 @@ Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 | Before launch | WebPageTest, Mumbai, Moto G4, 4G | webpagetest.org |
 | Before launch | PageSpeed Insights | pagespeed.web.dev |
 | After launch | Real users (LCP, INP, CLS) | Vercel → Speed Insights |
-| Bundle check | Build output sizes | `pnpm build` → gzip size of `dist/_astro/*.js`: phone set ≤ 50 KB, everything ≤ 80 KB |
+| Bundle check | Build output sizes | `pnpm build` → gzip size of `dist/_astro/*.js`: phone set ≤ 50 KB, everything ≤ 60 KB |
 | Desktop (Phase 5b) | Lighthouse desktop preset + Chrome Performance panel | Desktop is where the libraries run; `lhci` only measures mobile |
 
 ## 4. Launch checklist
 
 - [ ] Lighthouse mobile: Performance ≥ 95, Accessibility 100, Best Practices ≥ 95, SEO 100
 - [ ] LCP ≤ 1.8 s, CLS ≤ 0.02, TBT ≤ 150 ms on home and on one case-study page
-- [ ] Home page total transfer ≤ 350 KB; JS ≤ 50 KB on phones, ≤ 80 KB on desktop
+- [ ] Home page total transfer ≤ 350 KB; JS ≤ 50 KB on phones, ≤ 60 KB on desktop
 - [ ] No request to a third-party domain before first paint
 - [ ] All images have width/height and modern formats
 - [ ] Fonts: only Inter preloaded; no layout shift on swap

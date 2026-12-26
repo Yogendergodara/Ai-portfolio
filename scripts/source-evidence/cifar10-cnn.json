@@ -112,5 +112,23 @@
     "label": "decision 4",
     "source": "https://github.com/Yogendergodara/Cnn_Models#how-it-works",
     "evidence": "Applies the fitted temperature and flip test-time augmentation, so served accuracy matches the report."
+  },
+  {
+    "value": "area:cv",
+    "label": "radar area cv",
+    "source": "https://github.com/Yogendergodara/Cnn_Models/blob/main/README.md",
+    "evidence": "production-style image classification pipeline built from scratch"
+  },
+  {
+    "value": "area:ml",
+    "label": "radar area ml",
+    "source": "https://github.com/Yogendergodara/Cnn_Models/blob/main/README.md",
+    "evidence": "ResNet with ~0.31M parameters"
+  },
+  {
+    "value": "area:mlops",
+    "label": "radar area mlops",
+    "source": "https://github.com/Yogendergodara/Cnn_Models/blob/main/scripts/check_release.py",
+    "evidence": "Release gate: exit 1 unless a trained run is good enough to ship."
   }
 ]

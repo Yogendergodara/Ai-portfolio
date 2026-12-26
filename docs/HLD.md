@@ -37,7 +37,7 @@ A personal portfolio website for **Yogender Godara, AI Engineer**, that:
 | ID | Area | Target |
 |---|---|---|
 | N-01 | Speed | Mobile Lighthouse Performance **≥ 95** (CI gate); LCP ≤ 1.8 s, CLS ≤ 0.02, TBT ≤ 150 ms (full budget in [PERFORMANCE.md](PERFORMANCE.md)) |
-| N-02 | Weight | Home page first load ≤ 350 KB transferred; JavaScript ≤ 50 KB gzip on phones, ≤ 80 KB on desktop (from Phase 5b) |
+| N-02 | Weight | Home page first load ≤ 350 KB transferred; JavaScript ≤ 50 KB gzip on phones, ≤ 60 KB on desktop (from Phase 5b) |
 | N-03 | Accessibility | WCAG 2.2 AA; Lighthouse Accessibility 100 |
 | N-04 | SEO | Lighthouse SEO 100; sitemap; structured data (JSON-LD) |
 | N-05 | Availability | Static files on a global CDN; no server needed for any page |

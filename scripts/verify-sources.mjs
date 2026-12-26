@@ -172,6 +172,21 @@ for (const slug of (await readdir(PROJECTS)).sort()) {
   }
 }
 
+// Every radar area a project claims needs a quote (value "area:<name>"); the quote itself is checked below.
+for (const slug of (await readdir(PROJECTS)).sort()) {
+  const fm = parse(
+    (await readFile(join(PROJECTS, slug, "index.mdx"), "utf8")).split(/^---\s*$/m)[1],
+  );
+  const entries = JSON.parse(
+    (await readFile(join(EVIDENCE, `${slug}.json`), "utf8")).replace(/^\uFEFF/, ""),
+  );
+  for (const area of fm.areas ?? []) {
+    if (entries.some((e) => e.value === `area:${area}`)) continue;
+    console.log(`FAIL ${slug}: area "${area}" has no evidence entry`);
+    failures++;
+  }
+}
+
 // Every other claim in the evidence files (numbers used in the prose) must also be found in its source.
 let extra = 0;
 let extraFailed = 0;

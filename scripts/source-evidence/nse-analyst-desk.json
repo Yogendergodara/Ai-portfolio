@@ -61,5 +61,29 @@
     "label": "market data is a mock NSE adapter (limitation 1)",
     "source": "https://github.com/Yogendergodara/nse-analyst-desk#known-limitations",
     "evidence": "The mock adapter is internally consistent (real betas, correlations, volatility clustering) but it is not the NSE."
+  },
+  {
+    "value": "area:agents",
+    "label": "radar area agents",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/backend/alphadesk/agents/analysts.py",
+    "evidence": "async def run_analyst(agent: str, pack: EvidencePack)"
+  },
+  {
+    "value": "area:evals",
+    "label": "radar area evals",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/backend/alphadesk/algo/validator.py",
+    "evidence": "Output validator (spec FR-704a)"
+  },
+  {
+    "value": "area:ml",
+    "label": "radar area ml",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/backend/alphadesk/algo/gbdt.py",
+    "evidence": "Gradient-boosted decision trees"
+  },
+  {
+    "value": "area:mlops",
+    "label": "radar area mlops",
+    "source": "https://github.com/Yogendergodara/nse-analyst-desk/blob/main/.github/workflows/ci.yml",
+    "evidence": "a model is promoted by a passing gate, never by a person deciding."
   }
 ]

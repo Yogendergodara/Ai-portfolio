@@ -144,7 +144,7 @@
 |---|---|---|
 | 5b.1 | Docs | DESIGN §6.4 and §9.2, LLD §5, §6, §8, §14, PERFORMANCE §1 |
 | 5b.2 | Bento hero + pill nav | 9 tiles, `areas` tags, commit fetch script, static globe, radar, 3-stat proof strip, new `lighthouserc.json` limits |
-| 5b.3 | Motion system | `src/scripts/motion/`, DESIGN §9.2, Pause motion button |
+| 5b.3 | Motion system | `src/scripts/motion/`, DESIGN §9.2 |
 | 5b.4 | Projects views | Bento ↔ List switch and cursor label |
 | 5b.5 | Check | Budgets, 60 fps scroll, reduced motion, JS off, 360–1440 px, desktop JS weight, no names in the built HTML |
 

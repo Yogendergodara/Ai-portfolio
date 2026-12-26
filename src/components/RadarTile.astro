@@ -1,0 +1,79 @@
+---
+// Hero tile 6: how many projects cover each area (their `areas` tags), as an SVG radar computed at build time.
+// The same counts are a list for screen readers.
+import { bento, radarAreas } from "../data/site";
+
+interface Props {
+  /** `areas` of every project. */
+  tags: string[][];
+}
+const { tags } = Astro.props;
+
+const axes = radarAreas.map((area) => ({
+  ...area,
+  count: tags.filter((list) => list.includes(area.id)).length,
+}));
+const max = Math.max(1, ...axes.map((a) => a.count));
+
+const CX = 98;
+const CY = 90;
+const R = 68;
+const point = (i: number, r: number) => {
+  const angle = (i / axes.length) * 2 * Math.PI - Math.PI / 2;
+  return [CX + r * Math.cos(angle), CY + r * Math.sin(angle)];
+};
+const polygon = (radius: (i: number) => number) =>
+  axes
+    .map((_, i) =>
+      point(i, radius(i))
+        .map((v) => v.toFixed(1))
+        .join(","),
+    )
+    .join(" ");
+const rings = Array.from({ length: max }, (_, k) => polygon(() => (R * (k + 1)) / max));
+// Labels sit above or below their vertex, not beside it: the tile is narrow, so this lets the chart scale up.
+// The two upper side labels sit higher still, clear of the edge that runs down from the top vertex.
+const labels = axes.map((axis, i) => {
+  const [x, y] = point(i, R);
+  const side = Math.abs(x - CX) < 1 ? 0 : Math.sign(x - CX);
+  const offset = y > CY ? 16 : side === 0 ? -9 : -17;
+  return { ...axis, x: (y < CY ? x + 6 * side : x).toFixed(1), y: (y + offset).toFixed(1) };
+});
+---
+
+<div class="flex h-full flex-col gap-2">
+  <p class="font-mono text-eyebrow text-muted">{bento.radar}</p>
+  <div class="-mx-2 flex flex-1 items-center justify-center">
+    <svg viewBox="0 0 196 166" class="h-auto w-full max-w-60" aria-hidden="true">
+      {rings.map((ring) => (
+        <polygon points={ring} fill="none" stroke="var(--border)" />
+      ))}
+      {axes.map((_, i) => {
+        const [x, y] = point(i, R);
+        return <line x1={CX} y1={CY} x2={x} y2={y} stroke="var(--border)" />;
+      })}
+      <polygon
+        points={polygon((i) => (R * axes[i].count) / max)}
+        fill="color-mix(in srgb, var(--accent) 18%, transparent)"
+        stroke="var(--accent)"
+        stroke-width="1.5"
+        stroke-linejoin="round"
+      />
+      {labels.map((label) => (
+        <text x={label.x} y={label.y} text-anchor="middle" fill="var(--muted)" font-size="12">
+          {label.label}
+          <tspan fill="var(--accent)" font-weight="600">
+            {` ${label.count}`}
+          </tspan>
+        </text>
+      ))}
+    </svg>
+  </div>
+  <ul class="sr-only" aria-label={bento.radarCaption}>
+    {axes.map((axis) => (
+      <li>
+        {axis.label}: {axis.count}
+      </li>
+    ))}
+  </ul>
+</div>

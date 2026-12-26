@@ -16,8 +16,8 @@
         "categories:seo": ["error", { "minScore": 1 }],
         "largest-contentful-paint": ["error", { "maxNumericValue": 1800 }],
         "cumulative-layout-shift": ["error", { "maxNumericValue": 0.02 }],
-        "total-blocking-time": ["error", { "maxNumericValue": 50 }],
-        "resource-summary:script:size": ["error", { "maxNumericValue": 15000 }]
+        "total-blocking-time": ["error", { "maxNumericValue": 150 }],
+        "resource-summary:script:size": ["error", { "maxNumericValue": 50000 }]
       }
     },
     "upload": {

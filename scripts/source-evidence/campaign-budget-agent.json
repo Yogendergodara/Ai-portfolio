@@ -76,5 +76,17 @@
     "label": "decision: at most one LLM call per case, cached",
     "source": "https://github.com/Yogendergodara/campaign-budget-agent#2-why-we-built-it-this-way",
     "evidence": "One LLM call per case at most, cached by prompt, run on a free tier."
+  },
+  {
+    "value": "area:agents",
+    "label": "radar area agents",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent/blob/main/README.md",
+    "evidence": "A budget-allocation agent for marketing campaigns"
+  },
+  {
+    "value": "area:evals",
+    "label": "radar area evals",
+    "source": "https://github.com/Yogendergodara/campaign-budget-agent/blob/main/code/evaluation/main.py",
+    "evidence": "shares no engine code with the agent"
   }
 ]

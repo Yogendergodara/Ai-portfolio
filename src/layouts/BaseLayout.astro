@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Footer from "../components/Footer.astro";
 import Navbar from "../components/Navbar.astro";
+import PillNav from "../components/PillNav.astro";
 import { site, ui } from "../data/site";
 
 interface Props {
@@ -51,6 +52,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           /* storage blocked (private mode): stay on dark */
         }
         root.dataset.theme = theme;
+        try {
+          if (localStorage.getItem("motion") === "paused") root.dataset.motion = "paused";
+        } catch {
+          /* storage blocked: motion is on */
+        }
         root.classList.add("js");
       }
     </script>
@@ -60,13 +66,15 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       {ui.skip}
     </a>
     <Navbar />
+    <PillNav />
     <main id="content" tabindex="-1">
       <slot />
     </main>
     <Footer />
-    <!-- Theme toggle, reveal, count-up, terminal replay, spotlight: one bundled, minified module. -->
+    <!-- effects.ts: theme, reveal, count-up, clock and the like. motion/: imported after the page is idle. -->
     <script>
       import "../scripts/effects.ts";
+      import "../scripts/motion/index.ts";
     </script>
   </body>
 </html>

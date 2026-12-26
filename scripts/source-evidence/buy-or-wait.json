@@ -88,5 +88,17 @@
     "label": "decision 1/2/3 rationale (no CoT over arithmetic; auditor flags only, no revise loop; 6-level ranking as pure comparator): qualitative, from docs",
     "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent/blob/main/docs/ARCHITECTURE_PATTERNS.md",
     "evidence": "Chain-of-thought over currency arithmetic is exactly how you lose exact match."
+  },
+  {
+    "value": "area:agents",
+    "label": "radar area agents",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent/blob/main/README.md",
+    "evidence": "Each request runs through a [LangGraph]"
+  },
+  {
+    "value": "area:evals",
+    "label": "radar area evals",
+    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent/blob/main/README.md",
+    "evidence": "Runs 12 output guardrails."
   }
 ]

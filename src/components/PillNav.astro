@@ -1,0 +1,26 @@
+---
+// Floating navigation at the bottom of every page. Plain links; with JavaScript the highlight slides to the
+// section in view (effects.ts). Without it, the highlight marks the page: Home, or Projects on a case study.
+import { ui } from "../data/site";
+
+const path = Astro.url.pathname.replace(/(\/index)?(\.html)?$/, "") || "/";
+const current = path === "/" ? 0 : path.startsWith("/projects/") ? 1 : -1;
+---
+
+<nav class="pill-nav" aria-label={ui.navLabel} data-pill style={`--i:${Math.max(current, 0)}`}>
+  <span class="pill-highlight" aria-hidden="true" data-pill-highlight hidden={current < 0}></span>
+  <ul class="grid grid-cols-4">
+    {ui.nav.map((item, i) => (
+      <li>
+        <a
+          href={item.id ? `/#${item.id}` : "/"}
+          class="rounded-pill text-small text-muted hover:text-text relative flex min-h-11 items-center justify-center px-1"
+          data-section={item.id}
+          aria-current={i === current ? "true" : undefined}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

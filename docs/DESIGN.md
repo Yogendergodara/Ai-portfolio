@@ -255,7 +255,7 @@ numbers: mono 28 px accent · labels: 14 px muted · 2×2 grid on mobile
 top: thin gradient reading-progress bar (CSS scroll timeline)
 ```
 
-### 6.4 Bento hero (Phase 5b, planned)
+### 6.4 Bento hero (Phase 5b; built in 5b.2)
 
 An "AI Engineer dashboard" replaces the two-column hero. Nine tiles; DOM order is the reading order at every width.
 
@@ -291,12 +291,12 @@ tablet                          mobile
 
 | # | Tile | Content (all from data files) | Without JS / reduced motion |
 |---|---|---|---|
-| 1 | Name | `<h1>` name (gradient, one shimmer sweep), role line (rotator), pitch, "View projects" + "Resume". ASCII neural field canvas behind, masked so text contrast is unaffected | Same text; no canvas without JS; one still frame with reduced motion |
+| 1 | Name | `<h1>` name (one span per letter, written at build time, coloured along the gradient; one colour wave after load), role line (rotator), pitch, "View projects" + "Resume". ASCII neural field canvas behind, masked so text contrast is unaffected | Same text; no canvas without JS; one still frame with reduced motion and on phones |
 | 2 | Status | Green dot, "Open to AI Engineer roles", live time in IST | "IST (UTC+5:30)" instead of the time |
-| 3 | Globe | cobe globe, one marker on India, slow turn | A committed static SVG globe (also used below 768 px and without WebGL) |
+| 3 | Globe | cobe globe, one marker on India, swaying 35° to each side | A committed static SVG globe (also used below 768 px and without WebGL) |
 | 4 | Medal | Silver Medal · Rank 108 (the 108 counts up), HackerRank Orchestrate, Sept 2026, source link | Final number |
 | 5 | Terminal | The existing `TerminalReplay` with its source links | Full text |
-| 6 | Radar | 5 axes (Agents, RAG, CV, ML, MLOps): number of projects per area, computed from each project's `areas`. A hidden text list gives the same counts | Drawn |
+| 6 | Radar | 5 axes (Evals & grounding, Agents, ML, CV, MLOps): number of projects per area, computed from each project's `areas`. A hidden text list gives the same counts. "Evals & grounding" means code that checks a system's outputs (evaluator, validator, verifier, quote check). RAG stays in Skills | Drawn |
 | 7 | Recent commits | Up to 5 commits from the project repos, fetched at build time (LLD §14): project, subject, date, link; "as of <build date>" | Same (it is static HTML) |
 | 8 | Contact | Email with Copy button, LinkedIn, GitHub. No phone number | Copy button hidden; the address is text |
 | 9 | Stack | Marquee of the technologies in the projects' `stack` lists, with a pause button | A static wrapped list |
@@ -368,16 +368,16 @@ All of the above are disabled with `prefers-reduced-motion: reduce`.
 
 ### 9.2 Motion system v2 (Phase 5b, planned)
 
-Libraries (owner approved): GSAP with ScrollTrigger and SplitText, Lenis, cobe. All are imported after first paint, and only where they are used (LLD §8). Phones load none of them.
+Libraries (owner approved): GSAP with ScrollTrigger, Lenis, cobe. All are imported after first paint, and only where they are used (LLD §8). Phones load none of them. SplitText was dropped (owner, 2026-12-26): the name is split into letters at build time.
 
 | Motion | Trigger | Animation | Duration / easing | Mobile | Reduced motion |
 |---|---|---|---|---|---|
 | Smooth scroll (Lenis) | Wheel, anchor links | Eased page scroll; native scrollbar and keyboard keys keep working | lerp 0.1 | Off (native) | Off |
 | Tile entrance (CSS only) | First paint | Tiles 2–9: opacity 0 → 1, translateY 16 px → 0, staggered. Tile 1 is never animated | 500 ms, `cubic-bezier(.2,.7,.2,1)`, 70 ms steps | 40 ms steps | None |
-| Name shimmer (CSS only) | After the entrance, once | A light sweep across the `<h1>` gradient (`background-position`); the text is visible before, during and after | 1.2 s ease-in-out | Same | None |
+| Name shimmer (CSS only) | After the entrance, once | A colour wave across the name's letters (each to the text colour and back, 45 ms apart); the text is visible before, during and after | 1.2 s per letter, ease-in-out | Same | None |
 | Count-ups | In view, once | As today (`effects.ts`) | 900 ms ease-out | Same | Final value |
 | Radar draw-in | In view, once | Outline draws (`stroke-dashoffset`), then the fill fades in | 900 ms + 300 ms ease-out | Same | Drawn |
-| Diagram draw-in | In view, once | Left-to-right wipe (`clip-path`); diagrams are images, so paths cannot be drawn one by one | 800 ms ease-out | Same | Shown |
+| Diagram draw-in | Scroll | Left-to-right wipe (`clip-path`); diagrams are images, so paths cannot be drawn one by one | Scrubbed by the scroll (ScrollTrigger) | 800 ms once, on view | Shown |
 | 3D tilt + spotlight | Pointer over tiles and cards | rotateX/Y up to 4°, perspective 900 px; spotlight as today | Follows pointer; 200 ms return | None | None |
 | Magnetic buttons | Pointer near a primary button | Button leans up to 6 px towards it | 200 ms ease-out | None | None |
 | Pinned project reel | Scroll through Projects (Bento, ≥ 1024 px wide and ≥ 700 px tall) | The section sticks and the 3 featured cards slide sideways with the scroll; focusing a card scrolls to it | Scrubbed, 0.5 s catch-up | Stacked | Stacked |
@@ -385,12 +385,12 @@ Libraries (owner approved): GSAP with ScrollTrigger and SplitText, Lenis, cobe. 
 | Skills marquee (2 rows) | In view | Rows move in opposite directions above the skill cards; speed follows scroll speed. Decorative copy, `aria-hidden` | 40 s per loop at rest | Steady speed | Hidden (the cards carry the content) |
 | Stack marquee (tile 9) | In view | One row, endless | 30 s per loop | Same | Static, wrapped |
 | Closing line | Scroll | The contact heading fills from muted to the brand gradient | Scroll-linked | Filled on view | Filled |
-| Neural field (tile 1) | In view, tab visible | ASCII nodes and links drift, ≤ 30 fps | Continuous | Fewer characters | One still frame |
-| Globe (tile 3) | In view | Slow turn | 30 s per turn | Static image | Static image |
+| Neural field (tile 1) | In view, tab visible | ASCII nodes and links drift, ≤ 30 fps | Continuous | One still frame (the loop blocked the main thread on phones) | One still frame |
+| Globe (tile 3) | In view | Sways 35° to each side, so India never goes round the back | 30 s per cycle | Static image | Static image |
 | Pill highlight | Section change | Slides to the item | 250 ms | Same | Jumps |
 | Cursor label | Pointer over a project card | Follows the pointer | 120 ms | None | None |
 
-**Pause motion.** Anything that moves by itself for more than 5 s (marquees, globe, neural field) has a "Pause motion" button (beside the stack marquee and in the footer), saved like the theme (WCAG 2.2.2).
+**Pause motion.** Anything that moves by itself for more than 5 s (marquees, globe, neural field) has a "Pause motion" button (beside the stack marquee and in the footer), saved like the theme (WCAG 2.2.2). It also stops the aurora, the role rotator and the other CSS loops. It cannot reach the flowing dashes inside the diagram images.
 
 **What this replaces**
 
