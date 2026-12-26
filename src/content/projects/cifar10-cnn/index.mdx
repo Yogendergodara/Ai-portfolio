@@ -6,7 +6,7 @@ badges: []
 date: 2026-10-14
 order: 7
 featured: false
-role: Built the ResNet from scratch in PyTorch, plus training, calibration, ONNX export, release gate, serving and tests.
+role: Solo. Built the ResNet from scratch in PyTorch, with training, calibration, ONNX export, release gate and serving.
 problem: >-
   A CIFAR-10 classifier that prints one accuracy number is not ready to ship: its confidence can be wrong, the exported model can differ from the trained one, and nothing stops a worse model from replacing a better one. This pipeline trains a ResNet on CPU, calibrates it, exports it with a parity check, gates the release and serves it from a container.
 whyHard:

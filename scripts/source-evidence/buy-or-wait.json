@@ -3,7 +3,7 @@
     "value": "Rank 108",
     "label": "Silver Medal, HackerRank Orchestrate (metric)",
     "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent",
-    "evidence": "Silver Medal (rank 108"
+    "evidence": "Silver Medal, rank 108, HackerRank Orchestrate Sept 2026"
   },
   {
     "value": "107",
@@ -16,12 +16,6 @@
     "label": "status exact match, offline, n=25 (metric)",
     "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
     "evidence": "| `affordability_status` | 20/25 |"
-  },
-  {
-    "value": "4/25",
-    "label": "safe-amount exact match, offline, n=25 (metric)",
-    "source": "https://github.com/Yogendergodara/buy-or-wait-financial-agent#tests-and-evaluation",
-    "evidence": "| `amount_safe_to_pay` | 4/25 |"
   },
   {
     "value": "250",

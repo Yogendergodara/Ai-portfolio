@@ -121,10 +121,9 @@ Written 2026-12-26 from the project files; each row is a `metrics` entry in `src
 | BreachPath | 7 of 7 | scenarios with a safe fix found (fast mode) | breachpath#evaluation |
 | BreachPath | 8 scenarios | scored against 4 baselines | breachpath#screenshots |
 | BreachPath | 111.8 ms | fast-mode p95, S1–S8 × 5, laptop | breachpath#latency |
-| Buy or Wait | Rank 108 | Silver Medal, HackerRank Orchestrate (repo description; the owner chose not to use "top 4%") | buy-or-wait-financial-agent |
+| Buy or Wait | Rank 108 | Silver Medal, HackerRank Orchestrate (repo description, which the owner edited on 2026-12-26 to read "Silver Medal, rank 108, HackerRank Orchestrate Sept 2026") | buy-or-wait-financial-agent |
 | Buy or Wait | 107 | tests passing, offline, no API key | buy-or-wait-financial-agent#tests-and-evaluation |
 | Buy or Wait | 20/25 | status exact match, offline, n=25 | buy-or-wait-financial-agent#tests-and-evaluation |
-| Buy or Wait | 4/25 | safe-amount exact match, offline, n=25 | buy-or-wait-financial-agent#tests-and-evaluation |
 | Buy or Wait | 250 | requests answered, one CSV row each | buy-or-wait-financial-agent#quick-start-with-docker |
 | Buy or Wait | 12 | output guardrails per row | buy-or-wait-financial-agent#how-it-works |
 | Hydra | 7 | detection heads on one encoder | hydra-sensitive-data-detection/blob/main/docs/ARCHITECTURE_AND_ACCURACY.md |
@@ -144,7 +143,7 @@ Written 2026-12-26 from the project files; each row is a `metrics` entry in `src
 | CIFAR-10 CNN | ~0.31M | ResNet parameters | Cnn_Models#results |
 | CIFAR-10 CNN | 0.864 | macro F1 on the test set | Cnn_Models#results |
 
-Corrections to the project facts above, found while reading the READMEs: Buy or Wait's stack is LangGraph + Mistral `ministral-14b` (text) + Gemini 2.5 Flash through OpenRouter (vision), not "Mistral API" alone; its README reports offline-mode scores only (20/25 status, 4/25 safe amount on the 25 labelled rows), no score for the submitted LLM-enabled run. Other numbers used in the case-study prose (not metrics) are in the evidence files with their sources.
+Corrections to the project facts above, found while reading the READMEs: Buy or Wait's stack is LangGraph + Mistral `ministral-14b` (text) + Gemini 2.5 Flash through OpenRouter (vision), not "Mistral API" alone; its README reports offline-mode scores only (20/25 status, 4/25 safe amount on the 25 labelled rows), no score for the submitted LLM-enabled run. The site shows the 20/25 status metric only (owner decision 2026-12-26); the 4/25 safe-amount figure appears once, as an honest limitation. Other numbers used in the case-study prose (not metrics) are in the evidence files with their sources.
 
 ## 4. Experience
 
