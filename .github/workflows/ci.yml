@@ -19,4 +19,10 @@ jobs:
             --root-dir ${{ github.workspace }}/dist
             --exclude ^https://yogendergodara\.vercel\.app
             dist
-      - run: pnpm lhci
+      - run: pnpm lhci # reports stay on the runner (upload target: filesystem)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci
+          if-no-files-found: ignore
