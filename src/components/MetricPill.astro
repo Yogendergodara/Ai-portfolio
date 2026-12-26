@@ -1,0 +1,27 @@
+---
+// One verified number. Takes the schema's `metric` object and links to the page that shows it (LLD §5).
+import type { CollectionEntry } from "astro:content";
+
+type Metric = CollectionEntry<"projects">["data"]["metrics"][number];
+
+interface Props {
+  metric: Pick<Metric, "value" | "label" | "source">;
+  class?: string;
+}
+const { metric, class: className = "" } = Astro.props;
+---
+
+<a
+  href={metric.source}
+  target="_blank"
+  rel="noopener noreferrer"
+  title={`Source: ${metric.source}`}
+  class:list={[
+    "btn border-border bg-surface hover:border-accent group inline-flex min-h-11 items-baseline gap-2 rounded-pill border px-3.5 py-2",
+    className,
+  ]}
+>
+  <span class="font-mono text-pill text-accent num shrink-0 whitespace-nowrap">{metric.value}</span>
+  <span class="text-small text-muted group-hover:text-text">{metric.label}</span>
+  <span class="sr-only"> (source, opens in a new tab)</span>
+</a>

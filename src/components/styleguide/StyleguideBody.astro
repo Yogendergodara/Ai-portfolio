@@ -1,0 +1,272 @@
+---
+// Internal: every design-system component with real data from one project. Rendered once per theme by
+// /styleguide inside a [data-theme] scope, so both themes are visible at the same time.
+import type { CollectionEntry } from "astro:content";
+import globalCss from "../../styles/global.css?raw";
+import { COLOUR_TOKENS, contrast, readThemeTokens } from "../../lib/contrast";
+import Badge from "../Badge.astro";
+import type { BadgeType } from "../Badge.astro";
+import Button from "../Button.astro";
+import Card from "../Card.astro";
+import DiagramPanel from "../DiagramPanel.astro";
+import MetricPill from "../MetricPill.astro";
+import SectionHeading from "../SectionHeading.astro";
+import TechTag from "../TechTag.astro";
+import ThemeToggle from "../ThemeToggle.astro";
+
+interface Props {
+  theme: "dark" | "light";
+  project: CollectionEntry<"projects">;
+}
+const { theme, project } = Astro.props;
+const p = project.data;
+const tokens = readThemeTokens(globalCss)[theme];
+const allBadges: BadgeType[] = ["silver-medal", "hackathon", "team", "research", "open-source"];
+const scale = [
+  ["text-display font-bold", "Display, hero name", "text-display"],
+  ["text-h2", "H2, section title", "text-h2"],
+  ["text-h3", "H3, card title", "text-h3"],
+  ["text-body", "Body text, 17 px on desktop and 16 px on mobile, line height 1.65.", "text-body"],
+  ["text-small", "Small and caption text, 14 px.", "text-small"],
+  ["font-mono text-eyebrow uppercase text-accent", "// eyebrow", "text-eyebrow"],
+  ["font-mono text-stat text-accent", "86.44%", "text-stat"],
+  ["font-mono text-pill text-accent", "335 tests", "text-pill"],
+  ["font-mono text-tag", "Python 3.11", "text-tag"],
+] as const;
+const id = (name: string) => `${theme}-${name}`;
+---
+
+<div class="flex flex-col gap-16">
+  <!-- Colour tokens ---------------------------------------------------------------------- -->
+  <section aria-labelledby={id("colours")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("colours")}
+      eyebrow="// tokens"
+      title="Colours"
+      intro="Contrast is computed from the CSS at build time (WCAG 2.x), on the page background and on a card."
+    />
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {COLOUR_TOKENS.map((name) => {
+        const hex = tokens[name];
+        const onBg = name === "bg" ? null : contrast(hex, tokens.bg);
+        const onSurface =
+          name === "bg" || name === "surface" ? null : contrast(hex, tokens.surface);
+        return (
+          <li class="bg-surface border-border rounded-card flex flex-col gap-2 border p-3">
+            <span
+              class="border-border h-10 rounded-md border"
+              style={`background:var(--${name})`}
+              aria-hidden="true"
+            />
+            <span class="font-mono text-tag text-text">{name}</span>
+            <span class="font-mono text-tag text-muted">{hex}</span>
+            <span class="font-mono text-tag text-muted">
+              {onBg ? `bg ${onBg.toFixed(2)}` : "page background"}
+              {onSurface ? ` · card ${onSurface.toFixed(2)}` : ""}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- Type scale and gradients ----------------------------------------------------------- -->
+  <section aria-labelledby={id("type")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("type")}
+      eyebrow="// tokens"
+      title="Type scale and gradients"
+    />
+    <div class="flex flex-col gap-4">
+      {scale.map(([classes, sample, label]) => (
+        <div class="border-border flex flex-col gap-1 border-b pb-4">
+          <span class={`${classes} text-text`}>{sample}</span>
+          <span class="font-mono text-tag text-muted">{label}</span>
+        </div>
+      ))}
+    </div>
+    <p class="text-display text-gradient font-bold">Yogender Godara</p>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div
+        class="border-border rounded-card h-32 border"
+        style="background-image:var(--gradient-aurora)"
+        role="img"
+        aria-label="Aurora gradient sample"
+      ></div>
+      <div
+        class="rounded-card flex h-32 items-center justify-center p-px"
+        style="background-image:var(--gradient-card-border)"
+        role="img"
+        aria-label="Card border gradient sample"
+      >
+        <div class="bg-surface rounded-card flex h-full w-full items-center justify-center">
+          <span class="font-mono text-tag text-muted">gradient-card-border</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SectionHeading --------------------------------------------------------------------- -->
+  <section aria-labelledby={id("heading")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("heading")}
+      eyebrow="// component"
+      title="SectionHeading"
+      intro="Eyebrow, heading and one line of intro. Level 2 or 3."
+    />
+    <SectionHeading
+      eyebrow="// projects"
+      title="Things I've built"
+      intro="Agents, evaluators and ML systems, each with real results."
+    />
+  </section>
+
+  <!-- Buttons ---------------------------------------------------------------------------- -->
+  <section aria-labelledby={id("buttons")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("buttons")}
+      eyebrow="// component"
+      title="Button"
+      intro="An <a> when href is given, otherwise a <button>. Tab to see the focus ring."
+    />
+    <div class="flex flex-wrap items-center gap-4">
+      <Button href="/styleguide">View projects</Button>
+      <Button href="/resume.pdf" variant="secondary">
+        Resume ↓
+      </Button>
+      <Button variant="primary">A real button</Button>
+      <Button variant="secondary" disabled>
+        Disabled
+      </Button>
+      <Button variant="icon" label="GitHub profile" href={p.links.github}>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.28 1.15-.28 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S8.93 17.38 9 18v4"></path>
+          <path d="M9 18c-4.51 2-5-2-7-2"></path>
+        </svg>
+      </Button>
+      <ThemeToggle />
+    </div>
+  </section>
+
+  <!-- Badges, metric pills, tags ---------------------------------------------------------- -->
+  <section aria-labelledby={id("chips")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("chips")}
+      eyebrow="// components"
+      title="Badge, MetricPill, TechTag"
+      intro={`Metrics link to the page that shows the number. Data: ${p.title}.`}
+    />
+    <div class="flex flex-wrap items-center gap-3">
+      {allBadges.map((type) => (
+        <Badge type={type} />
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-3">
+      {p.metrics.map((metric) => (
+        <MetricPill metric={metric} />
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {p.stack.map((name) => (
+        <TechTag name={name} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Cards ------------------------------------------------------------------------------- -->
+  <section aria-labelledby={id("cards")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("cards")}
+      eyebrow="// component"
+      title="Card"
+      intro="Hover or focus the second card: lift, glow and a gradient border fade in. The whole card is one link, and the pills inside stay separate links."
+    />
+    <div class="grid gap-6 md:grid-cols-2">
+      <Card>
+        <p class="font-mono text-eyebrow text-accent uppercase">// static</p>
+        <h4 class="text-h3 text-text mt-2">{p.title}</h4>
+        <p class="text-body text-muted mt-2">{p.tagline}</p>
+      </Card>
+      <Card interactive class="flex flex-col gap-3">
+        <div class="flex flex-wrap gap-2">
+          {p.badges.map((type) => (
+            <Badge type={type} />
+          ))}
+        </div>
+        <h4 class="text-h3 text-text">
+          <a href="/styleguide" class="stretched-link">
+            {p.title}
+          </a>
+        </h4>
+        <p class="text-body text-muted">{p.tagline}</p>
+        <div class="flex flex-wrap gap-2">
+          {p.metrics
+            .filter((m) => m.highlight)
+            .map((metric) => (
+              <MetricPill metric={metric} class="card-link" />
+            ))}
+        </div>
+      </Card>
+    </div>
+  </section>
+
+  <!-- Diagram panel (always dark) ---------------------------------------------------------- -->
+  <section aria-labelledby={id("diagram")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("diagram")}
+      eyebrow="// component"
+      title="DiagramPanel"
+      intro="The diagrams use fixed dark colours, so they sit on an always-dark panel in both themes."
+    />
+    <DiagramPanel src={p.diagram} alt={p.diagramAlt} caption={p.diagramAlt} />
+  </section>
+
+  <!-- Motion ------------------------------------------------------------------------------- -->
+  <section aria-labelledby={id("motion")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("motion")}
+      eyebrow="// motion"
+      title="Reveal, status dot, aurora"
+      intro="Cards below fade in once when they scroll into view. Everything stops under reduced motion, and without JavaScript all of it is simply visible."
+    />
+    <p class="text-small text-muted flex items-center gap-3">
+      <span class="status-dot" aria-hidden="true"></span>
+      Open to AI Engineer roles
+    </p>
+    <div class="border-border rounded-card relative isolate h-40 overflow-hidden border">
+      <div class="aurora"></div>
+      <p class="font-mono text-tag text-muted p-4">aurora, 12 s drift</p>
+    </div>
+    <div class="grid gap-4 md:grid-cols-3">
+      <Card reveal>
+        <p class="text-small text-muted">Reveal 1</p>
+      </Card>
+      <Card reveal>
+        <p class="text-small text-muted">Reveal 2</p>
+      </Card>
+      <Card reveal>
+        <p class="text-small text-muted">Reveal 3</p>
+      </Card>
+    </div>
+  </section>
+</div>

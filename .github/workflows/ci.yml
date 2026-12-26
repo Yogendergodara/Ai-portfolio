@@ -11,6 +11,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check # types + content schema
       - run: pnpm lint
+      - run: pnpm contrast # every colour token's contrast must match docs/DESIGN.md §2
       - run: pnpm build
       - uses: lycheeverse/lychee-action@v2
         with:

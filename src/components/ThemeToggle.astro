@@ -1,0 +1,92 @@
+---
+// Real <button>. aria-pressed = "dark theme is on". The label stays constant; the state is exposed by
+// aria-pressed (and kept in sync by the small script below). The icon shows the CURRENT theme:
+// moon in dark, sun in light (CSS in global.css). 40 px icon button with a 44 px hit area.
+interface Props {
+  class?: string;
+}
+const { class: className = "" } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={[
+    "theme-toggle btn rounded-button text-muted hover:bg-surface-2 hover:text-text relative inline-flex size-10 items-center justify-center",
+    "before:absolute before:-inset-0.5 before:content-['']",
+    className,
+  ]}
+  aria-label="Dark theme"
+  aria-pressed="true"
+  data-theme-toggle
+>
+  <svg
+    class="icon-moon"
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+  </svg>
+  <svg
+    class="icon-sun"
+    xmlns="http://www.w3.org/2000/svg"
+    width="20"
+    height="20"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2"></path>
+    <path d="M12 20v2"></path>
+    <path d="m4.93 4.93 1.41 1.41"></path>
+    <path d="m17.66 17.66 1.41 1.41"></path>
+    <path d="M2 12h2"></path>
+    <path d="M20 12h2"></path>
+    <path d="m6.34 17.66-1.41 1.41"></path>
+    <path d="m19.07 4.93-1.41 1.41"></path>
+  </svg>
+</button>
+
+<script is:inline>
+  // Runs once per page even if the component is used several times (the styleguide does).
+  // One delegated click listener handles every toggle on the page, however many there are.
+  if (!window.__themeToggleBound) {
+    window.__themeToggleBound = true;
+    const root = document.documentElement;
+    const sync = () => {
+      const dark = root.dataset.theme !== "light";
+      document
+        .querySelectorAll("[data-theme-toggle]")
+        .forEach((b) => b.setAttribute("aria-pressed", String(dark)));
+    };
+    document.addEventListener("DOMContentLoaded", sync);
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-theme-toggle]"))
+        return;
+      const next = root.dataset.theme === "light" ? "dark" : "light";
+      root.classList.add("theme-fade"); // 200 ms colour cross-fade, removed again below
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch {
+        /* storage blocked: the choice just does not persist */
+      }
+      sync();
+      setTimeout(() => root.classList.remove("theme-fade"), 250);
+    });
+  }
+</script>

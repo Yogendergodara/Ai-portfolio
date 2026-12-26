@@ -1,0 +1,54 @@
+---
+// Primary / secondary / icon button (DESIGN §5). Renders <a> when `href` is given, otherwise <button>.
+// The icon variant needs `label` (its accessible name); it is drawn 40 px with a 44 px hit area (LLD §13).
+import type { HTMLAttributes } from "astro/types";
+
+interface BaseProps {
+  class?: string;
+  /** Open in a new tab. Defaults to true for links to another site. */
+  external?: boolean;
+}
+type LinkProps = BaseProps & Omit<HTMLAttributes<"a">, "class"> & { href: string };
+type ButtonProps = BaseProps & Omit<HTMLAttributes<"button">, "class"> & { href?: undefined };
+type VariantProps =
+  { variant?: "primary" | "secondary"; label?: string } | { variant: "icon"; label: string };
+type Props = (LinkProps | ButtonProps) & VariantProps;
+
+const {
+  variant = "primary",
+  href,
+  label,
+  external,
+  class: className = "",
+  type = "button",
+  ...rest
+} = Astro.props as Props & { type?: "button" | "submit" | "reset" };
+
+const isLink = typeof href === "string";
+const isExternal =
+  external ?? (isLink && /^https?:\/\//.test(href) && !href.startsWith(String(Astro.site)));
+
+const variants = {
+  primary: "btn btn-primary bg-accent text-bg min-h-11 gap-2 px-5 font-semibold",
+  secondary:
+    "btn border border-border text-text hover:border-accent hover:text-accent min-h-11 gap-2 px-5 font-semibold",
+  icon: "btn text-muted hover:bg-surface-2 hover:text-text relative size-10 before:absolute before:-inset-0.5 before:content-['']",
+} as const;
+
+const classes = [
+  "inline-flex items-center justify-center rounded-button text-body leading-none",
+  variants[variant],
+  className,
+];
+const linkAttrs = isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {};
+---
+
+{isLink ? (
+  <a href={href} class:list={classes} aria-label={label} {...linkAttrs} {...rest}>
+    <slot />
+  </a>
+) : (
+  <button type={type} class:list={classes} aria-label={label} {...rest}>
+    <slot />
+  </button>
+)}

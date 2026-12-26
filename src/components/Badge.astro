@@ -1,0 +1,63 @@
+---
+// The five badge types of the project schema (src/content.config.ts), styled as in DESIGN §5.
+// Colour is never the only signal: every badge has its text label.
+import type { CollectionEntry } from "astro:content";
+
+export type BadgeType = CollectionEntry<"projects">["data"]["badges"][number];
+
+interface Props {
+  type: BadgeType;
+  class?: string;
+}
+const { type, class: className = "" } = Astro.props;
+
+// Full class strings on purpose: Tailwind finds classes by scanning the source text.
+const styles: Record<BadgeType, { label: string; classes: string }> = {
+  // amber text on 12% amber, amber 1 px border
+  "silver-medal": {
+    label: "Silver Medal",
+    // fill from --badge-warning-bg: 12% tint in dark, plain white in light (contrast, see global.css)
+    classes: "text-warning border-warning bg-[var(--badge-warning-bg)]",
+  },
+  // violet text on 12% violet
+  hackathon: {
+    label: "Hackathon",
+    classes: "text-accent-2 border-transparent bg-[var(--badge-violet-bg)]",
+  },
+  // amber outline only
+  team: { label: "Team", classes: "text-warning border-warning bg-transparent" },
+  // cyan outline only
+  research: { label: "Research", classes: "text-accent border-accent bg-transparent" },
+  // muted outline
+  "open-source": { label: "Open source", classes: "text-muted border-muted bg-transparent" },
+};
+const { label, classes } = styles[type];
+---
+
+<span
+  class:list={[
+    "font-mono text-tag inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1.5 whitespace-nowrap",
+    classes,
+    className,
+  ]}
+>
+  {type === "silver-medal" && (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="12"
+      height="12"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="12" cy="15" r="5" />
+      <path d="M8.2 3h7.6l-2.3 6.4M8.2 3l2.3 6.4" />
+    </svg>
+  )}
+  {label}
+</span>

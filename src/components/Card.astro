@@ -1,0 +1,24 @@
+---
+// Base surface for project cards and other panels (DESIGN §4-§5, §9).
+// `interactive` adds the hover lift, glow and gradient border. For a whole-card link without nested links,
+// put class "stretched-link" on the main <a> and class "card-link" on every other link or button inside.
+interface Props {
+  as?: "div" | "article" | "li" | "section";
+  interactive?: boolean;
+  /** Fade-in on scroll (needs the layout's reveal script). */
+  reveal?: boolean;
+  class?: string;
+}
+const { as: Tag = "div", interactive = false, reveal = false, class: className = "" } = Astro.props;
+---
+
+<Tag
+  class:list={[
+    "bg-surface border-border rounded-card border p-card",
+    interactive && "card-interactive",
+    className,
+  ]}
+  data-reveal={reveal ? "" : undefined}
+>
+  <slot />
+</Tag>

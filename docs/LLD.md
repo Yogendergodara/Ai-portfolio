@@ -198,13 +198,14 @@ All `.astro` (zero JS) unless marked **island**.
 | Component | Props | Behaviour |
 |---|---|---|
 | `Navbar` | `current?: string` | Sticky; `backdrop-filter: blur` after 8 px scroll (CSS scroll-driven animation, falls back to always solid); links: Projects, Experience, Skills, Contact; theme toggle; **Resume** button |
-| `ThemeToggle` | – | `<button>` + 15 lines of inline JS: toggles `data-theme` on `<html>`, saves to `localStorage` |
+| `ThemeToggle` | – | Real `<button>` (`aria-label="Dark theme"`, `aria-pressed` = dark is on, sun/moon inline SVG). One delegated inline click handler (works with any number of toggles): flips `data-theme`, saves to `localStorage` (try/catch), runs a 200 ms colour cross-fade (`theme-fade` class, 250 ms) |
+| `DiagramPanel` | `src, alt, caption?` | Always-dark panel (`data-theme="dark"`) for the fixed-colour architecture SVGs; caption outside the panel |
 | `Hero` | `name, title, pitch, links` | Gradient name; status chip "Open to AI Engineer roles"; CTA buttons; LCP element is the `<h1>` |
 | `ProofStrip` | `stats: {value,label,source}[]` (exactly 4) | 4-column grid (2×2 on mobile), mono numbers in accent colour |
 | `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name: project-<slug>` |
 | `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
-| `MetricPill` | `value, label, source` | `<a>` to source; value in mono; `title` shows "Source: …" |
+| `MetricPill` | `metric` (the schema's metric object) | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)" |
 | `TechTag` | `name` | Small neutral chip |
 | `SectionHeading` | `eyebrow, title, intro?` | Eyebrow in mono accent (e.g. `// projects`) |
 | `ExperienceItem` | `experience` | Left timeline dot + line; role, company, dates, bullets |
@@ -306,13 +307,22 @@ CaseStudyLayout(project)
 }
 ```
 
-**No-flash theme script** (inline in `<head>`, before CSS paints, ≈300 bytes):
+**No-flash theme script** (inline in `<head>` of `BaseLayout`, before CSS paints, ≈400 bytes). It accepts only `"light"` or `"dark"`, survives blocked storage, and adds the `js` class that the reveal CSS depends on:
 ```html
 <script is:inline>
-  const t = localStorage.getItem("theme") ?? "dark";
-  document.documentElement.dataset.theme = t;
+  {
+    const root = document.documentElement;
+    let theme = "dark";
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") theme = saved;
+    } catch { /* storage blocked: stay on dark */ }
+    root.dataset.theme = theme;
+    root.classList.add("js");
+  }
 </script>
 ```
+The same `[data-theme]` selectors work on any element, so a block can pin a theme (the styleguide shows both themes at once; `DiagramPanel` pins dark). Tokens live in `src/styles/global.css`: colours, gradients (per theme), the type scale (`text-display`, `text-h2`, `text-h3`, `text-body`, `text-small`, `text-eyebrow`, `text-stat`, `text-pill`, `text-tag`), radius (`rounded-card/button/pill`), `p-card`, `py-section`, `max-w-content/prose`.
 
 ## 8. Motion
 

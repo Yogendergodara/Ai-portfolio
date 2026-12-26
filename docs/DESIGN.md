@@ -7,7 +7,7 @@
 **Three rules**
 1. **Proof gets the colour.** Accent colour is spent on metrics, links and the name, never on decoration.
 2. **Every section is scannable in 5 seconds:** eyebrow → heading → one line → details.
-3. **Calm motion.** Things fade in once and lift on hover. Nothing spins, types or bounces.
+3. **Purposeful motion.** Motion shows how the systems work (data flowing through diagrams, numbers landing), never decoration for its own sake. Only `transform`/`opacity` are animated, nothing animates the LCP `<h1>`, and everything stops under `prefers-reduced-motion`.
 
 **What makes it get attention (without slowing it down)**
 | Element | Effect | Cost |
@@ -19,6 +19,16 @@
 | Architecture diagram on every project card | Shows real engineering, unlike text-only portfolios | One SVG each |
 | Glow border on card hover | Feels interactive and polished | `box-shadow` |
 | Card → page morph on click | Feels like an app | Native View Transitions, 0 JS |
+| **Live architecture diagrams:** dashes flow along the arrows (data moving through the pipeline) | The signature: "this person builds systems" | CSS inside each SVG |
+| **Numbers count up** when they scroll into view (335, 86.44%, 500/500) | Proof feels alive | ~0.6 KB JS; real value is in the HTML |
+| **Rotating role line** under the name: Agents · RAG · LLM evals · MLOps | Says "AI Engineer" in 3 seconds | CSS only |
+| **Cursor spotlight** on cards (soft cyan light follows the pointer) | Premium, tactile | ~0.4 KB JS, CSS variables |
+| **Animated gradient border** on the 3 featured cards (slow rotation) | Featured work stands out | CSS `@property` + `conic-gradient` |
+| **Neural dot grid** behind the hero (faint, masked, slow drift) | AI feel without images | CSS only |
+| **Terminal replay card** in the hero: real eval output lines appear one by one (`500 PASS · 0 FAIL`) | Shows results, not claims | ~0.5 KB JS; only real output copied from the repo |
+| **Reading progress bar** on case studies | Polished reading | CSS scroll-driven animation, 0 JS |
+
+Signature-effect specs are in §9.1.
 
 ## 2. Colour palette
 
@@ -75,6 +85,18 @@ Primary button (light): background `#0E7490`, white text → **5.36**.
 
 Gradient text is decorative: the name also has a solid `text` colour fallback, so contrast never depends on the gradient.
 
+**Light-theme gradients** (same shapes, built from the light accents; `global.css` is the source of truth):
+
+```css
+--gradient-brand: linear-gradient(90deg, #0E7490 0%, #6D28D9 100%);
+--gradient-aurora:
+  radial-gradient(600px 300px at 20% 10%, rgb(14 116 144 / .14), transparent 70%),
+  radial-gradient(500px 280px at 80% 0%,  rgb(109 40 217 / .10), transparent 70%);
+--gradient-card-border: linear-gradient(135deg, rgb(14 116 144 / .5), rgb(109 40 217 / .5));
+```
+
+`pnpm contrast` (`scripts/check-contrast.mjs`) recomputes every contrast number in §2.1 and §2.2 from `global.css` and fails if one differs from these tables.
+
 ### 2.4 Colour usage rules
 - **One accent per screen area.** Cyan for actions and numbers; violet only inside gradients and the hackathon badge.
 - **Amber is reserved for achievements** (Silver Medal) so it always means "award".
@@ -117,12 +139,12 @@ Gradient text is decorative: the name also has a solid `text` colour fallback, s
 |---|---|---|---|
 | Primary ("View projects") | `accent` bg, `bg` text, 600 weight | brightness 1.08, lift -1 px | 2 px accent ring, 2 px offset |
 | Secondary ("Resume") | transparent, 1 px `border`, `text` | border → `accent`, text → `accent` | same ring |
-| Icon (GitHub, LinkedIn) | 40×40, `muted` icon | icon → `text`, bg `surface-2` | same ring |
+| Icon (GitHub, LinkedIn) | 40×40, `muted` icon; the hit area is 44×44 (a transparent 2 px extension, LLD §13) | icon → `text`, bg `surface-2` | same ring |
 
 ### Badges
 | Badge | Style |
 |---|---|
-| 🥈 Silver Medal | amber text on `rgb(251 191 36 / .12)` bg, amber 1 px border |
+| 🥈 Silver Medal | amber text on a 12 % amber tint (dark theme), amber 1 px border. **Light theme: plain `bg` fill** instead of the tint: amber `#B45309` is only 4.72:1 on `surface`, and any tint drops 12.5 px text below 4.5:1 (4.25 at 12 %) |
 | Hackathon | violet text on violet 12 % bg |
 | Team | amber outline only |
 | Research | cyan outline only |
@@ -251,6 +273,7 @@ top: thin gradient reading-progress bar (CSS scroll timeline)
 ## 8. Icons and imagery
 - Icons: Lucide, inlined as SVG (only the ~12 used), 20 px, `currentColor`.
 - Screenshots: real UI only (BreachPath graph, AlphaDesk dashboard, Hydra dashboard, CIFAR plots). Framed in a card with a thin `border`.
+- Architecture diagrams are drawn with fixed dark colours (§7), so they always sit on a dark panel (`DiagramPanel`, a `data-theme="dark"` scope) in both themes; the caption below follows the page theme.
 - No stock photos, no AI-generated people, no emoji in headings (badge icons are fine).
 - Profile photo: optional; if used, 96 px circle in the hero, AVIF, `fetchpriority="low"` (so it never becomes the LCP).
 
@@ -267,6 +290,22 @@ top: thin gradient reading-progress bar (CSS scroll timeline)
 | Theme switch | colours cross-fade | 200 ms |
 
 All of the above are disabled with `prefers-reduced-motion: reduce`.
+
+### 9.1 Signature effects (spec)
+
+| Effect | How | Rules |
+|---|---|---|
+| Flowing diagram edges | `scripts/gen-diagrams.mjs` writes a `<style>` into each SVG: edges get `stroke-dasharray: 6 6` and `stroke-dashoffset` animated 1.2 s linear infinite; main path cyan, LLM step violet | `@media (prefers-reduced-motion: reduce)` inside the SVG stops it; SVG stays ≤ 40 KB; works as `<img>` |
+| Count-up | `data-count` on MetricPill / proof-strip values that are a plain number (`335`, `86.44%`, `$0`, `500/500` counts the first part); 900 ms ease-out, once, on view | Final value is in the HTML (no-JS, SEO, screen readers); `tabular-nums` + `min-width` so width never changes (CLS 0); values like `0.098 → 0.0086` are not animated |
+| Rotating role line | 4 words, each 2.5 s, `translateY` + `opacity` with CSS keyframes, in a fixed-height box | Not the `<h1>`; `aria-hidden` on the animated words, plus a static sr-only text "AI Engineer: agents, RAG, LLM evaluation, MLOps" |
+| Cursor spotlight | `pointermove` on cards sets `--x`/`--y`; `radial-gradient(240px at var(--x) var(--y), rgb(34 211 238 / .10), transparent)` on a `::before` | One delegated listener; rAF-throttled; off on touch (`(hover: hover)` only) |
+| Animated gradient border | `@property --angle`, `conic-gradient(from var(--angle), cyan, violet, cyan)` as a 1 px mask border, 8 s linear infinite | Featured cards only; paused when off-screen (`animation-play-state` toggled by the reveal observer) |
+| Neural dot grid | `radial-gradient` dot pattern 24 px, `mask-image` radial fade, 20 s drift | Opacity ≤ .25 dark / .15 light; behind the aurora |
+| Terminal replay | 4–6 lines typed/appearing at 35 ms/char, blinking caret; replays once | Lines copied word-for-word from real repo output (eval logs, test summary) with a link to the source; full text in the HTML first |
+| Reading progress | `animation-timeline: scroll()` on a 2 px gradient bar | Hidden where scroll timelines are unsupported |
+| Staggered reveal | grid children get `--i` and `transition-delay: calc(var(--i) * 60ms)` | Max 6 steps |
+
+**Budget after all effects:** total JS ≤ 6 KB gzip (limit stays 15 KB), Lighthouse 100 target, CLS ≤ 0.02, INP ≤ 100 ms.
 
 ## 10. Voice and copy style
 - Short sentences. Numbers first ("335 tests passing", not "comprehensive testing").

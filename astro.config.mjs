@@ -12,6 +12,7 @@ export default defineConfig({
   output: "static",
   // Prefetch a page when its link is hovered (featured cards also opt in to "viewport").
   prefetch: { defaultStrategy: "hover" },
-  integrations: [mdx(), sitemap()],
+  // /styleguide is an internal page: noindex and not listed in the sitemap.
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes("/styleguide") })],
   vite: { plugins: [tailwindcss()] },
 });

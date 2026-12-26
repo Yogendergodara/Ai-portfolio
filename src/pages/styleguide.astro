@@ -1,0 +1,46 @@
+---
+// Internal design-system page. noindex, left out of the sitemap (astro.config.mjs), linked from nowhere.
+import { getCollection } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import StyleguideBody from "../components/styleguide/StyleguideBody.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+
+const projects = await getCollection("projects");
+const project = projects.find((p) => p.id.startsWith("campaign-budget-agent"));
+if (!project) throw new Error("styleguide needs the campaign-budget-agent project");
+---
+
+<BaseLayout
+  title="Styleguide · Yogender Godara"
+  description="Internal design-system reference: every component in both themes."
+  noindex
+>
+  <main class="container-page py-12">
+    <div class="flex items-start justify-between gap-4">
+      <div class="flex flex-col gap-3">
+        <p class="font-mono text-eyebrow text-accent uppercase">// internal</p>
+        <h1 class="text-h2 text-text">Styleguide</h1>
+        <p class="measure text-body text-muted">
+          Every component, once in each theme. The same markup is rendered inside a dark and a light
+          scope, so nothing here needs the toggle. The toggle on the right switches the whole page.
+        </p>
+      </div>
+      <ThemeToggle />
+    </div>
+
+    <div class="mt-12 flex flex-col gap-16">
+      {(["dark", "light"] as const).map((theme) => (
+        <section
+          data-theme={theme}
+          aria-labelledby={`panel-${theme}`}
+          class="bg-bg text-text border-border rounded-card border p-6 md:p-10"
+        >
+          <h2 id={`panel-${theme}`} class="font-mono text-eyebrow text-muted mb-10 uppercase">
+            {theme} theme
+          </h2>
+          <StyleguideBody theme={theme} project={project} />
+        </section>
+      ))}
+    </div>
+  </main>
+</BaseLayout>

@@ -16,22 +16,78 @@
   src: url("/fonts/jetbrains-mono-variable-latin.woff2") format("woff2-variations");
 }
 
-/* `inline` is required: these tokens point at other CSS variables (--bg, ...) that change per theme. */
+/* ------------------------------------------------------------------------------------------
+   Tokens → Tailwind utilities. `inline` is required: these tokens point at other CSS variables
+   (--bg, --fs-display, ...) whose value changes per theme or per breakpoint, so the utility must
+   read the variable where it is used.
+   ------------------------------------------------------------------------------------------ */
 @theme inline {
   --font-sans: "Inter Variable", "Inter Fallback", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* colours (DESIGN §2) */
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
   --color-text: var(--text);
   --color-muted: var(--muted);
+  --color-subtle: var(--subtle); /* large text and icons only; never body text */
   --color-accent: var(--accent);
   --color-accent-2: var(--accent-2);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* type scale (DESIGN §3): sizes switch at 768 px through the --fs-* variables below */
+  --text-display: var(--fs-display);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+  --text-display--font-weight: 800;
+  --text-h2: var(--fs-h2);
+  --text-h2--line-height: 1.15;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h2--font-weight: 700;
+  --text-h3: var(--fs-h3);
+  --text-h3--line-height: 1.25;
+  --text-h3--letter-spacing: -0.01em;
+  --text-h3--font-weight: 650;
+  --text-body: var(--fs-body);
+  --text-body--line-height: 1.65;
+  --text-body--font-weight: 400;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 450;
+  --text-eyebrow: 0.8125rem;
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--letter-spacing: 0.08em;
+  --text-eyebrow--font-weight: 500;
+  --text-stat: var(--fs-stat);
+  --text-stat--line-height: 1.1;
+  --text-stat--letter-spacing: -0.01em;
+  --text-stat--font-weight: 600;
+  --text-pill: 0.9375rem;
+  --text-pill--line-height: 1.1;
+  --text-pill--font-weight: 600;
+  --text-tag: 0.78125rem; /* 12.5 px */
+  --text-tag--line-height: 1;
+  --text-tag--font-weight: 500;
+
+  /* shape and layout (DESIGN §4). The 4 px base unit is Tailwind's default --spacing. */
+  --radius-card: 14px;
+  --radius-button: 10px;
+  --radius-pill: 999px;
+  --spacing-section: var(--section-gap);
+  --spacing-card: var(--card-pad);
+  --spacing-gutter: var(--gutter);
+  --container-content: 70rem; /* 1120 px */
+  --container-prose: 45rem; /* 720 px: case-study text column */
+
+  --shadow-glow: var(--glow);
+  --ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* ------------------------------ themes (DESIGN §2: values unchanged) ---------------------- */
 :root,
 [data-theme="dark"] {
   --bg: #070b14;
@@ -47,6 +103,15 @@
   --warning: #fbbf24;
   --danger: #fb7185;
   --glow: 0 0 0 1px rgb(34 211 238 / 0.35), 0 8px 40px -12px rgb(34 211 238 / 0.35);
+  /* gradients (DESIGN §2.3) */
+  --gradient-brand: linear-gradient(90deg, #22d3ee 0%, #a78bfa 100%);
+  --gradient-aurora:
+    radial-gradient(600px 300px at 20% 10%, rgb(34 211 238 / 0.18), transparent 70%),
+    radial-gradient(500px 280px at 80% 0%, rgb(167 139 250 / 0.16), transparent 70%);
+  --gradient-card-border: linear-gradient(135deg, rgb(34 211 238 / 0.5), rgb(167 139 250 / 0.5));
+  /* badge fills (DESIGN §5): 12% tint of the badge colour */
+  --badge-warning-bg: color-mix(in srgb, var(--warning) 12%, transparent);
+  --badge-violet-bg: color-mix(in srgb, var(--accent-2) 12%, transparent);
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -63,7 +128,45 @@
   --warning: #b45309;
   --danger: #be123c;
   --glow: 0 0 0 1px rgb(14 116 144 / 0.3), 0 8px 30px -12px rgb(14 116 144 / 0.25);
+  /* same shapes as the dark gradients, built from the light accent colours */
+  --gradient-brand: linear-gradient(90deg, #0e7490 0%, #6d28d9 100%);
+  --gradient-aurora:
+    radial-gradient(600px 300px at 20% 10%, rgb(14 116 144 / 0.14), transparent 70%),
+    radial-gradient(500px 280px at 80% 0%, rgb(109 40 217 / 0.1), transparent 70%);
+  --gradient-card-border: linear-gradient(135deg, rgb(14 116 144 / 0.5), rgb(109 40 217 / 0.5));
+  /* The amber text (#b45309) is only 4.72:1 on `surface`; any amber tint drops it below the 4.5 AA
+     minimum for small text (4.25 at 12%). So in light the Silver Medal badge has a plain white fill. */
+  --badge-warning-bg: var(--bg);
+  --badge-violet-bg: color-mix(in srgb, var(--accent-2) 12%, transparent);
   color-scheme: light;
+}
+
+/* ------------------- sizes that change with the viewport (mobile first, DESIGN §3-§4) ------ */
+:root {
+  --fs-display: 2.5rem; /* 40 px */
+  --fs-h2: 1.75rem; /* 28 */
+  --fs-h3: 1.1875rem; /* 19 */
+  --fs-body: 1rem; /* 16 */
+  --fs-stat: 1.375rem; /* 22: proof-strip numbers */
+  --section-gap: 5rem; /* 80 */
+  --card-pad: 1.25rem; /* 20 */
+  --gutter: 1.5rem; /* 24 */
+}
+@media (min-width: 640px) {
+  :root {
+    --gutter: 2rem; /* 32 */
+  }
+}
+@media (min-width: 768px) {
+  :root {
+    --fs-display: 4rem; /* 64 */
+    --fs-h2: 2.25rem; /* 36 */
+    --fs-h3: 1.375rem; /* 22 */
+    --fs-body: 1.0625rem; /* 17 */
+    --fs-stat: 1.75rem; /* 28 */
+    --section-gap: 8rem; /* 128 */
+    --card-pad: 1.75rem; /* 28 */
+  }
 }
 
 /* Metric-matched fallback: no layout shift when Inter loads (values re-checked in phase 6). */
@@ -80,6 +183,208 @@
   navigation: auto; /* native cross-document page transitions, zero JS */
 }
 
+/* ------------------------------------- base ------------------------------------------------- */
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+}
+body {
+  min-height: 100dvh;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  font-variation-settings: normal;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Numbers line up: every monospace number and anything marked .num */
+.font-mono,
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+  /* Page container: 1120 px max, 24 px side padding on phones, 32 px from 640 px, none needed on desktop */
+  .container-page {
+    width: min(100% - 2 * var(--gutter), var(--container-content));
+    margin-inline: auto;
+  }
+  .measure {
+    max-width: 68ch; /* DESIGN §3 */
+  }
+  .text-gradient {
+    color: var(--text); /* solid fallback: contrast never depends on the gradient */
+    background-image: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .text-gradient {
+      color: transparent;
+    }
+  }
+  /* Whole-card link without nesting links: put .stretched-link on the main <a>, and give every other
+     link or button inside the card .card-link so it stays clickable above the stretched area. */
+  .stretched-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .card-link {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+/* ------------------------------- motion (DESIGN §9) ---------------------------------------- */
+/* Hover: lift + glow on interactive cards, gradient border fades in. Only transform, opacity and
+   box-shadow animate. */
+.card-interactive {
+  position: relative;
+  transition:
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.card-interactive::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--gradient-card-border);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease-out;
+}
+.card-interactive:hover,
+.card-interactive:focus-within {
+  transform: translateY(-2px);
+  box-shadow: var(--glow);
+}
+.card-interactive:hover::before,
+.card-interactive:focus-within::before {
+  opacity: 1;
+}
+.card-interactive .card-media {
+  transition: transform 150ms ease-out;
+}
+.card-interactive:hover .card-media {
+  transform: scale(1.02); /* diagram scales 1.02 on hover */
+}
+
+.btn {
+  transition:
+    transform 120ms ease-out,
+    filter 120ms ease-out,
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.btn[aria-disabled="true"],
+.btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Reveal on scroll: hidden ONLY when JS has run (the `js` class is added by the head script), so the
+   page is fully visible without JavaScript. opacity and translate do not affect layout, so no CLS. */
+html.js [data-reveal] {
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 400ms var(--ease-reveal),
+    translate 400ms var(--ease-reveal);
+}
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Hero status dot (pulsing ring) and aurora drift: used by the hero in phase 4 */
+@keyframes status-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes aurora-drift {
+  from {
+    transform: translate3d(-20px, -10px, 0);
+  }
+  to {
+    transform: translate3d(20px, 10px, 0);
+  }
+}
+.status-dot {
+  position: relative;
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--success);
+}
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--success);
+  animation: status-ping 2s ease-out infinite;
+}
+.aurora {
+  position: absolute;
+  inset: -20px;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--gradient-aurora);
+  animation: aurora-drift 12s ease-in-out infinite alternate;
+}
+
+/* Theme switch: a 200 ms colour cross-fade. The class is added by the toggle for 250 ms only, so
+   normal hover transitions and page load are untouched. */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-fade,
+  html.theme-fade *,
+  html.theme-fade *::before,
+  html.theme-fade *::after {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      fill 200ms ease,
+      stroke 200ms ease,
+      box-shadow 200ms ease !important;
+  }
+}
+
+/* Theme toggle: the moon shows in dark, the sun in light (which icon you see is the current theme) */
+.theme-toggle .icon-sun {
+  display: none;
+}
+[data-theme="light"] .theme-toggle .icon-moon {
+  display: none;
+}
+[data-theme="light"] .theme-toggle .icon-sun {
+  display: block;
+}
+
 /* Two separate rules on purpose: in one selector list, a browser that does not know
    ::view-transition-group would drop the whole rule, including the `*` part. */
 @media (prefers-reduced-motion: reduce) {
@@ -89,6 +394,18 @@
     animation: none !important;
     transition: none !important;
   }
+  html.js [data-reveal] {
+    opacity: 1;
+    translate: none;
+  }
+  .card-interactive:hover,
+  .card-interactive:focus-within,
+  .btn-primary:hover {
+    transform: none;
+  }
+  .card-interactive:hover .card-media {
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -96,17 +413,4 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
-}
-
-html {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-}
-body {
-  min-height: 100dvh;
-}
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }

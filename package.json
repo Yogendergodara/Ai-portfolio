@@ -19,7 +19,8 @@
     "lhci": "lhci autorun",
     "astro": "astro",
     "verify:sources": "node scripts/verify-sources.mjs",
-    "diagrams": "node scripts/gen-diagrams.mjs"
+    "diagrams": "node scripts/gen-diagrams.mjs",
+    "contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
