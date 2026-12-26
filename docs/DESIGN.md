@@ -6,7 +6,7 @@
 
 **Three rules**
 1. **Proof gets the colour.** Accent colour is spent on metrics, links and the name, never on decoration.
-2. **Every section is scannable in 5 seconds:** eyebrow → heading → one line → details.
+2. **Every section is scannable in 5 seconds:** heading → one line → details.
 3. **Cinematic but purposeful motion.** Big moves are allowed (smooth scroll, a pinned project reel, tilt, a globe) when each one shows something true: data flowing, numbers landing, work being presented. Content never waits for motion: it is in the HTML and readable from the first paint, the `<h1>` is never hidden, no layout property is animated, and `prefers-reduced-motion` turns motion off. Spec: §9.2.
 
 **What makes it get attention (without slowing it down)**
@@ -112,7 +112,7 @@ Gradient text is decorative: the name also has a solid `text` colour fallback, s
 | H3 (card title) | Inter Variable | 650 | 22 / 19 px | 1.25 | -0.01em |
 | Body | Inter Variable | 400 | 17 / 16 px | 1.65 | 0 |
 | Small / caption | Inter Variable | 450 | 14 px | 1.5 | 0 |
-| Eyebrow (`// projects`) | JetBrains Mono | 500 | 13 px, uppercase | 1.4 | 0.08em |
+| Label (table headers, small captions) | JetBrains Mono | 500 | 13 px, uppercase | 1.4 | 0.08em |
 | Metric value | JetBrains Mono | 600 | 28 / 22 px (proof strip), 15 px (pills) | 1.1 | -0.01em |
 | Tags | JetBrains Mono | 500 | 12.5 px | 1 | 0 |
 
@@ -187,11 +187,10 @@ numbers: mono 28 px accent · labels: 14 px muted · 2×2 grid on mobile
 ┌────────────────────────────────────────────────────────────────────┐
 │ YG.                                                      ⏸  ◐        │ sticky, blur
 ├────────────────────────────────────────────────────────────────────┤
-│  BENTO HERO: 8 tiles (§6.4)     name = <h1>, the LCP element       │
+│  BENTO HERO: 7 tiles (§6.4)     name = <h1>, the LCP element       │
 ├────────────────────────────────────────────────────────────────────┤
 │  PROOF STRIP (3 stats; Rank 108 is a hero tile)                    │
 ├────────────────────────────────────────────────────────────────────┤
-│  // PROJECTS                                                       │
 │  Things I've built                                                 │
 │  Agents, evaluators and ML systems — each with real results.       │
 │  [Featured card 1: Campaign Budget Agent]                          │
@@ -204,16 +203,16 @@ numbers: mono 28 px accent · labels: 14 px muted · 2×2 grid on mobile
 │  │ FlytBase     Team       │ │ CIFAR-10 CNN            │           │
 │  └─────────────────────────┘ └─────────────────────────┘           │
 ├────────────────────────────────────────────────────────────────────┤
-│  // EXPERIENCE                                                     │
+│  Where I work                                                      │
 │  ●─ miniOrange · SDE Intern → SDE-1          Jan 2026 – Present    │
 │  │  • Multi-agent workflows + RAG for a Legal AI platform …        │
 │  │  LangGraph · MCP · pgvector · FastAPI · Presidio                │
 ├────────────────────────────────────────────────────────────────────┤
-│  // SKILLS   5 groups in a 3-column grid of cards                  │
+│  What I work with: 5 groups in a 3-column grid of cards            │
 ├────────────────────────────────────────────────────────────────────┤
-│  // ACHIEVEMENTS (4 cards)           │  // WRITING (blog card)     │
+│  Achievements (4 cards)             │  Writing (blog card)          │
 ├────────────────────────────────────────────────────────────────────┤
-│  // CONTACT          (the finish: centred, the page's only one)    │
+│  Contact            (the finish: centred, the page's only one)     │
 │  Let's build something reliable with AI.   (display size, gradient) │
 │  [✉ Email me]  [Copy email]  [LinkedIn]  [GitHub]                  │
 ├────────────────────────────────────────────────────────────────────┤
@@ -270,9 +269,7 @@ An "AI Engineer dashboard" replaces the two-column hero. Eight tiles; DOM order 
 │ 4  medal    │ 5  terminal replay          │ 6  radar                │
 │ cols 1–3    │ cols 4–9                    │ cols 10–12              │
 ├─────────────┴─────────────────────────────┴─────────────────────────┤
-│ 7  recent commits, five across                                  1–12│
-├─────────────────────────────────────────────────────────────────────┤
-│ 8  stack tag ticker                                             1–12│
+│ 7  stack tag ticker                                             1–12│
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -284,10 +281,12 @@ tablet                          mobile
 [ 2 status ][ 3 globe ]         [2]
 [ 4 medal           ]           [3 static globe]
 [ 5 terminal        ]           [4]
-[ 6 radar  ][ 7 commits ]       [5]
-[ 8 stack           ]           [6] [7]
-                                [8]
+[ 6 radar           ]           [5]
+[ 7 stack           ]           [6]
+                                [7]
 ```
+
+Tile labels are plain sentence case ("Status", "Based in India", "Award", "Project areas", "Stack"). Sections have no eyebrow above their heading.
 
 | # | Tile | Content (all from data files) | Without JS / reduced motion |
 |---|---|---|---|
@@ -297,8 +296,7 @@ tablet                          mobile
 | 4 | Medal | Silver Medal · Rank 108 (the 108 counts up), HackerRank Orchestrate, Sept 2026, source link | Final number |
 | 5 | Terminal | The existing `TerminalReplay` with its source links | Full text |
 | 6 | Radar | 5 axes (Evals & grounding, Agents, ML, CV, MLOps): number of projects per area, computed from each project's `areas`. A hidden text list gives the same counts. "Evals & grounding" means code that checks a system's outputs (evaluator, validator, verifier, quote check). RAG stays in Skills | Drawn |
-| 7 | Recent commits | Up to 5 commits from the project repos, fetched at build time (LLD §14): project, subject, date, link; "as of <build date>". Five across from 1024 px | Same (it is static HTML) |
-| 8 | Stack | Ticker of the technologies in the projects' `stack` lists: one row that steps one tag at a time and never shows a tag cut off | The whole list, wrapped |
+| 7 | Stack | Ticker of the technologies in the projects' `stack` lists: one row that steps one tag at a time and never shows a tag cut off | The whole list, wrapped |
 
 Every tile has its height reserved in CSS, so late scripts and images move nothing (CLS).
 
@@ -379,7 +377,6 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 | 3D tilt + spotlight | Mouse over tiles and cards | rotateX/Y up to 4°, perspective 900 px; spotlight as today | Follows pointer; 200 ms return | None | None |
 | Magnetic buttons | Pointer near a primary button | Button leans up to 6 px towards it | 200 ms ease-out | None | None |
 | Pinned project reel | Scroll through Projects (≥ 1024 px wide and ≥ 700 px tall) | The 3 featured cards are held on screen (`position: sticky`) and slide sideways with the scroll; keyboard focus on a card scrolls to it | Scrubbed, 0.5 s catch-up | Stacked | Stacked |
-| Decode eyebrows | Eyebrow in view, once | Characters scramble into the final text (monospace, so width is fixed) | 450 ms | Same | Final text |
 | Skill tickers (2 rows) | In view | Rows above the skill cards step one tag at a time in opposite directions; scrolling hurries them (≥ 768 px). Whole tags only. Decorative, `aria-hidden` | one step every 2.5–3 s, 400 ms | No hurry | Hidden (the cards carry the content) |
 | Stack ticker (tile 8) | In view | One row steps one tag at a time; whole tags only; stops under the pointer | every 2.5 s, 400 ms | Same | The whole list, wrapped |
 | Closing line | Scroll | The contact heading fills from muted to the brand gradient | Scroll-linked | 900 ms once, on view | Filled |

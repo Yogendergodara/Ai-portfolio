@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check && tsc --noEmit",
-    "build": "node scripts/fetch-commits.mjs && astro build",
+    "build": "astro build",
     "preview": "astro preview",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -21,7 +21,6 @@
     "verify:sources": "node scripts/verify-sources.mjs",
     "diagrams": "node scripts/gen-diagrams.mjs",
     "globe": "node scripts/gen-globe.mjs",
-    "commits": "node scripts/fetch-commits.mjs",
     "contrast": "node scripts/check-contrast.mjs"
   },
   "dependencies": {

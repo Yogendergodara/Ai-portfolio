@@ -33,7 +33,7 @@ const scale = [
   ["text-h3", "H3, card title", "text-h3"],
   ["text-body", "Body text, 17 px on desktop and 16 px on mobile, line height 1.65.", "text-body"],
   ["text-small", "Small and caption text, 14 px.", "text-small"],
-  ["font-mono text-eyebrow uppercase text-accent", "// eyebrow", "text-eyebrow"],
+  ["font-mono text-eyebrow uppercase text-accent", "Table header", "text-eyebrow"],
   ["font-mono text-stat text-accent", "86.44%", "text-stat"],
   ["font-mono text-pill text-accent", "335 tests", "text-pill"],
   ["font-mono text-tag", "Python 3.11", "text-tag"],
@@ -47,7 +47,6 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("colours")}
-      eyebrow="// tokens"
       title="Colours"
       intro="Contrast is computed from the CSS at build time (WCAG 2.x), on the page background and on a card."
     />
@@ -78,12 +77,7 @@ const id = (name: string) => `${theme}-${name}`;
 
   <!-- Type scale and gradients ----------------------------------------------------------- -->
   <section aria-labelledby={id("type")} class="flex flex-col gap-6">
-    <SectionHeading
-      level={3}
-      id={id("type")}
-      eyebrow="// tokens"
-      title="Type scale and gradients"
-    />
+    <SectionHeading level={3} id={id("type")} title="Type scale and gradients" />
     <div class="flex flex-col gap-4">
       {scale.map(([classes, sample, label]) => (
         <div class="border-border flex flex-col gap-1 border-b pb-4">
@@ -118,12 +112,10 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("heading")}
-      eyebrow="// component"
       title="SectionHeading"
-      intro="Eyebrow, heading and one line of intro. Level 2 or 3."
+      intro="Heading and one line of intro. Level 2 or 3."
     />
     <SectionHeading
-      eyebrow="// projects"
       title="Things I've built"
       intro="Agents, evaluators and ML systems, each with real results."
     />
@@ -134,7 +126,6 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("buttons")}
-      eyebrow="// component"
       title="Button"
       intro="An <a> when href is given, otherwise a <button>. Tab to see the focus ring."
     />
@@ -174,7 +165,6 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("chips")}
-      eyebrow="// components"
       title="Badge, MetricPill, TechTag"
       intro={`Metrics link to the page that shows the number. Data: ${p.title}.`}
     />
@@ -200,13 +190,12 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("cards")}
-      eyebrow="// component"
       title="Card"
       intro="Hover or focus the second card: lift, glow and a gradient border fade in. The whole card is one link, and the pills inside stay separate links."
     />
     <div class="grid gap-6 md:grid-cols-2">
       <Card>
-        <p class="font-mono text-eyebrow text-accent uppercase">// static</p>
+        <p class="font-mono text-eyebrow text-accent uppercase">Static</p>
         <h4 class="text-h3 text-text mt-2">{p.title}</h4>
         <p class="text-body text-muted mt-2">{p.tagline}</p>
       </Card>
@@ -238,7 +227,6 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("diagram")}
-      eyebrow="// component"
       title="DiagramPanel"
       intro="The diagrams use fixed dark colours, so they sit on an always-dark panel in both themes."
     />
@@ -250,7 +238,6 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("motion")}
-      eyebrow="// motion"
       title="Reveal, staggered reveal, status dot, aurora, dot grid"
       intro="Cards below fade in once when they scroll into view, 60 ms apart. Everything stops under reduced motion, and without JavaScript all of it is simply visible."
     />
@@ -286,7 +273,6 @@ const id = (name: string) => `${theme}-${name}`;
     <SectionHeading
       level={3}
       id={id("effects")}
-      eyebrow="// signature effects"
       title="Count-up, spotlight, animated border, terminal replay"
       intro="Numbers land once when they come into view. Move the pointer over the cards. The diagram above has live edges: dashes flow along every arrow."
     />
@@ -319,13 +305,13 @@ const id = (name: string) => `${theme}-${name}`;
     </div>
     <div class="grid gap-6 md:grid-cols-2">
       <Card interactive class="flex flex-col gap-2">
-        <p class="font-mono text-eyebrow text-accent uppercase">// spotlight</p>
+        <p class="font-mono text-eyebrow text-accent uppercase">Spotlight</p>
         <p class="text-body text-muted">
           Interactive card: a soft accent light follows the pointer.
         </p>
       </Card>
       <Card featured class="flex flex-col gap-2">
-        <p class="font-mono text-eyebrow text-accent uppercase">// featured card</p>
+        <p class="font-mono text-eyebrow text-accent uppercase">Featured card</p>
         <p class="text-body text-muted">
           Animated gradient border: one turn every 8 s, only while the card is on screen.
         </p>

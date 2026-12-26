@@ -1,7 +1,6 @@
 ---
-// Eyebrow (mono, accent) -> heading -> one line of intro. DESIGN §3, LLD §5.
+// Heading and one line of intro. DESIGN §3, LLD §5.
 interface Props {
-  eyebrow: string; // e.g. "// projects"
   title: string;
   intro?: string;
   /** Heading level: 2 for page sections (default), 3 inside a section. */
@@ -11,12 +10,11 @@ interface Props {
   /** The closing line: the heading fills with the brand gradient as it scrolls in (motion/). */
   fill?: boolean;
 }
-const { eyebrow, title, intro, level = 2, id, class: className = "", fill = false } = Astro.props;
+const { title, intro, level = 2, id, class: className = "", fill = false } = Astro.props;
 const Heading = level === 2 ? "h2" : "h3";
 ---
 
 <header class:list={["flex flex-col gap-3", fill && "items-center text-center", className]}>
-  <p class="font-mono text-eyebrow text-accent uppercase">{eyebrow}</p>
   <Heading
     id={id}
     class:list={[

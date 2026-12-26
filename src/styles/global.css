@@ -704,7 +704,7 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
 }
 
 /* ------------------------------- bento hero (DESIGN §6.4) ---------------------------------- */
-/* DOM order is the reading order: 1 name, 2 status, 3 globe, 4 medal, 5 terminal, 6 radar, 7 commits, 8 stack.
+/* DOM order is the reading order: 1 name, 2 status, 3 globe, 4 medal, 5 terminal, 6 radar, 7 stack.
    One column on phones, 6 from 768 px, 12 from 1024 px. */
 .bento {
   display: grid;
@@ -721,15 +721,14 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
   .t-name,
   .t-medal,
   .t-terminal,
+  .t-radar,
   .t-stack {
     grid-column: 1 / -1;
   }
-  .t-status,
-  .t-radar {
+  .t-status {
     grid-column: 1 / 4;
   }
-  .t-globe,
-  .t-commits {
+  .t-globe {
     grid-column: 4 / -1;
   }
 }
@@ -761,13 +760,9 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
     grid-column: 10 / -1;
     grid-row: 3;
   }
-  .t-commits {
-    grid-column: 1 / -1;
-    grid-row: 4;
-  }
   .t-stack {
     grid-column: 1 / -1;
-    grid-row: 5;
+    grid-row: 4;
   }
 }
 

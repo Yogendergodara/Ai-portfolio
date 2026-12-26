@@ -1,11 +1,10 @@
 ---
-// The home page's first screen (DESIGN §6.4): eight tiles. DOM order is the reading order at every width; only
+// The home page's first screen (DESIGN §6.4): seven tiles. DOM order is the reading order at every width; only
 // the grid placement changes (global.css). All content comes from data files and the project collection.
 import type { CollectionEntry } from "astro:content";
 import { bento, site } from "../data/site";
 import { campaignTerminal } from "../data/terminal";
 import BentoTile from "./BentoTile.astro";
-import CommitsTile from "./CommitsTile.astro";
 import GlobeTile from "./GlobeTile.astro";
 import MedalTile from "./MedalTile.astro";
 import NameTile from "./NameTile.astro";
@@ -32,7 +31,7 @@ const stack = [...uses].sort((a, b) => b[1] - a[1]).map(([name]) => name);
       <NameTile />
     </BentoTile>
     <BentoTile area="status" index={1}>
-      <p class="font-mono text-eyebrow text-muted">{bento.status}</p>
+      <p class="text-small text-muted font-medium">{bento.status}</p>
       <p class="text-body text-text mt-3 flex items-center gap-2.5">
         <span class="status-dot shrink-0" aria-hidden="true"></span>
         {site.status}
@@ -60,12 +59,9 @@ const stack = [...uses].sort((a, b) => b[1] - a[1]).map(([name]) => name);
     <BentoTile area="radar" index={5}>
       <RadarTile tags={projects.map((p) => p.data.areas)} />
     </BentoTile>
-    <BentoTile area="commits" index={6}>
-      <CommitsTile />
-    </BentoTile>
-    <BentoTile area="stack" index={7}>
-      <p class="font-mono text-eyebrow text-muted mb-3">{bento.stack}</p>
-      <Ticker items={stack} label={bento.stack.replace("// ", "")} />
+    <BentoTile area="stack" index={6}>
+      <p class="text-small text-muted font-medium mb-3">{bento.stack}</p>
+      <Ticker items={stack} label={bento.stack} />
     </BentoTile>
   </div>
 </section>

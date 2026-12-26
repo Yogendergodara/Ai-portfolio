@@ -17,7 +17,6 @@ ai-portfolio/
 │  └─ fonts/                   # self-hosted woff2 (Inter Variable, JetBrains Mono, latin subset)
 ├─ scripts/
 │  ├─ check-links.mjs          # local link checker for dist/ (CI uses lychee)
-│  ├─ fetch-commits.mjs        # Phase 5b: recent commits for the hero tile (§14)
 │  └─ build-chat-index.ts      # phase 7: chunks content → src/generated/chat-index.json
 ├─ src/
 │  ├─ content.config.ts        # Zod schemas for all collections
@@ -28,8 +27,7 @@ ai-portfolio/
 │  │  ├─ skills.json
 │  │  └─ achievements.json
 │  ├─ data/site.ts             # name, title, pitch, links, proof-strip stats
-│  ├─ data/commits.fallback.json  # Phase 5b: used when GitHub cannot be read (committed)
-│  ├─ generated/               # build output of scripts, gitignored (commits.json, chat index)
+│  ├─ generated/               # build output of scripts, gitignored (chat index)
 │  ├─ scripts/effects.ts       # small client module, loaded with the page (§8)
 │  ├─ scripts/motion/          # Phase 5b: motion modules, imported after load (§8)
 │  ├─ layouts/
@@ -57,7 +55,7 @@ ai-portfolio/
 |---|---|---|
 | `dev` | `astro dev` | Local server with live schema errors |
 | `check` | `astro check && tsc --noEmit` | Types + content schema |
-| `build` | `astro build` (Phase 5b: `node scripts/fetch-commits.mjs && astro build`, written out because pnpm may not run `prebuild`) | Static output in `dist/` |
+| `build` | `astro build` | Static output in `dist/` |
 | `preview` | `astro preview` | Serve `dist/` locally |
 | `lint` | `eslint . && prettier --check .` | Code style |
 | `links` | `node scripts/check-links.mjs` | Broken-link check of `dist/` (internal links and anchors; the canonical site URL is excluded until the site is live). CI additionally runs lychee on Ubuntu |
@@ -230,7 +228,7 @@ All `.astro` (zero JS) unless marked **island**.
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
 | `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); constant `sr-only` copy of the value |
 | `TechTag` | `name` | Small neutral chip |
-| `SectionHeading` | `eyebrow, title, intro?` | Eyebrow in mono accent (e.g. `// projects`) |
+| `SectionHeading` | `title, intro?, fill?` | Heading and one line of intro; `fill` is the closing line |
 | `ExperienceItem` | `experience` | Left timeline dot + line; role, company, dates, bullets |
 | `SkillGroup` | `title, items` | Title + wrapping tags |
 | `AchievementCard` | `icon, title, detail, link?` | Inline SVG icon (Lucide), 1–2 lines |
@@ -249,7 +247,6 @@ All `.astro` (zero JS) unless marked **island**.
 | `GlobeTile` | – | Static SVG globe (`pnpm globe` writes it) used as a mask; `data-globe` canvas laid over it when cobe loads |
 | `MedalTile` | – | "Rank" as text, 108 through `CountValue`, source link |
 | `RadarTile` | `tags` (every project's `areas`) | Inline SVG computed at build time; `sr-only` list of the same counts |
-| `CommitsTile` | – | Up to 5 rows from `lib/commits.ts`: project, subject, date, link; "as of" date |
 | `Ticker` | `items`, `label?`, `direction?` | A wrapping list, one tag high when motion runs, so a tag that does not fit is hidden whole; `motion/ticker.ts` steps it with `order` |
 | `PillNav` | – | Four links, sliding highlight, `aria-current`; plain links without JS |
 | `ViewSwitch` (5b.4) | – | Bento / List buttons (`aria-pressed`), hidden without JS |
@@ -266,10 +263,10 @@ All `.astro` (zero JS) unless marked **island**.
 
 ```
 BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
-  BentoHero                                          # 8 tiles, DESIGN §6.4
+  BentoHero                                          # 7 tiles, DESIGN §6.4
   ProofStrip (3 stats)
   Section#projects
-    SectionHeading("// projects", "Things I've built") + ViewSwitch
+    SectionHeading("Things I've built") + ViewSwitch
     FeaturedProjectCard × 3                          # desktop Bento view: pinned reel
     ProjectCard grid × 5                             # 2 columns ≥ 768 px; an odd last card spans both
   Section#experience  → ExperienceItem × n
@@ -382,7 +379,6 @@ src/scripts/
     neural-field.ts    # canvas, no library
     globe.ts           # cobe
     ticker.ts          # the tag rows, no library
-    decode.ts          # eyebrows, no library
     draw-in.ts         # radar; below 768 px also diagram wipe and closing line (IntersectionObserver + CSS)
     scroll.ts          # GSAP + ScrollTrigger: pinned reel, scrubbed wipes and closing line (≥ 768 px)
     pointer.ts         # tilt and magnetic buttons, no library (mouse only)
@@ -396,7 +392,7 @@ src/scripts/
 | Before first paint | Inline head script: theme, `js` class, saved Bento/List view | Everyone |
 | With the page (deferred module) | `effects.ts` | Everyone |
 | After `load`, then `requestIdleCallback` (timeout fallback) | `motion/index.ts` | Everyone with motion allowed |
-| …then, no library | neural field, ticker, decode, draw-in; tilt and magnetic for a mouse at ≥ 768 px | Everyone with motion allowed |
+| …then, no library | neural field, ticker, draw-in; tilt and magnetic for a mouse at ≥ 768 px | Everyone with motion allowed |
 | …then, ≥ 768 px | GSAP, ScrollTrigger (`scroll.ts`): reel (≥ 1024 × 700), diagram wipe, closing line | Tablet and desktop |
 | …then, ≥ 768 px, WebGL, globe tile in view | cobe | Tablet and desktop |
 | Never | No motion library is requested | `prefers-reduced-motion: reduce` |
@@ -411,7 +407,7 @@ src/scripts/
 
 **JavaScript off:** every text and link is there. Numbers show their final values, the terminal its full text, the radar is drawn, the globe is the static image, the clock reads "IST (UTC+5:30)", marquees are wrapped lists, the pill nav is plain links, the view switch and Copy buttons are hidden.
 
-**Reduced motion and "Pause motion":** no entrance, shimmer, tilt, magnetic pull, reel, wipes, decode or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
+**Reduced motion and "Pause motion":** no entrance, shimmer, tilt, magnetic pull, reel, wipes or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
 
 ## 9. SEO implementation
 
@@ -552,17 +548,3 @@ jobs:
 - All animations off under `prefers-reduced-motion`.
 - Chat panel: focus trapped while open, `Esc` closes, live region announces "answer complete".
 - Phase 5b: content that moves by itself can be paused; the pinned reel follows keyboard focus; the pill nav never covers a focused element.
-
-## 14. Build-time GitHub commits (Phase 5b)
-
-`scripts/fetch-commits.mjs` writes `src/generated/commits.json` before `astro build`. No token.
-
-1. Repos: the `links.github` of every project.
-2. `GET https://api.github.com/repos/<owner>/<repo>/commits?author=Yogendergodara&per_page=20`, 5 s timeout, generic `User-Agent`.
-3. Keep a commit only if it has one parent and its first line passes the filter: not starting with `merge`, `revert`, `remove` or `chore`, and not mentioning secrets, tokens, passwords, credentials, certificates, TLS, private, API or dev keys, `.env` files or assistant config files (`CLAUDE.md`). The word "key" alone is allowed.
-4. One commit per repo, the 5 newest. Stored: project title, subject (cut at 72 characters), date, URL. No author name or email.
-5. Cache in `node_modules/.cache/` for 1 hour. Without a token GitHub allows 60 requests an hour per IP, and build servers share IPs.
-6. On any error or rate limit, take that repo's entry from `src/data/commits.fallback.json`. The build never fails because of GitHub.
-7. `--write-fallback` refreshes the committed file; read the diff before committing it. No list of names is stored in the repo; 5b.5 searches the built HTML for names instead.
-
-The tile shows the build's snapshot, so it is labelled "as of" the build date. Commits made under an email that is not linked to the GitHub account are not returned by the `author` filter.

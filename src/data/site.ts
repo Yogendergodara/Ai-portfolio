@@ -68,15 +68,13 @@ export const medal = {
 // Text of the hero tiles (DESIGN §6.4).
 export const bento = {
   label: "Overview",
-  status: "// status",
-  globe: "// based in India",
+  status: "Status",
+  globe: "Based in India",
   globeAlt: "Globe with India marked",
-  award: "// award",
-  radar: "// project areas",
+  award: "Award",
+  radar: "Project areas",
   radarCaption: "Projects per area",
-  commits: "// recent commits",
-  asOf: "As of",
-  stack: "// stack",
+  stack: "Stack",
   clockFallback: "IST (UTC+5:30)",
   clockSuffix: "IST",
 } as const;
@@ -133,15 +131,14 @@ export const roles: [string, string, string, string] = ["agents", "RAG", "LLM ev
 
 export const sections = {
   projects: {
-    eyebrow: "// projects",
     title: "Things I've built",
     intro: "Agents, evaluators and ML systems, each with real results.",
   },
-  experience: { eyebrow: "// experience", title: "Where I work" },
-  skills: { eyebrow: "// skills", title: "What I work with" },
-  achievements: { eyebrow: "// achievements", title: "Achievements" },
-  writing: { eyebrow: "// writing", title: "Writing" },
-  contact: { eyebrow: "// contact", title: "Let's build something reliable with AI." },
+  experience: { title: "Where I work" },
+  skills: { title: "What I work with" },
+  achievements: { title: "Achievements" },
+  writing: { title: "Writing" },
+  contact: { title: "Let's build something reliable with AI." },
 } as const;
 
 // Case-study pages (LLD §6) and the 404 page.
@@ -179,7 +176,6 @@ export const caseStudy = {
 } as const;
 
 export const notFound = {
-  eyebrow: "// 404",
   title: "Page not found",
   description: "This address does not lead to a page on this site.",
   projects: "See the projects",

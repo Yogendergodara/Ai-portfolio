@@ -31,7 +31,7 @@ Measured with Lighthouse, mobile profile (simulated slow 4G, 4× CPU slowdown).
 | Images above the fold | ≤ 15 KB (static globe SVG; the rest is text) |
 | **Total first load** | **≤ 350 KB** |
 
-**Desktop number.** Lenis was dropped (owner, 2026-12-26), which keeps the budget at 60 KB. Measured for 5b.3 (gzip of the built chunks): GSAP + ScrollTrigger with our scroll effects 44.6 KB, cobe 7.8 KB, everything else 6.9 KB: **59.3 KB** from 768 px up, and **6.2 KB** on phones. Astro's prefetch script (1.1 KB) was replaced by a few lines of our own to stay under. There is almost no room left: a new desktop feature has to replace something.
+**Desktop number.** Lenis was dropped (owner, 2026-12-26), which keeps the budget at 60 KB. Measured for 5b.3 (gzip of the built chunks): GSAP + ScrollTrigger with our scroll effects 44.6 KB, cobe 7.8 KB, everything else 6.4 KB: **58.8 KB** from 768 px up, and **5.7 KB** on phones. Astro's prefetch script (1.1 KB) was replaced by a few lines of our own to stay under. There is almost no room left: a new desktop feature has to replace something.
 
 Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 

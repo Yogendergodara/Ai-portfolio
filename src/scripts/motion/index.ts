@@ -40,11 +40,6 @@ function startAll() {
       () => import("./draw-in"),
       (m) => m.drawIn(wide.matches),
     );
-  if (has("p.text-eyebrow, h2.text-eyebrow"))
-    use(
-      () => import("./decode"),
-      (m) => m.decode(),
-    );
   if (has("[data-ticker]"))
     use(
       () => import("./ticker"),
