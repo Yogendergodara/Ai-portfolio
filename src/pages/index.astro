@@ -46,8 +46,11 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
       </div>
       <h3 class="sr-only">{ui.moreProjects}</h3>
       <div class="stagger mt-6 grid gap-6 md:grid-cols-2">
-        {others.map((project) => (
-          <ProjectCard project={project} />
+        {others.map((project, i) => (
+          <ProjectCard
+            project={project}
+            wide={others.length % 2 === 1 && i === others.length - 1}
+          />
         ))}
       </div>
     </section>

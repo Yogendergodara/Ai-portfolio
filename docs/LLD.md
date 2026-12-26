@@ -206,7 +206,7 @@ All `.astro` (zero JS) unless marked **island**.
 | `Hero` | `name, title, pitch, links` | Gradient name; status chip "Open to AI Engineer roles"; CTA buttons; LCP element is the `<h1>` |
 | `ProofStrip` | `stats: {value,label,source}[]` (exactly 4) | 4-column grid (2×2 on mobile), mono numbers in accent colour |
 | `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name` `title-<slug>` on the title and `diagram-<slug>` on the diagram (same names on the case-study page) |
-| `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags |
+| `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags, both buttons. `wide`: spans 2 columns, details beside the title from 768 px |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
 | `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); constant `sr-only` copy of the value |
 | `TechTag` | `name` | Small neutral chip |
@@ -236,7 +236,7 @@ BaseLayout(title="Yogender Godara · AI Engineer")
   Section#projects
     SectionHeading("// projects", "Things I've built")
     FeaturedProjectCard × (featured, sorted by order)        # 3
-    ProjectCard grid × (not featured, sorted by order)       # 4, 2 columns ≥ 768 px
+    ProjectCard grid × (not featured, sorted by order)       # 5, 2 columns ≥ 768 px; an odd last card spans both
   Section#experience  → ExperienceItem × n
   Section#skills      → SkillGroup × 5
   Section#achievements → AchievementCard × 4  |  Writing card
