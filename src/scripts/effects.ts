@@ -11,6 +11,13 @@ const root = document.documentElement;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const paused = () => root.dataset.motion === "paused";
 
+// Makes a page change inside a View Transition, with `mark` on <html> while it runs; at once with motion off.
+const swap = (mark: string, change: () => void) => {
+  if (reduceMotion || paused() || !document.startViewTransition) return change();
+  root.classList.add(mark);
+  void document.startViewTransition(change).finished.finally(() => root.classList.remove(mark));
+};
+
 // ------------------------------------------------------------------------------------------ theme toggle
 const syncToggles = () => {
   const dark = root.dataset.theme !== "light";
@@ -22,15 +29,15 @@ syncToggles();
 document.addEventListener("click", (event) => {
   if (!(event.target instanceof Element) || !event.target.closest("[data-theme-toggle]")) return;
   const next = root.dataset.theme === "light" ? "dark" : "light";
-  root.classList.add("theme-fade"); // 200 ms colour cross-fade, removed again below
-  root.dataset.theme = next;
   try {
     localStorage.setItem("theme", next);
   } catch {
     /* storage blocked: the choice just does not persist */
   }
-  syncToggles();
-  setTimeout(() => root.classList.remove("theme-fade"), 250);
+  swap("theme-fade", () => {
+    root.dataset.theme = next;
+    syncToggles();
+  });
 });
 
 // ------------------------------------------------------------------------------------------ pause motion
@@ -89,9 +96,7 @@ document.addEventListener("click", (event) => {
   } catch {
     /* storage blocked: the choice just does not persist */
   }
-  if (reduceMotion || paused() || !document.startViewTransition) return apply();
-  root.classList.add("wash");
-  void document.startViewTransition(apply).finished.finally(() => root.classList.remove("wash"));
+  swap("wash", apply);
 });
 
 // ------------------------------------------------------------------------------------------ copy email

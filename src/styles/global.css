@@ -645,21 +645,12 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
   animation: aurora-drift 12s ease-in-out infinite alternate;
 }
 
-/* Theme switch: a 200 ms colour cross-fade. The class is added by the toggle for 250 ms only, so
-   normal hover transitions and page load are untouched. */
-@media (prefers-reduced-motion: no-preference) {
-  html.theme-fade,
-  html.theme-fade *,
-  html.theme-fade *::before,
-  html.theme-fade *::after {
-    transition:
-      background-color 200ms ease,
-      color 200ms ease,
-      border-color 200ms ease,
-      fill 200ms ease,
-      stroke 200ms ease,
-      box-shadow 200ms ease !important;
-  }
+/* Theme switch: a 200 ms cross-fade of the whole page, as a View Transition (effects.ts). A transition on every
+   element instead cost about 500 ms of interaction delay on a slow CPU. */
+html.theme-fade::view-transition-group(*),
+html.theme-fade::view-transition-old(*),
+html.theme-fade::view-transition-new(*) {
+  animation-duration: 200ms;
 }
 
 /* Theme toggle: the moon shows in dark, the sun in light (which icon you see is the current theme) */
@@ -1202,11 +1193,12 @@ html[data-view="list"] .view-bento {
 }
 /* The switch is the wash alone: without this, eight titles and diagrams would also fly to their new places. The
    class is only ever on this page while switching. */
-html.wash:has(.view-switch) [style*="view-transition-name"] {
+html.wash:has(.view-switch) [style*="view-transition-name"],
+html.theme-fade [style*="view-transition-name"] {
   view-transition-name: none !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.wash:not([data-motion="paused"])::view-transition {
+  html.wash:not([data-motion="paused"], .theme-fade)::view-transition {
     --wash-1: color-mix(in oklab, var(--accent) 30%, var(--bg));
     --wash-2: color-mix(in oklab, var(--accent-2) 30%, var(--bg));
     background: linear-gradient(
@@ -1219,14 +1211,14 @@ html.wash:has(.view-switch) [style*="view-transition-name"] {
     background-size: 300% 100%;
     animation: wash-sweep 600ms ease-in-out both;
   }
-  html.wash:not([data-motion="paused"])::view-transition-group(*) {
+  html.wash:not([data-motion="paused"], .theme-fade)::view-transition-group(*) {
     animation-duration: 600ms;
   }
-  html.wash:not([data-motion="paused"])::view-transition-old(root) {
+  html.wash:not([data-motion="paused"], .theme-fade)::view-transition-old(root) {
     animation: wash-out 300ms ease-in both;
     mix-blend-mode: normal;
   }
-  html.wash:not([data-motion="paused"])::view-transition-new(root) {
+  html.wash:not([data-motion="paused"], .theme-fade)::view-transition-new(root) {
     animation: wash-in 300ms ease-out 300ms both;
     mix-blend-mode: normal;
   }
