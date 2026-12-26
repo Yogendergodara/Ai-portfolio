@@ -1,0 +1,14 @@
+[
+  {
+    "value": "700",
+    "label": "maximum characters in a child chunk",
+    "source": "https://github.com/Yogendergodara/agentic_research_contract/blob/main/document_core/document_core/config.py",
+    "evidence": "child_chunk_max_chars: int = 700"
+  },
+  {
+    "value": "2",
+    "label": "sentences of overlap between child chunks",
+    "source": "https://github.com/Yogendergodara/agentic_research_contract/blob/main/document_core/document_core/config.py",
+    "evidence": "child_chunk_overlap_sentences: int = 2"
+  }
+]

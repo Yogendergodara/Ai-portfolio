@@ -16,7 +16,7 @@
 
 ## 2. Definition of done (whole project)
 
-- [ ] 7 projects live, each with diagram, decisions, sourced metrics, limitations
+- [ ] 8 projects live, each with diagram, decisions, sourced metrics, limitations
 - [ ] Lighthouse mobile 100 / 100 / 100 / 100 on home and one case study (CI gate ≥ 95)
 - [ ] LCP ≤ 1.8 s, CLS ≤ 0.02, JS ≤ 15 KB on the home page
 - [ ] Zero broken links (CI link check)
@@ -65,7 +65,7 @@
 | 2.6 | Other data | `experience/miniorange.md`, `skills.json`, `achievements.json`, `data/site.ts` (hero, links, proof strip) |
 | 2.7 | Resume | Latest PDF to `public/resume.pdf` |
 
-**Done when:** `pnpm check` passes with all 7 projects and every metric has a source.
+**Done when:** `pnpm check` passes with all 8 projects and every metric has a source.
 
 ### Phase 3: Design system (½ day)
 

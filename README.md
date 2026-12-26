@@ -14,7 +14,7 @@ A fast, precise portfolio website that gets AI engineer interviews.
 | 4 | [docs/DESIGN.md](docs/DESIGN.md) | **Look and feel:** colour palette (contrast-checked), typography, layouts, components, motion |
 | 5 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | **Low latency:** budgets, techniques per layer, how to measure |
 | 6 | [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md) | **How to add a project:** field rules, writing formulas, template, checklist |
-| 7 | [docs/CONTENT.md](docs/CONTENT.md) | **What the site says:** verified text and numbers for all 7 projects |
+| 7 | [docs/CONTENT.md](docs/CONTENT.md) | **What the site says:** verified text and numbers for all 8 projects |
 
 ## Key decisions
 

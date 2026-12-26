@@ -30,13 +30,15 @@ const metrics = p.metrics.filter((m) => m.highlight).slice(0, 2);
     </a>
   </h3>
   <p class="text-body text-muted">{p.tagline}</p>
-  <ul class="flex flex-wrap gap-2">
-    {metrics.map((metric) => (
-      <li class="card-link flex">
-        <MetricPill metric={metric} />
-      </li>
-    ))}
-  </ul>
+  {metrics.length > 0 && (
+    <ul class="flex flex-wrap gap-2">
+      {metrics.map((metric) => (
+        <li class="card-link flex">
+          <MetricPill metric={metric} />
+        </li>
+      ))}
+    </ul>
+  )}
   <ul class="flex flex-wrap gap-2">
     {p.stack.slice(0, 4).map((name) => (
       <li class="flex">

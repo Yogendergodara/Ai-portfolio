@@ -36,10 +36,10 @@ const projects = defineCollection({
         problem: z.string().min(120).max(420),
         whyHard: z.array(z.string().max(160)).min(2).max(4),
         metrics: z
-          .array(metric)
-          .min(1)
+          .array(metric) // may be empty: no measured result, no number
           .max(6)
-          .refine((m) => m.filter((x) => x.highlight).length <= 3, "max 3 highlighted metrics"),
+          .refine((m) => m.filter((x) => x.highlight).length <= 3, "max 3 highlighted metrics")
+          .default([]),
         decisions: z.array(decision).min(2).max(4),
         stack: z.array(z.string().max(24)).min(3).max(10),
         limitations: z.array(z.string().max(180)).min(1).max(4),

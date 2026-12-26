@@ -30,12 +30,14 @@ const shots = [
   ...p.screenshots,
 ];
 const h = caseStudy.headings;
+const keyNumbers = p.metrics.filter((m) => m.highlight);
+const hasResults = p.metrics.length > 0;
 const toc = [
   { id: "architecture", label: h.architecture },
   { id: "problem", label: h.problem },
   { id: "why-hard", label: h.whyHard },
   { id: "decisions", label: h.decisions },
-  { id: "results", label: h.results },
+  ...(hasResults ? [{ id: "results", label: h.results }] : []),
   ...(shots.length ? [{ id: "screenshots", label: h.screenshots }] : []),
   { id: "stack", label: h.stack },
   { id: "limitations", label: h.limitations },
@@ -123,16 +125,16 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
               <dt class="text-small text-text font-semibold">{caseStudy.role}</dt>
               <dd class="text-body text-muted mt-1">{p.role}</dd>
             </div>
-            <div>
-              <dt class="text-small text-text font-semibold">{caseStudy.keyNumbers}</dt>
-              <dd class="mt-2 flex flex-wrap gap-2">
-                {p.metrics
-                  .filter((m) => m.highlight)
-                  .map((metric) => (
+            {keyNumbers.length > 0 && (
+              <div>
+                <dt class="text-small text-text font-semibold">{caseStudy.keyNumbers}</dt>
+                <dd class="mt-2 flex flex-wrap gap-2">
+                  {keyNumbers.map((metric) => (
                     <MetricPill metric={metric} />
                   ))}
-              </dd>
-            </div>
+                </dd>
+              </div>
+            )}
             <div>
               <dt class="text-small text-text font-semibold">{caseStudy.stack}</dt>
               <dd class="text-small text-muted mt-1">{p.stack.join(" · ")}</dd>
@@ -169,14 +171,16 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
           </ul>
         </section>
 
-        <section id="results" aria-labelledby="results-title">
-          <h2 id="results-title" class="text-h3 text-text">
-            {h.results}
-          </h2>
-          <div class="mt-5">
-            <ResultsTable metrics={p.metrics} caption={`${p.title}: ${h.results}`} />
-          </div>
-        </section>
+        {hasResults && (
+          <section id="results" aria-labelledby="results-title">
+            <h2 id="results-title" class="text-h3 text-text">
+              {h.results}
+            </h2>
+            <div class="mt-5">
+              <ResultsTable metrics={p.metrics} caption={`${p.title}: ${h.results}`} />
+            </div>
+          </section>
+        )}
 
         {shots.length > 0 && (
           <section id="screenshots" aria-labelledby="screenshots-title">

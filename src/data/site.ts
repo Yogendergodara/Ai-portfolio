@@ -39,9 +39,9 @@ export const proofStrip: [ProofStat, ProofStat, ProofStat, ProofStat] = [
     source: "https://github.com/Yogendergodara/buy-or-wait-financial-agent",
   },
   {
-    value: "7",
+    value: "8",
     label: "AI/ML projects on GitHub",
-    // The seven projects are listed with their repos in CONTENT.md §3.
+    // The eight projects are listed with their repos in CONTENT.md §3.
     source: "https://github.com/Yogendergodara/Ai-portfolio/blob/main/docs/CONTENT.md#3-projects",
   },
   {

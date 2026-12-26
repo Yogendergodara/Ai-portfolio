@@ -1,0 +1,70 @@
+{
+  "boxes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "note": "Web app or API call",
+      "kind": "human",
+      "col": 0,
+      "row": 0.5
+    },
+    {
+      "id": "gateway",
+      "label": "API gateway",
+      "note": "FastAPI; picks the agent",
+      "kind": "code",
+      "col": 1,
+      "row": 0.5
+    },
+    {
+      "id": "research",
+      "label": "Research agent",
+      "note": "LangGraph",
+      "kind": "llm",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "review",
+      "label": "Review agent",
+      "note": "LangGraph",
+      "kind": "llm",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "retrieval",
+      "label": "Retrieval server",
+      "note": "MCP",
+      "kind": "infra",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "docs",
+      "label": "Document server",
+      "note": "MCP",
+      "kind": "infra",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "core",
+      "label": "Document library",
+      "note": "Index, search, quote check",
+      "kind": "code",
+      "col": 4,
+      "row": 1
+    },
+    { "id": "db", "label": "Postgres", "note": "pgvector", "kind": "infra", "col": 5, "row": 1 }
+  ],
+  "edges": [
+    ["client", "gateway"],
+    ["gateway", "research"],
+    ["gateway", "review"],
+    ["research", "retrieval"],
+    ["review", "docs"],
+    ["docs", "core"],
+    ["core", "db"]
+  ]
+}

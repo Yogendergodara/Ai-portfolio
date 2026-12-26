@@ -98,7 +98,7 @@ const projects = defineCollection({
       role: z.string().max(120),                    // what YOU did (required for team projects)
       problem: z.string().min(120).max(420),
       whyHard: z.array(z.string().max(160)).min(2).max(4),
-      metrics: z.array(metric).min(1).max(6)
+      metrics: z.array(metric).max(6).default([])  // empty when nothing was measured
         .refine(m => m.filter(x => x.highlight).length <= 3, "max 3 highlighted metrics"),
       decisions: z.array(decision).min(2).max(4),
       stack: z.array(z.string().max(24)).min(3).max(10),

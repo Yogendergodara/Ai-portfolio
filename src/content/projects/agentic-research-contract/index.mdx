@@ -1,0 +1,40 @@
+---
+title: Research & Contract Review Agents
+tagline: Two LangGraph agents behind one API, one for legal research and one for reviewing contracts against policy.
+kind: team
+badges: [team]
+date: 2026-07-30
+order: 8
+featured: false
+role: "My part: the document indexing and search library, plus retrieval and reporting in the contract review agent."
+problem: >-
+  Reviewing a contract means comparing each part of it with an organisation's own policies. A model working from memory can quote text that is not there or skip sections without saying so. The review side has to fetch the right rule, check that quotes exist and report what it did not cover.
+whyHard:
+  - Documents arrive as extracted text, so the section structure has to be rebuilt from headings.
+  - A small passage is easy to match but reads badly alone; a whole section reads well but matches poorly.
+  - Policies can be re-indexed while a review is still running.
+metrics: []
+decisions:
+  - decision: Match small chunks, return whole sections.
+    why: Child chunks of up to 700 characters, overlapping by two sentences, make matching precise. The reviewer gets the full parent section, so a rule is not read out of context.
+    tradeoff: Two levels of chunks have to be stored and kept in step.
+  - decision: Check quotes against the cited section in code.
+    why: A quote counts as grounded only if it appears in that section, ignoring bullets, spacing and case. A check with no section ID fails.
+    tradeoff: It proves the words are there, not that the conclusion drawn from them is right.
+  - decision: Version each tenant's search index.
+    why: Re-indexing builds a new generation and then switches over to it, and a search can stay on the generation its review started with.
+    tradeoff: It adds a generation registry and leases to manage.
+  - decision: Say what was not reviewed.
+    why: The report rolls up which sections were compared, omitted or failed, and states the reasons when coverage is incomplete.
+    tradeoff: The report admits gaps that a shorter summary would hide.
+stack: [Python, LangGraph, FastAPI, PostgreSQL, pgvector, MCP]
+limitations:
+  - The repository publishes no accuracy or latency results, so none are claimed here.
+  - Search uses Postgres full-text ranking by default; blending in vector similarity has to be switched on.
+  - The parser finds sections by heading patterns in extracted text. It does not read PDF layout itself.
+links:
+  github: https://github.com/Yogendergodara/agentic_research_contract
+diagram: ./architecture.svg
+diagramAlt: A client calls an API gateway that sends each query to a research agent or a contract review agent. The research agent uses a retrieval server. The review agent uses a document server and library, backed by Postgres with pgvector.
+credits: Built with one teammate.
+---

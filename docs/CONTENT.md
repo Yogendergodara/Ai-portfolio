@@ -16,7 +16,7 @@ Every number below was checked against the project's own repo, README or result 
 | Stat | Source |
 |---|---|
 | **Silver Medal · Rank 108**, HackerRank Orchestrate Sept 2026 | Resume (certifications & achievements line). The resume also says "top 4%"; the owner chose not to use it |
-| **7 shipped AI/ML projects** on GitHub | This file, §3 |
+| **8 AI/ML projects** on GitHub | This file, §3 |
 | **SDE-1 at miniOrange**, building production agentic AI | Resume |
 | **400+ DSA problems** (LeetCode 200+, GFG 200+) | Resume |
 
@@ -84,6 +84,15 @@ Order = order on the site. Badges in brackets.
 - **Stack:** PyTorch, ONNX Runtime, FastAPI, Prometheus, Docker
 - **Source:** `runs/resnet_small_cpu_20261014_153653/test_report.json`
 
+### Research & Contract Review Agents [Team] (8th on the site, added 2026-12-26)
+- **Repo:** github.com/Yogendergodara/agentic_research_contract
+- **Team:** built with one teammate. No person or company is named on the site.
+- **One line:** Two LangGraph agents behind one API: one for legal research, one for reviewing contracts against policy.
+- **My part (from the commit history):** the document indexing and search library, plus retrieval and reporting in the contract review agent.
+- **Numbers:** none. The repo publishes no measured result.
+- **Stack:** Python, LangGraph, FastAPI, PostgreSQL, pgvector, MCP
+- **Source:** repo README (architecture) and code
+
 ### 3.8 Site taglines (schema: 40–110 characters, one line on the card)
 
 The "One line" texts above are longer than the schema allows; they are used as the start of each project's `problem` text. Cards use these:
@@ -97,8 +106,9 @@ The "One line" texts above are longer than the schema allows; they are used as t
 | Hydra | One shared encoder with 7 heads finds PII, PCI and secrets in Indian-language text. |
 | FlytBase | Cheap vision stages pick the suspicious moments; a fine-tuned VLM judges drone video. |
 | CIFAR-10 CNN | A ResNet trained on CPU, calibrated, exported to ONNX and served as a tested API. |
+| Research & Contract Review Agents | Two LangGraph agents behind one API, one for legal research and one for reviewing contracts against policy. |
 
-`kind` per project: Campaign Budget Agent `hackathon` · AlphaDesk `personal` · BreachPath `hackathon` · Buy or Wait `hackathon` (+ `silver-medal` badge) · Hydra `personal` (+ `research` badge) · **FlytBase `team`** (+ `hackathon` badge, `credits` naming Neeraj Gupta) · CIFAR-10 CNN `personal`.
+`kind` per project: Campaign Budget Agent `hackathon` · AlphaDesk `personal` · BreachPath `hackathon` · Buy or Wait `hackathon` (+ `silver-medal` badge) · Hydra `personal` (+ `research` badge) · **FlytBase `team`** (+ `hackathon` badge, `credits` naming Neeraj Gupta) · CIFAR-10 CNN `personal` · Research & Contract Review Agents `team` (`credits` name nobody).
 
 ### 3.9 Numbers shown on the project cards and case studies (Phase 2)
 
