@@ -1,0 +1,23 @@
+---
+// One design decision: what was chosen, why, and what it costs.
+import type { CollectionEntry } from "astro:content";
+import { caseStudy } from "../data/site";
+import Card from "./Card.astro";
+
+type Props = CollectionEntry<"projects">["data"]["decisions"][number];
+const { decision, why, tradeoff } = Astro.props;
+---
+
+<Card as="li" class="flex min-w-0 flex-col gap-4">
+  <h3 class="text-body text-text font-semibold">{decision}</h3>
+  <dl class="flex flex-col gap-3">
+    <div>
+      <dt class="font-mono text-eyebrow text-accent uppercase">{caseStudy.why}</dt>
+      <dd class="text-small text-muted mt-1">{why}</dd>
+    </div>
+    <div>
+      <dt class="font-mono text-eyebrow text-warning uppercase">{caseStudy.tradeoff}</dt>
+      <dd class="text-small text-muted mt-1">{tradeoff}</dd>
+    </div>
+  </dl>
+</Card>

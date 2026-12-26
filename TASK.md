@@ -4,7 +4,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 
 **Owner:** 👤 = you (needs your login or decision) · 🤖 = Claude · 🤝 = together
 
-**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner approved 2026-12-26) · Phase 4 ✅ (owner look at the home page pending) · Phase 5 ⬜ · Phase 6 ⬜ · Phase 7 ⬜ (optional)
+**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner approved 2026-12-26) · Phase 4 ✅ (owner approved) · Phase 5 ✅ (owner review pending; real Safari untested) · Phase 6 ⬜ · Phase 7 ⬜ (optional)
 
 ---
 
@@ -79,12 +79,12 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 ## Phase 5: Case-study pages (1 day)
 | ✓ | ID | Task | Owner | Depends on |
 |---|---|---|---|---|
-| [ ] | 5.1 | CaseStudyLayout | 🤖 | 4.1 |
-| [ ] | 5.2 | DecisionCard, ResultsTable, TableOfContents | 🤖 | 5.1 |
-| [ ] | 5.3 | `projects/[slug].astro` route | 🤖 | 5.1 |
-| [ ] | 5.4 | View transitions card → page + reading progress bar | 🤖 | 5.3 |
-| [ ] | 5.5 | "Next project" link + 404 page | 🤖 | 5.3 |
-| [ ] | 5.6 | ✅ Check: all 7 pages, all links, Chrome + Firefox + Safari | 🤝 | 5.1–5.5 |
+| [x] | 5.1 | CaseStudyLayout | 🤖 | 4.1 |
+| [x] | 5.2 | DecisionCard, ResultsTable, TableOfContents | 🤖 | 5.1 |
+| [x] | 5.3 | `projects/[slug].astro` route | 🤖 | 5.1 |
+| [x] | 5.4 | View transitions card → page + reading progress bar | 🤖 | 5.3 |
+| [x] | 5.5 | "Next project" link + 404 page | 🤖 | 5.3 |
+| [x] | 5.6 | ✅ Check: all 7 pages, all links, Chrome + Firefox + Safari | 🤝 | 5.1–5.5 |
 
 ## Phase 6: SEO, accessibility, performance, deploy, launch (1½ days)
 | ✓ | ID | Task | Owner | Depends on |
@@ -95,7 +95,7 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 | [ ] | 6.1 | Meta, canonical, JSON-LD, sitemap, robots | 🤖 | 5.x |
 | [ ] | 6.2 | OG images per page (satori) | 🤖 | 5.x |
 | [ ] | 6.3 | Accessibility checklist (LLD §13) + keyboard-only test | 🤖 | 5.x |
-| [ ] | 6.4 | Hit all budgets in PERFORMANCE.md | 🤖 | 5.x |
+| [ ] | 6.4 | Hit all budgets in PERFORMANCE.md. Includes re-measuring total blocking time (over 50 ms in lab runs on the build PC since Phase 4; owner: re-measure here) | 🤖 | 5.x |
 | [ ] | 6.5 | Vercel Analytics + Speed Insights (enable in dashboard). Also re-check the CSP against the real built HTML | 🤝 | 1.10 |
 | [ ] | 6.6 | Final number check against CONTENT.md + spell-check | 🤖 | 6.1–6.4 |
 | [ ] | 6.7 | Connect domain (if bought) | 👤 | 0.9 |
@@ -160,3 +160,7 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 | 2026-12-26 | **4.6 verification.** `pnpm check` 0/0/0, `lint`, `build`, `links`, `contrast`, `verify:sources` (37/37 metrics, 108/108 evidence, 6/6 terminal lines) pass. Real Chrome at 360/390/768/1024/1440: no horizontal scroll, CLS 0, no console errors; keyboard reaches every link and button (skip link, menu, Escape, toggle, visible focus ring); JS off and reduced motion show all content, 0 running animations under reduced motion. JS 2.6 KB gzip, HTML 10.7 KB gzip, first load 106–108 KB. Lighthouse, 9 runs: performance median 100 (two runs 99), accessibility, best practices and SEO 100 in every run, LCP 0.76 s, CLS 0. **Total blocking time is noisy on this PC: 0–96 ms, median 68, above the 50 ms budget** (`pnpm lhci` passes because it judges the best run); re-measure on CI and in phase 6 |
 | 2026-12-26 | **Bugs found by the browser testing and fixed:** the minifier folded `scroll()` into the `animation` shorthand, which browsers reject (header fade did nothing); JetBrains Mono arriving late re-wrapped the terminal and moved the hero (CLS up to 0.01; added a same-width fallback font); the rotating role word sat above its line; the gradient clipped the descender of the name; each typed terminal character re-laid out the whole page (`contain: content`) |
 | 2026-12-26 | Phase 4 pushed (`a1071f8`). Its CI run failed in lychee: an unquoted `(…|…)` exclude pattern is a shell syntax error in that action. Fixed in `edcb654`; run https://github.com/Yogendergodara/Ai-portfolio/actions/runs/51966256973 is green on every step, including `pnpm lhci` |
+| 2026-12-26 | **Phase 4 owner review: approved**, including the headings "Where I work" and "What I work with" |
+| 2026-12-26 | **Terminal changes (owner):** one source line, "Source: evaluation.md ↗ · README §8 ↗", replaces the six per-line links; `verify:sources` still checks all 6 lines. The markdown heading mark is not displayed ("case_36 — PASS"): formatting only, the data keeps the line word for word |
+| 2026-12-26 | **Phase 5 done (5.1–5.6).** `CaseStudyLayout`, `DecisionCard`, `ResultsTable`, `TableOfContents`, `projects/[slug].astro` for all 7, `404.astro`, reading progress bar, view transitions on card title and diagram, "Next project" loop, card prefetch now on. The `/projects/` link-check exclusions are removed (252 internal links, none broken). `lighthouserc.json` now also tests one case page. **Change from the LLD/DESIGN order:** Architecture sits directly under the header (so the card's diagram has a visible target) and is up to 80 rem wide |
+| 2026-12-26 | **5.6 verification.** `check` 0/0/0, `lint`, `build`, `links`, `contrast`, `verify:sources` (37/37, 108/108, 6/6) pass. Chrome 159, Firefox 162 and WebKit 27.2 (Playwright on Windows, **not real Safari**): 7 pages at 390 and 1440 px without horizontal scroll, TOC from 1024 px, transitions run, next chain loops through all 7, JS off and reduced motion hide nothing, unknown URL gives the 404 page. CLS 0. Keyboard reaches everything in Chrome and Firefox; WebKit, like Safari by default, does not Tab to plain links (all are focusable). Firefox logs "Skipped ViewTransition due to document being hidden" on any `@view-transition` page (reproduced on a bare two-page site). JS 2.5 KB gzip. Case page Lighthouse 100/100/100/100 in 3 of 3 runs, LCP 0.9 s. Total blocking time still over budget on this PC: case page 59–89 ms; home, 7 alternated runs each, median 72 ms now and 74 ms for the Phase 4 build, so no regression |

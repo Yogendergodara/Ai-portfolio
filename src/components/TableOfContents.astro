@@ -1,0 +1,28 @@
+---
+// "On this page": sticky beside the text from 1024 px, not shown below that.
+import { caseStudy } from "../data/site";
+
+interface Props {
+  items: { id: string; label: string }[];
+  class?: string;
+}
+const { items, class: className = "" } = Astro.props;
+---
+
+<nav class:list={["hidden lg:block", className]} aria-label={caseStudy.toc}>
+  <div class="sticky top-24">
+    <p class="font-mono text-eyebrow text-muted uppercase">{caseStudy.toc}</p>
+    <ul class="border-border mt-3 border-l">
+      {items.map((item) => (
+        <li>
+          <a
+            href={`#${item.id}`}
+            class="text-small text-muted hover:text-accent flex min-h-9 items-center pl-4"
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>

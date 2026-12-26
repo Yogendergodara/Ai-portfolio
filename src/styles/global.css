@@ -315,6 +315,35 @@ summary::-webkit-details-marker {
   }
 }
 
+/* Reading progress on case studies (DESIGN §9.1): a 2 px gradient bar driven by the page scroll, no JS. Shown only
+   where scroll timelines exist and motion is welcome. */
+.reading-progress {
+  display: none;
+}
+@keyframes reading-progress {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .reading-progress {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      height: 2px;
+      background: var(--gradient-brand);
+      transform-origin: left;
+      /* longhands, as for the header above; scroll(root) because a fixed element has no scrolling ancestor */
+      animation-name: reading-progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+  }
+}
+
 /* ------------------------------- motion (DESIGN §9) ---------------------------------------- */
 /* Hover: lift + glow on interactive cards, gradient border fades in. Only transform, opacity and
    box-shadow animate. */

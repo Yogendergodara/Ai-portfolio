@@ -239,6 +239,8 @@ numbers: mono 28 px accent · labels: 14 px muted · 2×2 grid on mobile
 
 ### 6.3 Case study (desktop)
 
+*As built (Phase 5):* the architecture diagram sits directly under the header, above the TL;DR, up to 1280 px wide, with a link to the full-size SVG.
+
 ```
 ┌──────────────────────────────────────────────────────────┬─────────┐
 │ ← All projects                                           │ ON THIS │

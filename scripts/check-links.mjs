@@ -6,9 +6,6 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 
 const DIST = resolve("dist");
-// TEMPORARY: the case-study pages arrive in Phase 5. Remove this (and the lychee exclude in ci.yml) then.
-const NOT_BUILT_YET = /^\/projects\/[a-z0-9-]+\/?$/;
-const pending = new Set();
 
 async function walk(dir) {
   const out = [];
@@ -64,10 +61,6 @@ for (const file of files) {
     if (/^(mailto:|tel:|javascript:|data:)/i.test(raw)) continue;
     if (/^https?:\/\//i.test(raw)) continue; // external, or the canonical site URL (excluded until live)
     const url = new URL(raw, "http://x" + pageUrl);
-    if (NOT_BUILT_YET.test(url.pathname)) {
-      pending.add(url.pathname);
-      continue;
-    }
     checked++;
     const target = url.pathname === pageUrl ? file : await resolveTarget(url.pathname);
     if (!target) {
@@ -83,8 +76,6 @@ for (const file of files) {
 }
 
 console.log(`Checked ${checked} internal links in ${files.length} HTML files.`);
-if (pending.size)
-  console.log(`Skipped ${pending.size} case-study URLs (Phase 5): ${[...pending].join(" ")}`);
 if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);

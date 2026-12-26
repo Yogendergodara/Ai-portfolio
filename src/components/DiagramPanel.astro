@@ -12,11 +12,12 @@ interface Props {
   caption?: string;
   loading?: "lazy" | "eager";
   class?: string;
+  style?: string;
 }
-const { src, alt, caption, loading = "lazy", class: className = "" } = Astro.props;
+const { src, alt, caption, loading = "lazy", class: className = "", style } = Astro.props;
 ---
 
-<figure class:list={["flex flex-col gap-3", className]}>
+<figure class:list={["flex flex-col gap-3", className]} style={style}>
   <div
     data-theme="dark"
     class="bg-surface-2 border-border card-media-frame overflow-hidden rounded-card border"

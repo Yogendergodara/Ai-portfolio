@@ -10,15 +10,21 @@ export interface TerminalLine {
 }
 
 const REPO = "https://github.com/Yogendergodara/campaign-budget-agent";
-const README = { url: `${REPO}#8-the-evaluator`, label: "README, section 8 (The evaluator)" };
+const README = { url: `${REPO}#8-the-evaluator`, label: "README §8" };
 const REPORT = {
   url: `${REPO}/blob/main/code/evaluation/evaluation.md`,
-  label: "code/evaluation/evaluation.md",
+  label: "evaluation.md",
 };
 
 /** Campaign Budget Agent: the independent evaluator, from the command to a verdict. */
-export const campaignTerminal: { title: string; lines: TerminalLine[] } = {
+export const campaignTerminal: {
+  title: string;
+  /** The files the lines come from, in the order they are listed under the terminal. */
+  sources: TerminalLine["source"][];
+  lines: TerminalLine[];
+} = {
   title: "Campaign Budget Agent: independent evaluator",
+  sources: [REPORT, README],
   lines: [
     { text: "python code/evaluation/main.py", kind: "cmd", source: README },
     {

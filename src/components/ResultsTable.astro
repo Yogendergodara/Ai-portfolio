@@ -1,0 +1,66 @@
+---
+// Every metric of a project with the place it can be checked: Metric, Value, Source.
+import type { CollectionEntry } from "astro:content";
+import { caseStudy } from "../data/site";
+import CountValue from "./CountValue.astro";
+
+interface Props {
+  metrics: CollectionEntry<"projects">["data"]["metrics"];
+  /** Accessible name of the table. */
+  caption: string;
+}
+const { metrics, caption } = Astro.props;
+
+// Short link text from the source URL: a file name (may break anywhere), "README" or "Repository" (never breaks).
+function sourceName(source: string) {
+  const { pathname, hash } = new URL(source);
+  if (pathname.includes("/blob/"))
+    return { text: pathname.split("/").at(-1), wrap: "[overflow-wrap:anywhere]" };
+  return { text: hash ? caseStudy.readme : caseStudy.repo, wrap: "whitespace-nowrap" };
+}
+const head = "font-mono text-eyebrow text-muted bg-surface-2 px-3 py-3 text-left uppercase sm:px-4";
+---
+
+<div class="border-border rounded-card overflow-hidden border">
+  <table class="w-full border-collapse">
+    <caption class="sr-only">{caption}</caption>
+    <thead>
+      <tr>
+        <th scope="col" class={head}>
+          {caseStudy.metric}
+        </th>
+        <th scope="col" class={head}>
+          {caseStudy.value}
+        </th>
+        <th scope="col" class={head}>
+          {caseStudy.source}
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {metrics.map((m) => (
+        <tr class="border-border border-t">
+          <th scope="row" class="text-small text-text px-3 py-2 text-left font-normal sm:px-4">
+            {m.label}
+          </th>
+          <td class="px-3 py-2 sm:px-4">
+            <CountValue value={m.value} animate={false} class="text-pill" />
+          </td>
+          <td class="px-3 py-2 sm:px-4">
+            <a
+              href={m.source}
+              target="_blank"
+              rel="noopener noreferrer"
+              class:list={[
+                "text-accent text-small inline-flex min-h-11 items-center underline underline-offset-4",
+                sourceName(m.source).wrap,
+              ]}
+            >
+              {sourceName(m.source).text} ↗<span class="sr-only">: {m.label}</span>
+            </a>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

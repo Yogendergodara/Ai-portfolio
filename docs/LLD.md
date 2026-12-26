@@ -204,7 +204,7 @@ All `.astro` (zero JS) unless marked **island**.
 | `TerminalReplay` | `title, lines` | Full text in the HTML; 35 ms/char typing of the command and output lines appearing, once, on view; every line has a source link (`src/data/terminal.ts`, verified by `pnpm verify:sources`) |
 | `Hero` | `name, title, pitch, links` | Gradient name; status chip "Open to AI Engineer roles"; CTA buttons; LCP element is the `<h1>` |
 | `ProofStrip` | `stats: {value,label,source}[]` (exactly 4) | 4-column grid (2×2 on mobile), mono numbers in accent colour |
-| `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name: project-<slug>` |
+| `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name` `title-<slug>` on the title and `diagram-<slug>` on the diagram (same names on the case-study page) |
 | `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
 | `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); constant `sr-only` copy of the value |
@@ -244,10 +244,10 @@ BaseLayout(title="Yogender Godara · AI Engineer")
 ```
 CaseStudyLayout(project)
   Back link · title · badges · event · date · GitHub / Blog buttons
-  TL;DR box: problem (1 line) · role · 3 highlighted metrics · stack
+  ## Architecture         → diagram (up to 80 rem wide, links to the full-size SVG) + diagramAlt as caption
+  TL;DR box: role · 3 highlighted metrics · stack
   ## The problem          → project.problem
   ## Why it's hard        → project.whyHard
-  ## Architecture         → <Image diagram> + diagramAlt as caption
   ## Key decisions        → DecisionCard × n
   ## Results              → ResultsTable(project.metrics)
   ## Tech stack           → TechTag × n

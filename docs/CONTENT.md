@@ -148,6 +148,8 @@ Corrections to the project facts above, found while reading the READMEs: Buy or 
 
 ### 3.10 Terminal replay lines (on the home page since Phase 4; owner approved 2026-12-26)
 
+Shown on the site with one source line (evaluation.md · README §8) and without the markdown `###` of line 4.
+
 Campaign Budget Agent, independent evaluator. Each line is copied character for character from the cited GitHub file; `pnpm verify:sources` re-checks all six against GitHub (6/6 on 2026-12-26). Source in code: `src/data/terminal.ts`.
 
 | # | Line (word for word) | Source |

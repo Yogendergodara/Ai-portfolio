@@ -14,13 +14,7 @@ const p = project.data;
 const metrics = p.metrics.filter((m) => m.highlight).slice(0, 2);
 ---
 
-<Card
-  as="article"
-  interactive
-  reveal
-  class="flex min-w-0 flex-col items-start gap-4"
-  style={`view-transition-name: project-${project.id}`}
->
+<Card as="article" interactive reveal class="flex min-w-0 flex-col items-start gap-4">
   {p.badges.length > 0 && (
     <div class="flex flex-wrap gap-2">
       {p.badges.map((type) => (
@@ -28,8 +22,8 @@ const metrics = p.metrics.filter((m) => m.highlight).slice(0, 2);
       ))}
     </div>
   )}
-  <h3 class="text-h3 text-text">
-    <a href={`/projects/${project.id}`} class="stretched-link">
+  <h3 class="text-h3 text-text w-fit" style={`view-transition-name: title-${project.id}`}>
+    <a href={`/projects/${project.id}`} class="stretched-link" data-astro-prefetch>
       {p.title}
     </a>
   </h3>

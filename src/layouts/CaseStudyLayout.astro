@@ -1,0 +1,232 @@
+---
+// One project, in the order of LLD §6, with one change: the diagram sits directly under the header, so the diagram
+// on a home-page card has somewhere visible to move to, and so it can be wider than the text column.
+import type { CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import Badge from "../components/Badge.astro";
+import Button from "../components/Button.astro";
+import Card from "../components/Card.astro";
+import DecisionCard from "../components/DecisionCard.astro";
+import DiagramPanel from "../components/DiagramPanel.astro";
+import Icon from "../components/Icon.astro";
+import MetricPill from "../components/MetricPill.astro";
+import ResultsTable from "../components/ResultsTable.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import TechTag from "../components/TechTag.astro";
+import { caseStudy, site, ui } from "../data/site";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  next: CollectionEntry<"projects">;
+}
+const { project, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+const hasDetails = !!project.body?.trim();
+const h = caseStudy.headings;
+const toc = [
+  { id: "architecture", label: h.architecture },
+  { id: "problem", label: h.problem },
+  { id: "why-hard", label: h.whyHard },
+  { id: "decisions", label: h.decisions },
+  { id: "results", label: h.results },
+  { id: "stack", label: h.stack },
+  { id: "limitations", label: h.limitations },
+  ...(hasDetails ? [{ id: "details", label: h.details }] : []),
+];
+const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl-5";
+---
+
+<BaseLayout title={`${p.title} · ${site.name}`} description={p.tagline}>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <article>
+    <header class="container-page flex flex-col items-start gap-4 pt-8">
+      <a
+        href="/#projects"
+        class="text-small text-muted hover:text-accent inline-flex min-h-11 items-center"
+      >
+        ← {caseStudy.back}
+      </a>
+      <div class="flex flex-wrap items-center gap-3">
+        {p.badges.map((type) => (
+          <Badge type={type} />
+        ))}
+        <span class="font-mono text-tag text-muted">{p.event ?? date.format(p.date)}</span>
+      </div>
+      <h1 class="text-h2 text-text w-fit" style={`view-transition-name: title-${project.id}`}>
+        {p.title}
+      </h1>
+      <p class="measure text-body text-muted">{p.tagline}</p>
+      <div class="flex flex-wrap gap-3">
+        {p.links.github && (
+          <Button href={p.links.github} variant="secondary">
+            <Icon name="github" size={18} />
+            {ui.github}
+          </Button>
+        )}
+        {p.links.blog && (
+          <Button href={p.links.blog} variant="secondary">
+            {caseStudy.blog}
+            <Icon name="external" size={16} />
+          </Button>
+        )}
+        {p.links.demo && (
+          <Button href={p.links.demo} variant="secondary">
+            {caseStudy.demo}
+            <Icon name="external" size={16} />
+          </Button>
+        )}
+      </div>
+    </header>
+
+    <section id="architecture" aria-labelledby="architecture-title" class="mt-10">
+      <h2 id="architecture-title" class="sr-only">
+        {h.architecture}
+      </h2>
+      <!-- The diagram may be wider than the text (80 rem); the link and caption stay on the page's text edge.
+           The link opens the SVG itself: on a phone the diagram is only readable at full size. -->
+      <a href={p.diagram.src} class="block">
+        <div class="mx-auto w-[min(100%-2*var(--gutter),80rem)]">
+          <DiagramPanel
+            src={p.diagram}
+            alt={p.diagramAlt}
+            loading="eager"
+            style={`view-transition-name: diagram-${project.id}`}
+          />
+        </div>
+        <span class="container-page mt-2 flex">
+          <span class="text-accent text-small inline-flex min-h-11 items-center gap-1.5 underline underline-offset-4">
+            {caseStudy.fullDiagram}
+            <Icon name="external" size={16} />
+          </span>
+        </span>
+      </a>
+      <div class="container-page mt-1">
+        <p class="measure text-small text-muted">{p.diagramAlt}</p>
+      </div>
+    </section>
+
+    <div class="container-page mt-12 grid gap-12 lg:grid-cols-[minmax(0,45rem)_13rem] lg:justify-between">
+      <div class="flex min-w-0 flex-col gap-16">
+        <Card as="section" class="flex flex-col gap-5">
+          <h2 class="font-mono text-eyebrow text-accent uppercase">{caseStudy.tldr}</h2>
+          <dl class="flex flex-col gap-4">
+            <div>
+              <dt class="text-small text-text font-semibold">{caseStudy.role}</dt>
+              <dd class="text-body text-muted mt-1">{p.role}</dd>
+            </div>
+            <div>
+              <dt class="text-small text-text font-semibold">{caseStudy.keyNumbers}</dt>
+              <dd class="mt-2 flex flex-wrap gap-2">
+                {p.metrics
+                  .filter((m) => m.highlight)
+                  .map((metric) => (
+                    <MetricPill metric={metric} />
+                  ))}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-small text-text font-semibold">{caseStudy.stack}</dt>
+              <dd class="text-small text-muted mt-1">{p.stack.join(" · ")}</dd>
+            </div>
+          </dl>
+        </Card>
+
+        <section id="problem" aria-labelledby="problem-title">
+          <h2 id="problem-title" class="text-h3 text-text">
+            {h.problem}
+          </h2>
+          <p class="measure text-body text-muted mt-5">{p.problem}</p>
+        </section>
+
+        <section id="why-hard" aria-labelledby="why-hard-title">
+          <h2 id="why-hard-title" class="text-h3 text-text">
+            {h.whyHard}
+          </h2>
+          <ul class={list}>
+            {p.whyHard.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="decisions" aria-labelledby="decisions-title">
+          <h2 id="decisions-title" class="text-h3 text-text">
+            {h.decisions}
+          </h2>
+          <ul class="mt-5 grid gap-4 md:grid-cols-2">
+            {p.decisions.map((d) => (
+              <DecisionCard {...d} />
+            ))}
+          </ul>
+        </section>
+
+        <section id="results" aria-labelledby="results-title">
+          <h2 id="results-title" class="text-h3 text-text">
+            {h.results}
+          </h2>
+          <div class="mt-5">
+            <ResultsTable metrics={p.metrics} caption={`${p.title}: ${h.results}`} />
+          </div>
+        </section>
+
+        <section id="stack" aria-labelledby="stack-title">
+          <h2 id="stack-title" class="text-h3 text-text">
+            {h.stack}
+          </h2>
+          <ul class="mt-5 flex flex-wrap gap-2">
+            {p.stack.map((name) => (
+              <li class="flex">
+                <TechTag name={name} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section id="limitations" aria-labelledby="limitations-title">
+          <h2 id="limitations-title" class="text-h3 text-text">
+            {h.limitations}
+          </h2>
+          <ul class={list}>
+            {p.limitations.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </section>
+
+        {hasDetails && (
+          <section id="details" aria-labelledby="details-title">
+            <h2 id="details-title" class="text-h3 text-text">
+              {h.details}
+            </h2>
+            <div class="measure text-body text-muted mt-5">
+              <Content />
+            </div>
+          </section>
+        )}
+
+        {p.credits && (
+          <section aria-labelledby="credits-title">
+            <h2 id="credits-title" class="text-h3 text-text">
+              {h.credits}
+            </h2>
+            <p class="measure text-body text-muted mt-5">{p.credits}</p>
+          </section>
+        )}
+
+        <Card as="div" interactive class="flex flex-col gap-2">
+          <p class="font-mono text-eyebrow text-accent uppercase">{caseStudy.next}</p>
+          <p class="text-h3 text-text">
+            <a href={`/projects/${next.id}`} class="stretched-link" data-astro-prefetch>
+              {next.data.title} →
+            </a>
+          </p>
+          <p class="text-small text-muted">{next.data.tagline}</p>
+        </Card>
+      </div>
+      <TableOfContents items={toc} />
+    </div>
+  </article>
+</BaseLayout>

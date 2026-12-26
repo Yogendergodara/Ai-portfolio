@@ -108,3 +108,43 @@ export const sections = {
   writing: { eyebrow: "// writing", title: "Writing" },
   contact: { eyebrow: "// contact", title: "Let's build something reliable with AI." },
 } as const;
+
+// Case-study pages (LLD §6) and the 404 page.
+export const caseStudy = {
+  back: "All projects",
+  toc: "On this page",
+  tldr: "TL;DR",
+  role: "Role",
+  keyNumbers: "Key numbers",
+  stack: "Stack",
+  blog: "Blog post",
+  demo: "Demo",
+  fullDiagram: "Open the full-size diagram",
+  why: "Why",
+  tradeoff: "Trade-off",
+  metric: "Metric",
+  value: "Value",
+  source: "Source",
+  readme: "README",
+  repo: "Repository",
+  next: "Next project",
+  headings: {
+    architecture: "Architecture",
+    problem: "The problem",
+    whyHard: "Why it's hard",
+    decisions: "Key decisions",
+    results: "Results",
+    stack: "Tech stack",
+    limitations: "What I'd improve",
+    details: "Details",
+    credits: "Credits",
+  },
+} as const;
+
+export const notFound = {
+  eyebrow: "// 404",
+  title: "Page not found",
+  description: "This address does not lead to a page on this site.",
+  projects: "See the projects",
+  home: "Go to the home page",
+} as const;
