@@ -198,14 +198,16 @@ All `.astro` (zero JS) unless marked **island**.
 | Component | Props | Behaviour |
 |---|---|---|
 | `Navbar` | `current?: string` | Sticky; `backdrop-filter: blur` after 8 px scroll (CSS scroll-driven animation, falls back to always solid); links: Projects, Experience, Skills, Contact; theme toggle; **Resume** button |
-| `ThemeToggle` | – | Real `<button>` (`aria-label="Dark theme"`, `aria-pressed` = dark is on, sun/moon inline SVG). One delegated inline click handler (works with any number of toggles): flips `data-theme`, saves to `localStorage` (try/catch), runs a 200 ms colour cross-fade (`theme-fade` class, 250 ms) |
-| `DiagramPanel` | `src, alt, caption?` | Always-dark panel (`data-theme="dark"`) for the fixed-colour architecture SVGs; caption outside the panel |
+| `ThemeToggle` | – | (Behaviour lives in `src/scripts/effects.ts`, the site's single client module, imported by `BaseLayout`.) Real `<button>` (`aria-label="Dark theme"`, `aria-pressed` = dark is on, sun/moon inline SVG). One delegated click handler (works with any number of toggles): flips `data-theme`, saves to `localStorage` (try/catch), runs a 200 ms colour cross-fade (`theme-fade` class, 250 ms) |
+| `DiagramPanel` | `src, alt, caption?` | Always-dark panel (`data-theme="dark"`) for the fixed-colour architecture SVGs (their edges are animated dashes, DESIGN §9.1); caption outside the panel |
+| `RoleRotator` | `words?` (4) | Rotating role line: CSS keyframes only, `aria-hidden` words plus a static `sr-only` sentence; first word shown without animation |
+| `TerminalReplay` | `title, lines` | Full text in the HTML; 35 ms/char typing of the command and output lines appearing, once, on view; every line has a source link (`src/data/terminal.ts`, verified by `pnpm verify:sources`) |
 | `Hero` | `name, title, pitch, links` | Gradient name; status chip "Open to AI Engineer roles"; CTA buttons; LCP element is the `<h1>` |
 | `ProofStrip` | `stats: {value,label,source}[]` (exactly 4) | 4-column grid (2×2 on mobile), mono numbers in accent colour |
 | `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name: project-<slug>` |
 | `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
-| `MetricPill` | `metric` (the schema's metric object) | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)" |
+| `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); constant `sr-only` copy of the value |
 | `TechTag` | `name` | Small neutral chip |
 | `SectionHeading` | `eyebrow, title, intro?` | Eyebrow in mono accent (e.g. `// projects`) |
 | `ExperienceItem` | `experience` | Left timeline dot + line; role, company, dates, bullets |

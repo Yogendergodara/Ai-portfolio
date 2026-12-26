@@ -1,24 +1,42 @@
 ---
 // Base surface for project cards and other panels (DESIGN §4-§5, §9).
-// `interactive` adds the hover lift, glow and gradient border. For a whole-card link without nested links,
-// put class "stretched-link" on the main <a> and class "card-link" on every other link or button inside.
+// `interactive` adds the hover lift, glow, gradient border and the cursor spotlight. `featured` (featured project
+// cards only) also turns a conic gradient around the border while the card is on screen.
+// For a whole-card link without nested links, put class "stretched-link" on the main <a> and class "card-link"
+// on every other link or button inside.
 interface Props {
   as?: "div" | "article" | "li" | "section";
   interactive?: boolean;
-  /** Fade-in on scroll (needs the layout's reveal script). */
+  /** Featured cards: animated gradient border (implies interactive). */
+  featured?: boolean;
+  /** Cursor spotlight. Default: on for interactive cards. */
+  spotlight?: boolean;
+  /** Fade-in on scroll (needs the layout's effects script). */
   reveal?: boolean;
   class?: string;
 }
-const { as: Tag = "div", interactive = false, reveal = false, class: className = "" } = Astro.props;
+const {
+  as: Tag = "div",
+  interactive = false,
+  featured = false,
+  spotlight,
+  reveal = false,
+  class: className = "",
+} = Astro.props;
+const lively = interactive || featured;
+const light = spotlight ?? lively;
 ---
 
 <Tag
   class:list={[
-    "bg-surface border-border rounded-card border p-card",
-    interactive && "card-interactive",
+    "bg-surface border-border rounded-card p-card border",
+    lively && "card-interactive",
+    featured && "border-spin",
     className,
   ]}
   data-reveal={reveal ? "" : undefined}
+  data-spotlight={light ? "" : undefined}
+  data-border-anim={featured ? "" : undefined}
 >
   <slot />
 </Tag>

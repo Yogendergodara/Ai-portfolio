@@ -1,0 +1,64 @@
+---
+// Terminal replay (DESIGN §9.1). The full text is in the HTML first (no JS, search engines, screen readers get a
+// plain copy). With JS the first line is typed at 35 ms per character and the output lines appear one after the
+// other, once, when the terminal scrolls into view; the height is locked first, so nothing moves. Every line has a
+// source link below the terminal. Lines come from src/data/terminal.ts and are checked against their sources by
+// scripts/verify-sources.mjs.
+//
+// The <pre> content is built as ONE string on purpose: inside <pre>, any indentation or line break that a template
+// or a formatter adds would be rendered as real blank lines.
+import type { TerminalLine } from "../data/terminal";
+
+interface Props {
+  title: string;
+  lines: TerminalLine[];
+  class?: string;
+}
+const { title, lines, class: className = "" } = Astro.props;
+
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// One block per line (no newline text nodes between lines: those move while the text above them grows, and
+// the browser reports that as layout shift). Each block is at least one line high, so a blank line keeps its space.
+const screen = lines
+  .map(
+    (line, i) =>
+      `<span class="block min-h-[1lh]">${line.kind === "cmd" ? '<span class="text-accent">$ </span>' : ""}` +
+      `<span data-line="${line.kind}" class="${line.kind === "out" ? "text-muted" : ""}${i === lines.length - 1 ? " term-last" : ""}">${escapeHtml(line.text)}</span></span>`,
+  )
+  .join("");
+---
+
+<figure class:list={["flex flex-col gap-4", className]}>
+  <div class="bg-surface-2 border-border rounded-card overflow-hidden border">
+    <div class="border-border text-muted flex items-center gap-3 border-b px-4 py-2.5">
+      <span class="flex gap-1.5" aria-hidden="true">
+        <span class="bg-border size-2.5 rounded-full"></span>
+        <span class="bg-border size-2.5 rounded-full"></span>
+        <span class="bg-border size-2.5 rounded-full"></span>
+      </span>
+      <figcaption class="font-mono text-tag">{title}</figcaption>
+    </div>
+    <pre class="sr-only" set:html={lines.map((l) => escapeHtml(l.text)).join("\n")} />
+    <pre
+      class="font-mono text-small text-text p-4 leading-relaxed break-words whitespace-pre-wrap"
+      aria-hidden="true"
+      data-terminal
+    ><code set:html={screen} /></pre>
+  </div>
+  <ol class="text-small text-muted flex flex-wrap gap-x-6 gap-y-1">
+    {lines.map((line, i) => (
+      <li>
+        Line {i + 1}:{" "}
+        <a
+          href={line.source.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-accent underline underline-offset-4"
+        >
+          {line.source.label}
+        </a>
+      </li>
+    ))}
+  </ol>
+</figure>

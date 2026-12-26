@@ -112,6 +112,7 @@
   /* badge fills (DESIGN §5): 12% tint of the badge colour */
   --badge-warning-bg: color-mix(in srgb, var(--warning) 12%, transparent);
   --badge-violet-bg: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  --dot-opacity: 0.25; /* neural dot grid (DESIGN §9.1): at most .25 in dark */
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -138,6 +139,7 @@
      minimum for small text (4.25 at 12%). So in light the Silver Medal badge has a plain white fill. */
   --badge-warning-bg: var(--bg);
   --badge-violet-bg: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  --dot-opacity: 0.15; /* at most .15 in light */
   color-scheme: light;
 }
 
@@ -311,6 +313,189 @@ html.js [data-reveal] {
 html.js [data-reveal].is-visible {
   opacity: 1;
   translate: 0 0;
+}
+
+/* Staggered reveal (DESIGN §9.1): children of .stagger get --i (0..5, so at most 6 steps) and fade in 60 ms
+   apart. A transition's delay is read from the END state, so it sits on .is-visible, and only for opacity and
+   translate: a card that is both revealed and interactive lists its hover transitions with a 0 delay. */
+.stagger > * {
+  --i: 5;
+}
+.stagger > :nth-child(1) {
+  --i: 0;
+}
+.stagger > :nth-child(2) {
+  --i: 1;
+}
+.stagger > :nth-child(3) {
+  --i: 2;
+}
+.stagger > :nth-child(4) {
+  --i: 3;
+}
+.stagger > :nth-child(5) {
+  --i: 4;
+}
+html.js .stagger > [data-reveal].is-visible {
+  transition-delay: calc(var(--i) * 60ms);
+}
+html.js .card-interactive[data-reveal] {
+  transition:
+    opacity 400ms var(--ease-reveal),
+    translate 400ms var(--ease-reveal),
+    transform 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+html.js .stagger > .card-interactive[data-reveal].is-visible {
+  transition-delay: calc(var(--i) * 60ms), calc(var(--i) * 60ms), 0s, 0s;
+}
+
+/* Count-up numbers and the terminal replay are held back (not removed) until their effect starts, so the
+   final value never flashes before it counts. If the script never runs, they show after 3 s. The final
+   text is always in the HTML; with reduced motion nothing is held back. */
+[data-count] {
+  display: inline-block;
+  text-align: left;
+}
+@keyframes show-late {
+  to {
+    visibility: visible;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-count]:not(.go),
+  html.js [data-terminal]:not(.go) {
+    visibility: hidden;
+    animation: show-late 0s 3s forwards;
+  }
+}
+
+/* Cursor spotlight (DESIGN §9.1): a soft accent light follows the pointer on cards. Pointer devices only.
+   The light sits above the card background and under its content. */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+@media (hover: hover) {
+  [data-spotlight]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      240px at var(--x, 50%) var(--y, 50%),
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent
+    );
+    transition: opacity 150ms ease-out;
+  }
+  [data-spotlight]:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Animated gradient border (featured cards only): a conic gradient turns around the 1 px border, 8 s per
+   turn, and runs only while the card is on screen (.in-view is toggled by the observer). */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes border-spin {
+  to {
+    --angle: 360deg;
+  }
+}
+.border-spin::before {
+  background: conic-gradient(from var(--angle), var(--accent), var(--accent-2), var(--accent));
+  opacity: 0.85;
+  animation: border-spin 8s linear infinite paused;
+}
+.border-spin.in-view::before {
+  animation-play-state: running;
+}
+
+/* Neural dot grid (DESIGN §9.1): a faint 24 px dot pattern, masked to fade out, drifting slowly. It sits behind
+   the aurora (z-index -2) and never overlaps text (it is behind). Opacity: --dot-opacity (.25 dark, .15 light). */
+@keyframes dot-drift {
+  to {
+    transform: translate3d(24px, 24px, 0);
+  }
+}
+.dot-grid {
+  position: absolute;
+  inset: -24px;
+  z-index: -2;
+  pointer-events: none;
+  color: var(--accent);
+  opacity: var(--dot-opacity);
+  background-image: radial-gradient(circle, currentColor 1px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 50% 30%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 75% 85% at 50% 30%, #000 10%, transparent 75%);
+  animation: dot-drift 20s linear infinite alternate;
+}
+
+/* Rotating role line (DESIGN §9.1): four words stacked in one grid cell (so the box is as wide as the widest
+   word and one line high), each visible for 2.5 s of a 10 s cycle. Not the <h1>; the words are aria-hidden
+   and a static sr-only sentence carries the meaning. Without animation (reduced motion) the first word shows. */
+@keyframes role-rotate {
+  0% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  3%,
+  22% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  25%,
+  100% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+.role-rotator {
+  display: inline-grid;
+  overflow: hidden;
+  height: 1.5em;
+  line-height: 1.5;
+  vertical-align: bottom;
+}
+.role-word {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  opacity: 0;
+  animation: role-rotate 10s linear infinite both;
+  animation-delay: calc(var(--i) * 2.5s);
+}
+.role-word:first-child {
+  opacity: 1;
+}
+
+/* Terminal replay: caret blink */
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+/* The blinking caret is a pseudo-element after the last line, shown once the replay has finished (or when there is
+   no JS). While typing, the caret is a character in the text itself (see effects.ts), so nothing ever moves. */
+[data-terminal] [data-line].term-last::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 0.15em;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  animation: caret 1s steps(1) infinite;
+}
+[data-terminal].go:not(.done) [data-line].term-last::after {
+  display: none; /* hidden while the replay is still running */
 }
 
 /* Hero status dot (pulsing ring) and aurora drift: used by the hero in phase 4 */

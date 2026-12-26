@@ -307,6 +307,14 @@ All of the above are disabled with `prefers-reduced-motion: reduce`.
 
 **Budget after all effects:** total JS ≤ 6 KB gzip (limit stays 15 KB), Lighthouse 100 target, CLS ≤ 0.02, INP ≤ 100 ms.
 
+**As built (Phase 3, measured):** all client behaviour is one bundled module, `src/scripts/effects.ts` (theme toggle, reveal, count-up, terminal replay, border pause, spotlight), plus the 400-byte theme script in `<head>`. Total JS on a page: 1,088 B (Astro prefetch) + 1,383 B inline, both gzip, about 2.5 KB. CLS is 0 with every effect running, on a 390, 768 and 1440 px viewport. Details that differ from, or add to, the table:
+
+- **Flowing edges:** every edge is cyan; an edge that touches an LLM step is violet. The reduced-motion rule is inside the SVG. It follows the browser or OS setting, but Chrome DevTools' media emulation does not reach SVG files shown as `<img>`; test with `--force-prefers-reduced-motion` or the real OS setting. `stroke-dashoffset` is a paint property (no layout), which is why it is allowed here.
+- **Count-up:** the animated number is `aria-hidden`; a constant `sr-only` copy carries the value. Held with `visibility: hidden` until it starts (so the final value never flashes), with a CSS fallback that shows it after 3 s if the script never runs; with reduced motion nothing is held back. Width is fixed with `min-width` in `ch` (monospace). Values that start with a letter, contain a second number or a `→` (`Rank 108`, `7 of 7`, `0.098 → 0.0086`), and zero, never animate (`src/lib/count.ts`).
+- **Terminal replay:** one block per line (newline text nodes between lines would register as layout shift), each line's height locked before the text is blanked; the typing caret is a character in the text, the blinking caret is a pseudo-element after the last line. A plain `sr-only` copy holds the full text. Lines come from `src/data/terminal.ts`, and `pnpm verify:sources` checks each one character for character against its GitHub source.
+- **Staggered reveal:** `.stagger` on the grid; the delay sits on `.is-visible` (a transition's delay is read from its end state) and only on opacity and translate, so hover transitions are not delayed.
+- **Animated border:** `@property --angle` (a custom property, not transform or opacity, as specified); runs only while the card is on screen.
+
 ## 10. Voice and copy style
 - Short sentences. Numbers first ("335 tests passing", not "comprehensive testing").
 - Active verbs: built, designed, cut, proved, shipped.

@@ -9,6 +9,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { campaignTerminal } from "../src/data/terminal.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PROJECTS = join(ROOT, "src/content/projects");
@@ -197,6 +198,32 @@ for (const file of (await readdir(EVIDENCE)).filter((f) => f.endsWith(".json")).
 }
 console.log(`${extra - extraFailed}/${extra} evidence entries found in their sources`);
 failures += extraFailed;
+
+// Terminal replay (src/data/terminal.ts): every line must appear word for word, character for character
+// (no normalisation at all), in the GitHub file it cites.
+let termTotal = 0;
+let termFailed = 0;
+for (const [i, line] of campaignTerminal.lines.entries()) {
+  termTotal++;
+  const src = await loadSource(line.source.url);
+  const problems = [];
+  if (src.error) problems.push(src.error);
+  else {
+    if (src.anchor && !src.slugs.has(src.anchor))
+      problems.push(`anchor #${src.anchor} is not a heading`);
+    if (!src.text.includes(line.text)) problems.push("line not found word for word in the source");
+  }
+  if (problems.length) {
+    termFailed++;
+    console.log(
+      `FAIL terminal line ${i + 1}: ${line.text}\n       ${line.source.url}\n       ${problems.join("; ")}`,
+    );
+  }
+}
+console.log(
+  `${termTotal - termFailed}/${termTotal} terminal lines found word for word in their sources`,
+);
+failures += termFailed;
 
 for (const r of rows)
   console.log(

@@ -12,7 +12,11 @@ import DiagramPanel from "../DiagramPanel.astro";
 import MetricPill from "../MetricPill.astro";
 import SectionHeading from "../SectionHeading.astro";
 import TechTag from "../TechTag.astro";
+import RoleRotator from "../RoleRotator.astro";
+import TerminalReplay from "../TerminalReplay.astro";
 import ThemeToggle from "../ThemeToggle.astro";
+import { campaignTerminal } from "../../data/terminal";
+import { parseCount } from "../../lib/count";
 
 interface Props {
   theme: "dark" | "light";
@@ -246,27 +250,85 @@ const id = (name: string) => `${theme}-${name}`;
       level={3}
       id={id("motion")}
       eyebrow="// motion"
-      title="Reveal, status dot, aurora"
-      intro="Cards below fade in once when they scroll into view. Everything stops under reduced motion, and without JavaScript all of it is simply visible."
+      title="Reveal, staggered reveal, status dot, aurora, dot grid"
+      intro="Cards below fade in once when they scroll into view, 60 ms apart. Everything stops under reduced motion, and without JavaScript all of it is simply visible."
     />
     <p class="text-small text-muted flex items-center gap-3">
       <span class="status-dot" aria-hidden="true"></span>
       Open to AI Engineer roles
     </p>
-    <div class="border-border rounded-card relative isolate h-40 overflow-hidden border">
+    <div class="border-border rounded-card relative isolate h-48 overflow-hidden border">
+      <div class="dot-grid"></div>
       <div class="aurora"></div>
-      <p class="font-mono text-tag text-muted p-4">aurora, 12 s drift</p>
+      <div class="flex h-full flex-col justify-center gap-2 p-6">
+        <p class="font-mono text-tag text-muted">
+          neural dot grid (20 s drift) behind the aurora (12 s)
+        </p>
+        <p class="text-h3 text-gradient font-bold">Yogender Godara</p>
+        <p class="text-body text-muted">
+          AI Engineer · <RoleRotator class="text-text font-semibold" />
+        </p>
+      </div>
     </div>
-    <div class="grid gap-4 md:grid-cols-3">
-      <Card reveal>
-        <p class="text-small text-muted">Reveal 1</p>
+    <div class="stagger grid gap-4 md:grid-cols-3">
+      {[1, 2, 3, 4, 5, 6].map((n) => (
+        <Card reveal>
+          <p class="text-small text-muted">Staggered reveal {n}</p>
+        </Card>
+      ))}
+    </div>
+  </section>
+
+  <!-- Signature effects --------------------------------------------------------------------- -->
+  <section aria-labelledby={id("effects")} class="flex flex-col gap-6">
+    <SectionHeading
+      level={3}
+      id={id("effects")}
+      eyebrow="// signature effects"
+      title="Count-up, spotlight, animated border, terminal replay"
+      intro="Numbers land once when they come into view. Move the pointer over the cards. The diagram above has live edges: dashes flow along every arrow."
+    />
+    <div class="flex flex-wrap items-baseline gap-x-10 gap-y-4">
+      {[
+        { value: "86.44%", label: "test accuracy" },
+        { value: "335", label: "tests passing" },
+        { value: "553,380", label: "tokens" },
+      ].map(({ value, label }) => {
+        const c = parseCount(value);
+        return (
+          <p class="flex flex-col gap-1">
+            <span
+              class="font-mono text-stat text-accent num"
+              aria-hidden="true"
+              data-count={c?.number}
+              data-decimals={c?.decimals}
+              data-prefix={c?.prefix}
+              data-suffix={c?.suffix}
+              data-grouped={c?.grouped}
+              style={`min-width:${value.length}ch`}
+            >
+              {value}
+            </span>
+            <span class="sr-only">{value}</span>
+            <span class="text-small text-muted">{label}</span>
+          </p>
+        );
+      })}
+    </div>
+    <div class="grid gap-6 md:grid-cols-2">
+      <Card interactive class="flex flex-col gap-2">
+        <p class="font-mono text-eyebrow text-accent uppercase">// spotlight</p>
+        <p class="text-body text-muted">
+          Interactive card: a soft accent light follows the pointer.
+        </p>
       </Card>
-      <Card reveal>
-        <p class="text-small text-muted">Reveal 2</p>
-      </Card>
-      <Card reveal>
-        <p class="text-small text-muted">Reveal 3</p>
+      <Card featured class="flex flex-col gap-2">
+        <p class="font-mono text-eyebrow text-accent uppercase">// featured card</p>
+        <p class="text-body text-muted">
+          Animated gradient border: one turn every 8 s, only while the card is on screen.
+        </p>
       </Card>
     </div>
+    <TerminalReplay title={campaignTerminal.title} lines={campaignTerminal.lines} />
   </section>
 </div>

@@ -146,6 +146,21 @@ Written 2026-12-26 from the project files; each row is a `metrics` entry in `src
 
 Corrections to the project facts above, found while reading the READMEs: Buy or Wait's stack is LangGraph + Mistral `ministral-14b` (text) + Gemini 2.5 Flash through OpenRouter (vision), not "Mistral API" alone; its README reports offline-mode scores only (20/25 status, 4/25 safe amount on the 25 labelled rows), no score for the submitted LLM-enabled run. The site shows the 20/25 status metric only (owner decision 2026-12-26); the 4/25 safe-amount figure appears once, as an honest limitation. Other numbers used in the case-study prose (not metrics) are in the evidence files with their sources.
 
+### 3.10 Terminal replay lines (Phase 3, not on the home page until the owner approves)
+
+Campaign Budget Agent, independent evaluator. Each line is copied character for character from the cited GitHub file; `pnpm verify:sources` re-checks all six against GitHub (6/6 on 2026-12-26). Source in code: `src/data/terminal.ts`.
+
+| # | Line (word for word) | Source |
+|---|---|---|
+| 1 | `python code/evaluation/main.py` (typed) | README, section 8: https://github.com/Yogendergodara/campaign-budget-agent#8-the-evaluator |
+| 2 | `Run: 2026-12-13 16:39 · Cases: 500 · PASS 500 · WARN 0 · FAIL 0` | https://github.com/Yogendergodara/campaign-budget-agent/blob/main/code/evaluation/evaluation.md |
+| 3 | `Allocations and unallocated exact: 37/37 · decision metrics: 37/37 · all three: 37/37` | same file |
+| 4 | `### case_36 — PASS` | same file |
+| 5 | `- L1 evidence ✔ 10 cited ids exist, are dated by 2026-12-16 and belong to the case; 10 tool calls in the trace` | same file |
+| 6 | `- L3 decision ✔ $125 allocated + $0 unallocated = $125; 1 allocations within caps, limits and gates` | same file |
+
+The report is the evaluator's own output file, committed in the repo. Lines 2-6 are lines of that report, not of the console; the README gives the command only.
+
 ## 4. Experience
 
 **miniOrange** · SDE Intern → Software Development Engineer 1 · Jan 2026 – Present

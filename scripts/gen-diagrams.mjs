@@ -7,6 +7,7 @@
 //   { "boxes": [{ "id", "label", "note"?, "kind": "code|llm|verify|human|infra", "col": 0, "row": 0 }],
 //     "edges": [["from", "to", "optional edge label"]] }
 // `row` may be fractional (e.g. 0.5) to centre a box between two rows.
+// Every edge is drawn as animated dashes (DESIGN §9.1): cyan, or violet when it touches an `llm` box.
 import { readdir, readFile, writeFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -90,7 +91,14 @@ function build(spec, slug) {
   const byId = Object.fromEntries(boxes.map((b) => [b.id, b]));
 
   let out = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">`;
-  out += `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${MUTED}"/></marker></defs>`;
+  // Live edges (DESIGN §9.1): dashes flow along every arrow, 1.2 s linear, forever. The main path is cyan,
+  // an edge into or out of an LLM step is violet. The reduced-motion rule lives INSIDE the SVG, so it also
+  // works when the file is shown as an <img> (the OS setting is honoured there too). stroke-dashoffset is a
+  // paint property: it never affects layout.
+  out += `<style>.e{fill:none;stroke-width:2;stroke-dasharray:6 6;animation:f 1.2s linear infinite}@keyframes f{to{stroke-dashoffset:-12}}@media (prefers-reduced-motion:reduce){.e{animation:none}}</style>`;
+  const marker = (id, color) =>
+    `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${color}"/></marker>`;
+  out += `<defs>${marker("ac", KINDS.code.color)}${marker("av", KINDS.llm.color)}</defs>`;
   out += `<rect width="${W}" height="${H}" fill="${BG}"/>`;
 
   // edges first, under the boxes
@@ -119,7 +127,8 @@ function build(spec, slug) {
       mx = x1;
       my = (y1 + y2) / 2;
     } else throw new Error(`${slug}: edge ${a}->${b} flows right to left`);
-    out += `<path d="${path}" fill="none" stroke="${MUTED}" stroke-width="2" marker-end="url(#ar)"/>`;
+    const llm = s.kind === "llm" || d.kind === "llm";
+    out += `<path class="e" d="${path}" stroke="${llm ? KINDS.llm.color : KINDS.code.color}" marker-end="url(#${llm ? "av" : "ac"})"/>`;
     if (label) {
       const w = label.length * 8.4 + 16;
       out += `<rect x="${mx - w / 2}" y="${my - 12}" width="${w}" height="22" rx="6" fill="${BG}"/>`;
@@ -168,8 +177,12 @@ for (const slug of await readdir(ROOT)) {
   }
   const spec = JSON.parse((await readFile(specPath, "utf8")).replace(/^\uFEFF/, ""));
   const svg = build(spec, slug);
-  // SVGO 4's default preset keeps the viewBox (needed for scaling), so no override is required.
-  const { data } = optimize(svg, { multipass: true, plugins: ["preset-default"] });
+  // SVGO 4's default preset keeps the viewBox (needed for scaling). `inlineStyles` is switched off: it would
+  // copy the .e rule onto every edge as an inline style, and an inline style beats the reduced-motion rule.
+  const { data } = optimize(svg, {
+    multipass: true,
+    plugins: [{ name: "preset-default", params: { overrides: { inlineStyles: false } } }],
+  });
   const outPath = join(specPath, "..", "architecture.svg");
   await writeFile(outPath, data);
   console.log(`${slug}: ${spec.boxes.length} boxes, ${Buffer.byteLength(data)} bytes`);

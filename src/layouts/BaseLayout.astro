@@ -48,33 +48,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <slot />
-    <!-- Reveal on scroll: one IntersectionObserver. Without IntersectionObserver or with reduced motion,
-         everything is shown immediately. -->
-    <script is:inline>
-      {
-        const els = document.querySelectorAll("[data-reveal]");
-        if (els.length) {
-          if (
-            !("IntersectionObserver" in window) ||
-            matchMedia("(prefers-reduced-motion: reduce)").matches
-          ) {
-            els.forEach((e) => e.classList.add("is-visible"));
-          } else {
-            const io = new IntersectionObserver(
-              (entries) => {
-                for (const e of entries) {
-                  if (e.isIntersecting) {
-                    e.target.classList.add("is-visible");
-                    io.unobserve(e.target);
-                  }
-                }
-              },
-              { threshold: 0.15 },
-            );
-            els.forEach((e) => io.observe(e));
-          }
-        }
-      }
+    <!-- Theme toggle, reveal, count-up, terminal replay, spotlight: one bundled, minified module. -->
+    <script>
+      import "../scripts/effects.ts";
     </script>
   </body>
 </html>

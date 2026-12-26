@@ -1,14 +1,21 @@
 ---
 // One verified number. Takes the schema's `metric` object and links to the page that shows it (LLD §5).
+// Plain numbers count up once when they scroll into view (DESIGN §9.1, src/scripts/effects.ts). The final value is
+// in the HTML for no-JS, search engines and screen readers (a constant sr-only copy; the animated copy is
+// aria-hidden), and the box has a fixed width in `ch`, so counting never moves anything.
 import type { CollectionEntry } from "astro:content";
+import { parseCount } from "../lib/count";
 
 type Metric = CollectionEntry<"projects">["data"]["metrics"][number];
 
 interface Props {
   metric: Pick<Metric, "value" | "label" | "source">;
+  /** Count the number up when it comes into view. Default on; compound values never animate. */
+  animate?: boolean;
   class?: string;
 }
-const { metric, class: className = "" } = Astro.props;
+const { metric, animate = true, class: className = "" } = Astro.props;
+const count = animate ? parseCount(metric.value) : null;
 ---
 
 <a
@@ -17,11 +24,31 @@ const { metric, class: className = "" } = Astro.props;
   rel="noopener noreferrer"
   title={`Source: ${metric.source}`}
   class:list={[
-    "btn border-border bg-surface hover:border-accent group inline-flex min-h-11 items-baseline gap-2 rounded-pill border px-3.5 py-2",
+    "btn border-border bg-surface hover:border-accent group rounded-pill inline-flex min-h-11 items-baseline gap-2 border px-3.5 py-2",
     className,
   ]}
 >
-  <span class="font-mono text-pill text-accent num shrink-0 whitespace-nowrap">{metric.value}</span>
+  {count ? (
+    <>
+      <span
+        class="font-mono text-pill text-accent num shrink-0 whitespace-nowrap"
+        aria-hidden="true"
+        data-count={count.number}
+        data-decimals={count.decimals}
+        data-prefix={count.prefix}
+        data-suffix={count.suffix}
+        data-grouped={count.grouped}
+        style={`min-width:${metric.value.length}ch`}
+      >
+        {metric.value}
+      </span>
+      <span class="sr-only">{metric.value}</span>
+    </>
+  ) : (
+    <span class="font-mono text-pill text-accent num shrink-0 whitespace-nowrap">
+      {metric.value}
+    </span>
+  )}
   <span class="text-small text-muted group-hover:text-text">{metric.label}</span>
   <span class="sr-only"> (source, opens in a new tab)</span>
 </a>
