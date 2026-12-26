@@ -26,7 +26,7 @@ A personal portfolio website for **Yogender Godara, AI Engineer**, that:
 | F-01 | Home page with: Hero, Proof strip, Featured projects (3), More projects (4), Experience, Skills, Achievements, Writing, Contact |
 | F-02 | One case-study page per project at `/projects/<slug>` |
 | F-03 | Every metric shows its source (link to repo file, README section or certificate) |
-| F-04 | Resume downloadable as PDF in one click from every page |
+| F-04 | Resume downloadable as PDF in one click from every page (hidden until the real, phone-free PDF exists) |
 | F-05 | Dark and light theme; dark is default; choice remembered |
 | F-06 | Adding a new project = adding one content folder; no code change |
 | F-07 | Each page has its own title, description and social preview image |
@@ -143,7 +143,7 @@ Full field-level schema: [LLD.md §2](LLD.md#2-content-schema).
 6. No framework JavaScript runs. Total JS ≈ theme script + reveal script.
 
 ### 8.2 Opening a project
-1. Hovering a project card prefetches its page (`<link rel=prefetch>` via Astro prefetch).
+1. Hovering a project card prefetches its page (`<link rel=prefetch>`, added by a few lines in `effects.ts`).
 2. Click → page is already in cache → navigation feels instant.
 3. Native CSS cross-document View Transitions animate the card into the page header (zero JS; browsers without support just navigate normally).
 
@@ -180,7 +180,7 @@ sequenceDiagram
 | Content | **MDX + content collections** | CMS (Sanity, Contentful) | No external service, no API latency, content versioned in git |
 | Hosting | **Vercel** | Netlify, Cloudflare Pages, GitHub Pages | Free, global CDN, git-push deploys, preview URL per branch, functions for chat |
 | Diagrams | **SVG files** in site colours | Mermaid in the browser | Mermaid in the browser costs ≈700 KB JS; SVG costs a few KB |
-| Motion | **CSS + IntersectionObserver**; from Phase 5b also GSAP, Lenis and cobe, imported after first paint on larger screens only | Framer Motion, Three.js | CSS covers phones and the first paint; the libraries do the desktop scroll effects and the globe (DESIGN §9.2) |
+| Motion | **CSS + IntersectionObserver**; from Phase 5b also GSAP and cobe, imported after first paint on larger screens only | Framer Motion, Three.js | CSS covers phones and the first paint; the libraries do the desktop scroll effects and the globe (DESIGN §9.2) |
 | Page transitions | **Native CSS View Transitions** | Astro ClientRouter, SPA router | Zero JS, progressive enhancement |
 | Chat retrieval | **BM25 over prebuilt index** | Vector DB, embeddings at runtime | ~60 chunks of own text: keyword search is accurate enough, takes ≈2 ms and needs no model or extra service |
 | Chat LLM | **OpenAI-compatible API, default Groq** | Self-hosted model | Very low time-to-first-token, free tier; provider can be switched by changing 2 env vars |

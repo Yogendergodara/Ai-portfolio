@@ -21,6 +21,7 @@ const { src, alt, caption, loading = "lazy", class: className = "", style } = As
   <div
     data-theme="dark"
     class="bg-surface-2 border-border card-media-frame overflow-hidden rounded-card border"
+    data-wipe
   >
     <Image
       src={src}
@@ -28,6 +29,7 @@ const { src, alt, caption, loading = "lazy", class: className = "", style } = As
       loading={loading}
       decoding="async"
       class="card-media block h-auto w-full"
+      data-diagram
     />
   </div>
   {caption && <figcaption class="text-small text-muted measure">{caption}</figcaption>}

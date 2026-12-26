@@ -12,6 +12,7 @@ import ProjectCard from "../components/ProjectCard.astro";
 import ProofStrip from "../components/ProofStrip.astro";
 import SectionHeading from "../components/SectionHeading.astro";
 import SkillGroup from "../components/SkillGroup.astro";
+import Ticker from "../components/Ticker.astro";
 import skillsFile from "../content/skills.json";
 import achievementsFile from "../content/achievements.json";
 import { proofStrip, sections, site, ui, writing } from "../data/site";
@@ -27,6 +28,10 @@ const experience = (await getCollection("experience")).sort(
 const inFileOrder = <T extends { id: string }>(entries: T[], file: { id: string }[]) =>
   file.flatMap(({ id }) => entries.filter((e) => e.id === id));
 const skills = inFileOrder(await getCollection("skills"), skillsFile);
+// The skills again, as two moving rows above the cards: decoration, hidden from screen readers.
+const allSkills = skills.flatMap((group) => group.data.items);
+const half = Math.ceil(allSkills.length / 2);
+const skillRows = [allSkills.slice(0, half), allSkills.slice(half)];
 const achievements = inFileOrder(await getCollection("achievements"), achievementsFile);
 ---
 
@@ -39,10 +44,15 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
 
     <section id="projects" aria-labelledby="projects-title" class="container-page">
       <SectionHeading id="projects-title" {...sections.projects} />
-      <div class="stagger mt-10 flex flex-col gap-6">
-        {featured.map((project) => (
-          <FeaturedProjectCard project={project} />
-        ))}
+      <!-- On large screens scroll.ts turns this into the pinned reel: the cards slide sideways with the scroll. -->
+      <div class="reel mt-10" data-reel>
+        <div class="reel-view" data-reel-view>
+          <div class="reel-track stagger flex flex-col gap-6" data-reel-track>
+            {featured.map((project) => (
+              <FeaturedProjectCard project={project} />
+            ))}
+          </div>
+        </div>
       </div>
       <h3 class="sr-only">{ui.moreProjects}</h3>
       <div class="stagger mt-6 grid gap-6 md:grid-cols-2">
@@ -66,6 +76,10 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
 
     <section id="skills" aria-labelledby="skills-title" class="container-page">
       <SectionHeading id="skills-title" {...sections.skills} />
+      <div class="skill-rows mt-8 flex-col gap-2" aria-hidden="true" data-skill-rows>
+        <Ticker items={skillRows[0]} />
+        <Ticker items={skillRows[1]} direction="right" />
+      </div>
       <ul class="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {skills.map((group) => (
           <SkillGroup {...group.data} />
@@ -95,8 +109,8 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
       </section>
     </div>
 
-    <section id="contact" aria-labelledby="contact-title" class="container-page">
-      <SectionHeading id="contact-title" {...sections.contact} />
+    <section id="contact" aria-labelledby="contact-title" class="container-page py-8 md:py-16">
+      <SectionHeading id="contact-title" {...sections.contact} fill />
       <div class="mt-8">
         <ContactBlock />
       </div>

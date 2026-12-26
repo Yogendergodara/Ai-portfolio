@@ -95,7 +95,7 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
       </h2>
       <!-- The diagram may be wider than the text (80 rem); the link and caption stay on the page's text edge.
            The link opens the SVG itself: on a phone the diagram is only readable at full size. -->
-      <a href={p.diagram.src} class="block">
+      <a href={p.diagram.src} class="block" data-diagram>
         <div class="mx-auto w-[min(100%-2*var(--gutter),80rem)]">
           <DiagramPanel
             src={p.diagram}
@@ -240,7 +240,7 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
         <Card as="div" interactive class="flex flex-col gap-2">
           <p class="font-mono text-eyebrow text-accent uppercase">{caseStudy.next}</p>
           <p class="text-h3 text-text">
-            <a href={`/projects/${next.id}`} class="stretched-link" data-astro-prefetch>
+            <a href={`/projects/${next.id}`} class="stretched-link" data-prefetch>
               {next.data.title} →
             </a>
           </p>

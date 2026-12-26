@@ -1,23 +1,18 @@
 ---
-// "Pause motion" (WCAG 2.2.2): stops everything that moves by itself. Any number of these buttons stay in step
-// (effects.ts); the choice is saved. Hidden without JavaScript, when nothing needs a button to stay still.
-import { bento } from "../data/site";
-
-interface Props {
-  class?: string;
-}
-const { class: className = "" } = Astro.props;
+// "Pause motion" / "Play motion" (WCAG 2.2.2), in the top bar: stops everything that moves by itself. effects.ts
+// handles the click, keeps the name in step and saves the choice. The icon is the action: pause bars, or a play
+// triangle once paused (global.css). Hidden without JavaScript and with reduced motion, when nothing moves anyway.
+import { ui } from "../data/site";
 ---
 
 <button
   type="button"
-  aria-pressed="false"
+  class="js-only motion-toggle btn rounded-button text-muted hover:bg-surface-2 hover:text-text relative inline-flex size-10 items-center justify-center before:absolute before:-inset-0.5 before:content-['']"
+  aria-label={ui.pauseMotion}
+  title={ui.pauseMotion}
   data-motion-toggle
-  class:list={[
-    "js-only motion-toggle btn border-border text-muted hover:text-text rounded-button text-small inline-flex min-h-11 items-center gap-2 border px-3",
-    className,
-  ]}
+  data-pause={ui.pauseMotion}
+  data-play={ui.playMotion}
 >
   <span class="motion-icon" aria-hidden="true"></span>
-  {bento.pauseMotion}
 </button>

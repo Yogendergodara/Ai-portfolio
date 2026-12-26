@@ -20,10 +20,14 @@ export const site = {
     geeksforgeeks: "https://www.geeksforgeeks.org/profile/godarayog09gv/",
     // Source code of this site.
     source: "https://github.com/Yogendergodara/Ai-portfolio",
-    // Placeholder file until the owner supplies a version without a phone number.
+    // Placeholder file until the owner supplies a version without a phone number (see `resumeReady`).
     resume: "/resume.pdf",
   },
 } as const;
+
+// TODO (TASK 2.12): set to true once public/resume.pdf is the real, phone-free resume. Until then no page shows a
+// Resume button. When true it appears in the top bar only.
+export const resumeReady: boolean = false;
 
 export interface ProofStat {
   value: string;
@@ -72,11 +76,9 @@ export const bento = {
   radarCaption: "Projects per area",
   commits: "// recent commits",
   asOf: "As of",
-  contact: "// contact",
   stack: "// stack",
   clockFallback: "IST (UTC+5:30)",
   clockSuffix: "IST",
-  pauseMotion: "Pause motion",
 } as const;
 
 // Radar axes, clockwise from the top. The key is what a project lists under `areas`.
@@ -108,6 +110,8 @@ export const ui = {
     { label: "Contact", id: "contact" },
   ],
   resume: "Resume",
+  pauseMotion: "Pause motion",
+  playMotion: "Play motion",
   viewProjects: "View projects",
   caseStudy: "Case study",
   github: "GitHub",
@@ -119,7 +123,6 @@ export const ui = {
   copyFailed: "Could not copy. Select the address above.",
   readPost: "Read the post",
   present: "Present",
-  builtWith: "Built with Astro",
   source: "Source",
   proofLabel: "Highlights",
   moreProjects: "More projects",

@@ -1,9 +1,10 @@
 ---
-// Sticky top bar: logo, theme toggle, Resume. The section links are in the floating PillNav. The blurred
+// Sticky top bar: logo, pause motion, theme toggle, and Resume once there is one to offer. The section links are in the floating PillNav. The blurred
 // background fades in over the first 8 px of scroll with a CSS scroll timeline (solid where that is unsupported,
 // see global.css).
-import { site, ui } from "../data/site";
+import { resumeReady, site, ui } from "../data/site";
 import Button from "./Button.astro";
+import MotionToggle from "./MotionToggle.astro";
 import ThemeToggle from "./ThemeToggle.astro";
 ---
 
@@ -17,10 +18,13 @@ import ThemeToggle from "./ThemeToggle.astro";
       {ui.monogram}
     </a>
     <div class="flex items-center gap-2">
+      <MotionToggle />
       <ThemeToggle />
-      <Button href={site.links.resume} variant="secondary" class="text-small">
-        {ui.resume}
-      </Button>
+      {resumeReady && (
+        <Button href={site.links.resume} variant="secondary" class="text-small">
+          {ui.resume}
+        </Button>
+      )}
     </div>
   </div>
 </header>

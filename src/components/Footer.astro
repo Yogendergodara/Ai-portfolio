@@ -1,26 +1,21 @@
 ---
 import { site, ui } from "../data/site";
-import MotionToggle from "./MotionToggle.astro";
 
 const year = new Date().getFullYear(); // build time
 ---
 
 <footer class="border-border mt-section border-t">
-  <div class="container-page text-small text-muted flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6">
+  <div class="container-page text-small text-muted flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-6 pb-10">
     <p>
       © {year} {site.name}
     </p>
-    <p class="flex flex-wrap items-center gap-x-4">
-      <MotionToggle />
-      <span>{ui.builtWith}</span>
-      <a
-        href={site.links.source}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="text-accent inline-flex min-h-11 items-center underline underline-offset-4"
-      >
-        {ui.source}
-      </a>
-    </p>
+    <a
+      href={site.links.source}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-accent inline-flex min-h-11 items-center underline underline-offset-4"
+    >
+      {ui.source}
+    </a>
   </div>
 </footer>

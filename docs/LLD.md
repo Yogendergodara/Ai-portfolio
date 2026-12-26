@@ -4,7 +4,7 @@
 
 ```
 ai-portfolio/
-├─ astro.config.mjs            # integrations, prefetch, image, site URL
+├─ astro.config.mjs            # integrations, image, site URL
 ├─ package.json                # pnpm; scripts below
 ├─ tsconfig.json               # strict
 ├─ vercel.json                 # headers + caching (function settings: phase 7, via the adapter)
@@ -207,7 +207,7 @@ Optional extra prose (rendered under "Details" on the case-study page).
 | `/` | `pages/index.astro` | Static | All home sections |
 | `/projects/<slug>` | `pages/projects/[slug].astro` | Static (`getStaticPaths` from collection) | Sorted by `order`; "Next project" link |
 | `/og/<slug>.png` | `pages/og/[slug].png.ts` | Static (prerendered) | satori + @resvg/resvg-js, 1200×630 |
-| `/resume.pdf` | `public/resume.pdf` | Static file | Linked from navbar on every page |
+| `/resume.pdf` | `public/resume.pdf` | Static file | Placeholder: not linked until `resumeReady` (TASK 2.12); then from the top bar |
 | `/404` | `pages/404.astro` | Static | Links back to projects |
 | `/api/chat` | `pages/api/chat.ts` | Function (`prerender = false`) | Phase 7 only; the `@astrojs/vercel` adapter is added then (a fully static site does not need it) |
 | `/robots.txt` | `public/robots.txt` | Static file | Hand-written, points to the sitemap |
@@ -219,7 +219,7 @@ All `.astro` (zero JS) unless marked **island**.
 
 | Component | Props | Behaviour |
 |---|---|---|
-| `Navbar` | `current?: string` | Sticky; `backdrop-filter: blur` after 8 px scroll (CSS scroll-driven animation, falls back to always solid). Phase 5b: logo, theme toggle and **Resume** only (section links and the `<details>` menu move to `PillNav`) |
+| `Navbar` | – | Sticky; blurred background fades in with a CSS scroll timeline. Logo, `MotionToggle`, `ThemeToggle`, and Resume when `resumeReady` |
 | `ThemeToggle` | – | (Behaviour lives in `src/scripts/effects.ts`, the site's single client module, imported by `BaseLayout`.) Real `<button>` (`aria-label="Dark theme"`, `aria-pressed` = dark is on, sun/moon inline SVG). One delegated click handler (works with any number of toggles): flips `data-theme`, saves to `localStorage` (try/catch), runs a 200 ms colour cross-fade (`theme-fade` class, 250 ms) |
 | `DiagramPanel` | `src, alt, caption?` | Always-dark panel (`data-theme="dark"`) for the fixed-colour architecture SVGs (their edges are animated dashes, DESIGN §9.1); caption outside the panel |
 | `RoleRotator` | `words?` (4) | Rotating role line: CSS keyframes only, `aria-hidden` words plus a static `sr-only` sentence; first word shown without animation |
@@ -237,8 +237,8 @@ All `.astro` (zero JS) unless marked **island**.
 | `DecisionCard` | `decision, why, tradeoff` | 3 labelled rows |
 | `ResultsTable` | `metrics` | Columns: Metric, Value, Source (link) |
 | `TableOfContents` | `headings` | Sticky on desktop ≥ 1024 px, hidden on mobile |
-| `ContactBlock` | `email, links` | mailto button + **Copy email** (one delegated listener in `effects.ts`) |
-| `Footer` | – | © year, "Built with Astro", link to site source |
+| `ContactBlock` | – | The page's only contact block: email as text, Email me, **Copy email**, LinkedIn, GitHub |
+| `Footer` | – | © year and a link to the site source |
 | `Icon` | `name, size?` | The few Lucide icons, inlined, always decorative |
 | `CountValue` | `value, animate?` | Accent mono number with the count-up markup; used by `MetricPill` and `ProofStrip` |
 | `CardActions` | `project, compact?` | "Case study" and "GitHub ↗" on both card kinds; compact buttons are 36 px high with a 44 px hit area |
@@ -250,12 +250,11 @@ All `.astro` (zero JS) unless marked **island**.
 | `MedalTile` | – | "Rank" as text, 108 through `CountValue`, source link |
 | `RadarTile` | `tags` (every project's `areas`) | Inline SVG computed at build time; `sr-only` list of the same counts |
 | `CommitsTile` | – | Up to 5 rows from `lib/commits.ts`: project, subject, date, link; "as of" date |
-| `ContactTile` | – | Email + Copy, LinkedIn, GitHub |
-| `Marquee` | `items`, `label` | CSS transform loop over two copies (the copy is `aria-hidden`); pauses on hover and on Pause motion; wraps statically without motion. 5b.3 adds direction and speed for the skills rows |
+| `Ticker` | `items`, `label?`, `direction?` | A wrapping list, one tag high when motion runs, so a tag that does not fit is hidden whole; `motion/ticker.ts` steps it with `order` |
 | `PillNav` | – | Four links, sliding highlight, `aria-current`; plain links without JS |
 | `ViewSwitch` (5b.4) | – | Bento / List buttons (`aria-pressed`), hidden without JS |
 | `CursorLabel` (5b.4) | – | One element moved by `motion/cursor-label.ts` |
-| `MotionToggle` | – | "Pause motion" button (`aria-pressed`) |
+| `MotionToggle` | – | Icon button, "Pause motion" / "Play motion" |
 | `ChatLauncher` | – | Button only; on click `import()`s `ChatPanel` |
 | `ChatPanel` **island** (vanilla JS module, phase 7) | – | Message list, input, streaming render, citations as links; no framework |
 
@@ -263,18 +262,18 @@ All `.astro` (zero JS) unless marked **island**.
 
 ### Home (`index.astro`)
 
-`BentoHero`, `ProofStrip`, then the sections below (`ViewSwitch`, the reel, the skills marquees and the closing line arrive in 5b.3–5b.4):
+`BentoHero`, `ProofStrip`, then the sections below (`ViewSwitch` arrives in 5b.4):
 
 ```
 BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
-  BentoHero                                          # 9 tiles, DESIGN §6.4
+  BentoHero                                          # 8 tiles, DESIGN §6.4
   ProofStrip (3 stats)
   Section#projects
     SectionHeading("// projects", "Things I've built") + ViewSwitch
     FeaturedProjectCard × 3                          # desktop Bento view: pinned reel
     ProjectCard grid × 5                             # 2 columns ≥ 768 px; an odd last card spans both
   Section#experience  → ExperienceItem × n
-  Section#skills      → Marquee × 2 (decorative) + SkillGroup × 5
+  Section#skills      → Ticker × 2 (decorative) + SkillGroup × 5
   Section#achievements → AchievementCard × 4  |  Writing card
   Section#contact     → closing line (heading with gradient fill) + ContactBlock
 ```
@@ -370,27 +369,24 @@ The same `[data-theme]` selectors work on any element, so a block can pin a them
 
 ## 8. Motion and client scripts
 
-**Loaded with the page:** `src/scripts/effects.ts` (theme, pause motion, copy email, IST clock, pill highlight, reveal, count-up, terminal replay, border pause, spotlight). **After load and idle (5b.2):** `motion/index.ts` with `neural-field.ts` and `globe.ts`. Content is visible without JS; reduced motion shows final states.
+**Loaded with the page:** `src/scripts/effects.ts` (theme, pause motion, copy email, IST clock, pill highlight, reveal, count-up, terminal replay, loops only on screen, spotlight). **After load and idle:** `motion/index.ts`, which `import()`s what the device and the visitor's settings allow. Content is visible without JS; reduced motion shows final states.
 
-**Phase 5b. Effects list and timings: DESIGN §9.2.** Modules other than `env`, `neural-field` and `globe` are planned (5b.3–5b.4).
+**Effects list and timings: DESIGN §9.2.**
 
 ```
 src/scripts/
-  effects.ts           # loaded with the page, no library: theme, reveal, count-up, terminal, spotlight,
-                       # pill highlight, IST clock, Bento/List switch, pause-motion preference
+  effects.ts           # loaded with the page, no library
   motion/
-    index.ts           # the only entry: decides what this device gets, then import()s it
-    env.ts             # reducedMotion, finePointer, wide, tall, webgl, paused (with change events)
+    index.ts           # the only entry: decides what this device gets; starts and stops it on `motionchange`
+    env.ts             # reducedMotion, paused, motionOff, loop(), theme changes
     neural-field.ts    # canvas, no library
-    decode.ts          # eyebrows, no library
-    draw-in.ts         # radar and diagram wipes (IntersectionObserver + CSS)
-    closing-line.ts    # ScrollTrigger-scrubbed gradient (desktop); CSS fill elsewhere
-    smooth-scroll.ts   # Lenis, wired to ScrollTrigger
-    reel.ts            # ScrollTrigger: pinned horizontal projects
-    pointer.ts         # tilt, magnetic buttons
-    cursor-label.ts
-    marquee-speed.ts   # skills rows follow scroll speed
     globe.ts           # cobe
+    ticker.ts          # the tag rows, no library
+    decode.ts          # eyebrows, no library
+    draw-in.ts         # radar; below 768 px also diagram wipe and closing line (IntersectionObserver + CSS)
+    scroll.ts          # GSAP + ScrollTrigger: pinned reel, scrubbed wipes and closing line (≥ 768 px)
+    pointer.ts         # tilt and magnetic buttons, no library (mouse only)
+    cursor-label.ts    # 5b.4
 ```
 
 **What loads when**
@@ -400,8 +396,8 @@ src/scripts/
 | Before first paint | Inline head script: theme, `js` class, saved Bento/List view | Everyone |
 | With the page (deferred module) | `effects.ts` | Everyone |
 | After `load`, then `requestIdleCallback` (timeout fallback) | `motion/index.ts` | Everyone with motion allowed |
-| …then, no library | neural field, decode, draw-in | Phones and up |
-| …then, fine pointer and ≥ 1024 px | GSAP, ScrollTrigger, Lenis: smooth scroll, reel, diagram draw-in, closing line, tilt, magnetic, cursor label, marquee speed | Desktop |
+| …then, no library | neural field, ticker, decode, draw-in; tilt and magnetic for a mouse at ≥ 768 px | Everyone with motion allowed |
+| …then, ≥ 768 px | GSAP, ScrollTrigger (`scroll.ts`): reel (≥ 1024 × 700), diagram wipe, closing line | Tablet and desktop |
 | …then, ≥ 768 px, WebGL, globe tile in view | cobe | Tablet and desktop |
 | Never | No motion library is requested | `prefers-reduced-motion: reduce` |
 
@@ -411,11 +407,11 @@ src/scripts/
 - Every animation loop stops when its element is off screen or the tab is hidden.
 - A failed `import()` leaves the static page as it is.
 - A change of the reduced-motion setting stops running motion without a reload.
-- GSAP is free to use under its standard "no charge" licence; it is not open source. Lenis and cobe are MIT.
+- GSAP is free to use under its standard "no charge" licence; it is not open source. cobe is MIT.
 
 **JavaScript off:** every text and link is there. Numbers show their final values, the terminal its full text, the radar is drawn, the globe is the static image, the clock reads "IST (UTC+5:30)", marquees are wrapped lists, the pill nav is plain links, the view switch and Copy buttons are hidden.
 
-**Reduced motion:** no smooth scroll, entrance, shimmer, tilt, magnetic pull, reel, decode, marquees or cursor label; the neural field is one still frame and the globe the static image. Content and layout are otherwise the same.
+**Reduced motion and "Pause motion":** no entrance, shimmer, tilt, magnetic pull, reel, wipes, decode or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
 
 ## 9. SEO implementation
 

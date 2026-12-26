@@ -12,17 +12,25 @@ const date = new Intl.DateTimeFormat("en-GB", {
 const show = (iso: string) => date.format(new Date(`${iso}T00:00:00Z`));
 ---
 
-<p class="font-mono text-eyebrow text-muted">{bento.commits}</p>
-<ul class="divide-border mt-2 flex flex-col divide-y">
+<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+  <p class="font-mono text-eyebrow text-muted">{bento.commits}</p>
+  {commitFeed.fetchedAt && (
+    <p class="text-small text-muted">
+      {bento.asOf} {show(commitFeed.fetchedAt)}
+    </p>
+  )}
+</div>
+<!-- One column; five across on large screens, where the tile has the whole row. -->
+<ul class="mt-2 grid lg:grid-cols-5 lg:gap-x-4">
   {commitFeed.commits.map((commit) => (
-    <li>
+    <li class="border-border border-t first:border-t-0 lg:border-t-0 lg:border-l lg:pl-4 lg:first:border-l-0 lg:first:pl-0">
       <a
         href={commit.url}
         target="_blank"
         rel="noopener noreferrer"
-        class="group flex min-h-11 flex-col justify-center py-2"
+        class="group flex min-h-11 flex-col py-2"
       >
-        <span class="font-mono text-tag text-muted flex justify-between gap-3">
+        <span class="font-mono text-tag text-muted flex justify-between gap-x-3 gap-y-0.5 lg:flex-col">
           <span>{commit.project}</span>
           <span class="shrink-0">{show(commit.date)}</span>
         </span>
@@ -33,8 +41,3 @@ const show = (iso: string) => date.format(new Date(`${iso}T00:00:00Z`));
     </li>
   ))}
 </ul>
-{commitFeed.fetchedAt && (
-  <p class="text-small text-muted mt-2">
-    {bento.asOf} {show(commitFeed.fetchedAt)}
-  </p>
-)}

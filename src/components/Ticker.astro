@@ -1,0 +1,23 @@
+---
+// One row of tags that steps along one tag at a time (motion/ticker.ts). The row wraps and is one tag high, so a
+// tag that does not fit goes to a hidden second row: no tag is ever shown cut off. Without JavaScript, or with
+// reduced motion or "Pause motion", it is the whole list, wrapped.
+import TechTag from "./TechTag.astro";
+
+interface Props {
+  items: string[];
+  label?: string;
+  direction?: "left" | "right";
+}
+const { items, label, direction = "left" } = Astro.props;
+---
+
+<div class="ticker">
+  <ul class="ticker-track" aria-label={label} data-ticker={direction}>
+    {items.map((name) => (
+      <li class="flex">
+        <TechTag name={name} />
+      </li>
+    ))}
+  </ul>
+</div>

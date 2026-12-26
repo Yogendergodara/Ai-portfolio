@@ -31,7 +31,7 @@ Measured with Lighthouse, mobile profile (simulated slow 4G, 4× CPU slowdown).
 | Images above the fold | ≤ 15 KB (static globe SVG; the rest is text) |
 | **Total first load** | **≤ 350 KB** |
 
-**Desktop number, open point for 5b.3.** Measured 2026-12-26 (esbuild minify + gzip -9): GSAP + ScrollTrigger 45.3 KB, Lenis 7.0 KB, cobe 7.4 KB: **59.7 KB** before our own code, against a 60 KB budget. GSAP core without its CSS plugin is smaller, but ScrollTrigger fails to run with it (tested in Chrome). The owner decides before 5b.3: drop Lenis, or raise the budget. Phones load none of these libraries (LLD §8). As built in 5b.2, the home page loads about 4.9 KB of JavaScript on phones and 12.7 KB from 768 px up.
+**Desktop number.** Lenis was dropped (owner, 2026-12-26), which keeps the budget at 60 KB. Measured for 5b.3 (gzip of the built chunks): GSAP + ScrollTrigger with our scroll effects 44.6 KB, cobe 7.8 KB, everything else 6.9 KB: **59.3 KB** from 768 px up, and **6.2 KB** on phones. Astro's prefetch script (1.1 KB) was replaced by a few lines of our own to stay under. There is almost no room left: a new desktop feature has to replace something.
 
 Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 
@@ -52,7 +52,7 @@ Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 - Astro ships **0 KB framework JS** by default.
 - With the page: the theme script (≈0.3 KB) and `effects.ts` (a few KB), no library.
 - **After first paint only:** `motion/index.ts` runs after `load` + `requestIdleCallback` and uses `import()` for each effect, so libraries are separate chunks that never block rendering or LCP.
-- **By device:** phones get no library; tablets add cobe; desktop (fine pointer, ≥ 1024 px) adds GSAP, ScrollTrigger and Lenis. Reduced motion requests none of them.
+- **By device:** phones get no library; from 768 px cobe and GSAP with ScrollTrigger. Reduced motion and "Pause motion" request neither GSAP nor the effect modules.
 - cobe is imported only when the globe tile is in view.
 - Loops (neural field, globe, marquees) stop off screen and in hidden tabs. The neural field and the globe do not animate below 768 px: in 5b.2 the field's redraw loop alone raised phone blocking time to about 2 s in Lighthouse.
 - Vercel Analytics script loaded with `defer` (≈1 KB).
@@ -76,7 +76,7 @@ Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 - Diagrams as optimised SVG (run through SVGO); screenshots ≤ 120 KB each after compression.
 
 ### Navigation (makes clicks feel instant)
-- Astro prefetch: `prefetch: { defaultStrategy: "hover" }`, and `viewport` for featured project cards → the case-study page is already downloaded before the click.
+- Prefetch (`effects.ts`, `a[data-prefetch]`): on hover or focus, and as soon as they are on screen for featured project cards → the case-study page is already downloaded before the click.
 - Native CSS View Transitions (`@view-transition { navigation: auto; }`) → smooth card-to-page animation with **zero JS**.
 
 ### Chat (phase 7)

@@ -467,8 +467,8 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html.js [data-count]:not(.go),
-  html.js [data-terminal]:not(.go) {
+  html.js:not([data-motion="paused"]) [data-count]:not(.go),
+  html.js:not([data-motion="paused"]) [data-terminal]:not(.go) {
     visibility: hidden;
     animation: show-late 0s 3s forwards;
   }
@@ -704,8 +704,8 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
 }
 
 /* ------------------------------- bento hero (DESIGN §6.4) ---------------------------------- */
-/* DOM order is the reading order: 1 name, 2 status, 3 globe, 4 medal, 5 terminal, 6 radar, 7 commits, 8 contact,
-   9 stack. One column on phones, 6 from 768 px, 12 from 1024 px. */
+/* DOM order is the reading order: 1 name, 2 status, 3 globe, 4 medal, 5 terminal, 6 radar, 7 commits, 8 stack.
+   One column on phones, 6 from 768 px, 12 from 1024 px. */
 .bento {
   display: grid;
   gap: 1rem;
@@ -721,7 +721,6 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
   .t-name,
   .t-medal,
   .t-terminal,
-  .t-contact,
   .t-stack {
     grid-column: 1 / -1;
   }
@@ -763,11 +762,7 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
     grid-row: 3;
   }
   .t-commits {
-    grid-column: 1 / 7;
-    grid-row: 4;
-  }
-  .t-contact {
-    grid-column: 7 / -1;
+    grid-column: 1 / -1;
     grid-row: 4;
   }
   .t-stack {
@@ -793,15 +788,15 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .bento > :not(.t-name) {
+  html:not(.entered) .bento > :not(.t-name) {
     animation: tile-in 500ms var(--ease-reveal) calc(var(--i) * 40ms) backwards;
   }
-  .name-letter {
+  html:not(.entered) .name-letter {
     animation: letter-shimmer 1.2s ease-in-out calc(700ms + var(--n) * 45ms);
   }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  .bento > :not(.t-name) {
+  html:not(.entered) .bento > :not(.t-name) {
     animation-delay: calc(var(--i) * 70ms);
   }
 }
@@ -880,78 +875,172 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
   opacity: 0;
 }
 
-/* Marquee: a wrapped list unless JavaScript runs (for the pause button) and motion is allowed. */
-.marquee-set {
+/* Tag rows (Ticker.astro): the whole list, wrapped. With JavaScript and motion it is one tag high, and a tag that
+   does not fit wraps to a hidden row, so none is ever cut off. motion/ticker.ts steps it along. */
+.ticker-track {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.marquee-copy {
+.ticker-track > li {
+  height: 2rem;
+}
+.skill-rows {
   display: none;
 }
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  html.js .marquee {
+  html.js:not([data-motion="paused"]) .ticker,
+  html.js .skill-rows .ticker {
+    height: 2rem;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   }
-  html.js .marquee-track {
+  html.js .skill-rows {
     display: flex;
-    width: max-content;
-    animation: marquee 30s linear infinite paused;
-  }
-  html.js .marquee.in-view .marquee-track {
-    animation-play-state: running; /* only while on screen (effects.ts) */
-  }
-  html.js .marquee-set {
-    flex-wrap: nowrap;
-    padding-right: 0.5rem; /* the gap between the two copies, so the loop has no jump */
-  }
-  html.js .marquee-copy {
-    display: flex;
-  }
-  html.js .marquee:hover .marquee-track {
-    animation-play-state: paused;
   }
 }
 
-/* "Pause motion": stops what moves by itself. (The dashes inside the diagram images cannot be reached from here.) */
-html[data-motion="paused"] .aurora,
-html[data-motion="paused"] .status-dot::after,
-html[data-motion="paused"] .marquee-track,
-html[data-motion="paused"] .border-spin::before,
-html[data-motion="paused"] [data-terminal] [data-line].term-last::after {
-  animation-play-state: paused !important;
+/* "Pause motion" does what the reduced-motion setting does: nothing animates or transitions, by itself or with
+   the scroll (scripts stop theirs on the `motionchange` event; diagram lines are paused inside the SVG). */
+html[data-motion="paused"] *,
+html[data-motion="paused"] *::before,
+html[data-motion="paused"] *::after {
+  animation: none !important;
+  transition: none !important;
 }
-html[data-motion="paused"] .role-word {
-  animation: none; /* the first word stays */
+html[data-motion="paused"] .reading-progress {
+  display: none;
+}
+html.js[data-motion="paused"] [data-reveal] {
+  opacity: 1;
+  translate: none;
+}
+:root[data-motion="paused"]::view-transition-group(*),
+:root[data-motion="paused"]::view-transition-old(*),
+:root[data-motion="paused"]::view-transition-new(*) {
+  animation: none !important;
 }
 .motion-icon {
-  width: 0.625rem;
-  height: 0.75rem;
-  border-inline: 3px solid currentColor;
+  width: 0.75rem;
+  height: 0.875rem;
+  border-inline: 4px solid currentColor;
 }
-.motion-toggle[aria-pressed="true"] {
-  border-color: var(--accent);
+html[data-motion="paused"] .motion-toggle {
   color: var(--accent);
 }
-.motion-toggle[aria-pressed="true"] .motion-icon {
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle {
+    display: none;
+  }
+}
+html[data-motion="paused"] .motion-icon {
   border-inline: 0;
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
+/* ------------------------------- motion system (DESIGN §9.2) ------------------------------- */
+/* Radar: the outline draws, then the fill. On larger screens it is in view at load, so CSS draws it then; where it
+   starts below the screen, motion/draw-in.ts draws it on view. */
+.radar-data {
+  stroke-dasharray: 1; /* the polygon has pathLength="1" */
+}
+@keyframes radar-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes radar-fill {
+  from {
+    fill-opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+  html:not(.entered) .radar-data {
+    animation:
+      radar-draw 900ms ease-out 400ms backwards,
+      radar-fill 300ms ease-out 1300ms backwards;
+  }
+}
+[data-draw].draw-pending .radar-data {
+  stroke-dashoffset: 1;
+  fill-opacity: 0;
+}
+[data-draw].draw-run .radar-data {
+  stroke-dashoffset: 0;
+  fill-opacity: 1;
+  transition:
+    stroke-dashoffset 900ms ease-out,
+    fill-opacity 300ms ease-out 900ms;
+}
+
+/* Diagram wipe below 768 px (larger screens scrub it: motion/scroll.ts). */
+[data-wipe].draw-pending img {
+  clip-path: inset(0 100% 0 0);
+}
+[data-wipe].draw-run img {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 800ms ease-out;
+}
+
+/* The closing line: muted to the brand gradient. Filled unless a script sets --fill lower before it is seen. */
+@property --fill {
+  syntax: "<percentage>";
+  initial-value: 100%;
+  inherits: false;
+}
+.fill-line {
+  width: fit-content;
+  /* the gradient only paints inside the box: leave room for descenders under the tight line height */
+  padding-bottom: 0.12em;
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent-2) var(--fill),
+    var(--muted) var(--fill)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-fill].draw-pending {
+  --fill: 0%;
+}
+[data-fill].draw-run {
+  --fill: 100%;
+  transition: --fill 900ms ease-out;
+}
+@media (forced-colors: active), print {
+  .fill-line {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+/* Pinned reel (motion/scroll.ts adds .reel-on): the cards sit in one row, held on screen while they slide. */
+.reel-on .reel-view {
+  position: sticky;
+  top: var(--reel-top, 5rem);
+  overflow-x: clip;
+}
+.reel-on .reel-track {
+  flex-direction: row;
+}
+.reel-on .reel-track > * {
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+/* Tilt (motion/pointer.ts, mouse only): the tile eases back when the pointer leaves. */
+html.tilting .bento > * {
+  transition: transform 200ms ease-out;
+}
+
 /* ------------------------------- floating bottom navigation -------------------------------- */
 html {
-  scroll-padding-bottom: 5rem; /* focused elements stay clear of the pill */
+  scroll-padding-bottom: 6rem; /* focused elements stay clear of the pill */
 }
 body {
-  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 .pill-nav {
   position: fixed;

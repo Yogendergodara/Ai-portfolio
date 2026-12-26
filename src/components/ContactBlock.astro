@@ -1,14 +1,14 @@
 ---
-// Email (mailto + copy) and profile links. No phone number. The copy button needs JavaScript, so CSS shows it only
+// The page's finish: email (write or copy) and profile links. No phone number. The copy button needs JavaScript, so CSS shows it only
 // when JS runs; the address is also printed as text.
 import { site, ui } from "../data/site";
 import Button from "./Button.astro";
 import Icon from "./Icon.astro";
 ---
 
-<div class="flex flex-col items-start gap-4" data-copy-scope>
-  <p class="font-mono text-body text-text break-all">{site.email}</p>
-  <div class="flex flex-wrap items-center gap-3">
+<div class="flex flex-col items-center gap-5 text-center" data-copy-scope>
+  <p class="font-mono text-h3 text-text break-all">{site.email}</p>
+  <div class="flex flex-wrap items-center justify-center gap-3">
     <Button href={`mailto:${site.email}`}>
       <Icon name="mail" size={18} />
       {ui.emailMe}
@@ -23,11 +23,13 @@ import Icon from "./Icon.astro";
       <Icon name="copy" size={18} />
       {ui.copyEmail}
     </Button>
-    <Button href={site.links.github} variant="icon" label={ui.github}>
-      <Icon name="github" />
+    <Button href={site.links.linkedin} variant="secondary">
+      <Icon name="linkedin" size={18} />
+      {ui.linkedin}
     </Button>
-    <Button href={site.links.linkedin} variant="icon" label={ui.linkedin}>
-      <Icon name="linkedin" />
+    <Button href={site.links.github} variant="secondary">
+      <Icon name="github" size={18} />
+      {ui.github}
     </Button>
   </div>
   <p class="text-small text-muted min-h-6" role="status" data-copy-status></p>

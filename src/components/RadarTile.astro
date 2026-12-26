@@ -41,7 +41,7 @@ const labels = axes.map((axis, i) => {
 });
 ---
 
-<div class="flex h-full flex-col gap-2">
+<div class="flex h-full flex-col gap-2" data-draw>
   <p class="font-mono text-eyebrow text-muted">{bento.radar}</p>
   <div class="-mx-2 flex flex-1 items-center justify-center">
     <svg viewBox="0 0 196 166" class="h-auto w-full max-w-60" aria-hidden="true">
@@ -58,6 +58,8 @@ const labels = axes.map((axis, i) => {
         stroke="var(--accent)"
         stroke-width="1.5"
         stroke-linejoin="round"
+        pathLength="1"
+        class="radar-data"
       />
       {labels.map((label) => (
         <text x={label.x} y={label.y} text-anchor="middle" fill="var(--muted)" font-size="12">

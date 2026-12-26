@@ -9,6 +9,7 @@
 
 const root = document.documentElement;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const paused = () => root.dataset.motion === "paused";
 
 // ------------------------------------------------------------------------------------------ theme toggle
 const syncToggles = () => {
@@ -34,15 +35,29 @@ document.addEventListener("click", (event) => {
 
 // ------------------------------------------------------------------------------------------ pause motion
 const syncMotion = () => {
-  const paused = root.dataset.motion === "paused";
+  const on = paused();
+  document.querySelectorAll<HTMLElement>("[data-motion-toggle]").forEach((b) => {
+    const name = (on ? b.dataset.play : b.dataset.pause) ?? "";
+    b.setAttribute("aria-label", name);
+    b.title = name;
+  });
+  // The flowing dashes are inside the diagram images: each SVG pauses them when addressed with `#paused`. The
+  // query is needed too: Chrome keeps drawing the loaded image when only the fragment changes.
+  const address = (url: string) =>
+    url.replace(/\?paused#paused$/, "") + (on ? "?paused#paused" : "");
+  document.querySelectorAll<HTMLImageElement>("img[data-diagram]").forEach((img) => {
+    const src = img.getAttribute("src") ?? "";
+    if (src !== address(src)) img.setAttribute("src", address(src));
+  });
   document
-    .querySelectorAll("[data-motion-toggle]")
-    .forEach((b) => b.setAttribute("aria-pressed", String(paused)));
+    .querySelectorAll<HTMLAnchorElement>("a[data-diagram]")
+    .forEach((a) => a.setAttribute("href", address(a.getAttribute("href") ?? "")));
 };
 syncMotion();
 document.addEventListener("click", (event) => {
   if (!(event.target instanceof Element) || !event.target.closest("[data-motion-toggle]")) return;
-  const pause = root.dataset.motion !== "paused";
+  const pause = !paused();
+  root.classList.add("entered"); // the entrance does not replay when motion comes back
   if (pause) root.dataset.motion = "paused";
   else delete root.dataset.motion;
   try {
@@ -155,6 +170,7 @@ function countUp(el: HTMLElement) {
   el.classList.add("go"); // visible again (it is held back until now, see global.css)
   const start = performance.now();
   const step = (now: number) => {
+    if (paused()) return void (el.textContent = final);
     // rAF hands over the frame's start time, which can be a hair earlier than `start`: clamp at 0
     const t = Math.min(Math.max((now - start) / 900, 0), 1);
     el.textContent = t < 1 ? prefix + format.format(target * easeOut(t)) + suffix : final;
@@ -179,11 +195,13 @@ async function playTerminal(pre: HTMLElement) {
   lines.forEach((l) => (l.textContent = ""));
   pre.classList.add("go");
   for (const [i, line] of lines.entries()) {
+    if (paused()) break;
     if (line.dataset.line === "cmd") {
       // The typing caret is a character at the end of the typed text (a moving element would count as layout
       // shift); the blinking caret appears after the last line, once the replay is done.
       let typed = "";
       for (const ch of texts[i]) {
+        if (paused()) break;
         typed += ch;
         line.textContent = `${typed}▌`;
         await wait(35); // 35 ms per typed character
@@ -195,6 +213,7 @@ async function playTerminal(pre: HTMLElement) {
       await wait(300);
     }
   }
+  lines.forEach((l, i) => (l.textContent = texts[i])); // complete, also if motion was paused half-way
   pre.classList.add("done"); // the caret keeps blinking
 }
 
@@ -203,7 +222,7 @@ const watched = document.querySelectorAll<HTMLElement>(
   "[data-reveal], [data-count], [data-terminal], [data-loop]",
 );
 
-if (reduceMotion || !("IntersectionObserver" in window)) {
+if (reduceMotion || paused() || !("IntersectionObserver" in window)) {
   // Final state at once: nothing hidden, nothing animated.
   watched.forEach((el) => el.classList.add("is-visible", "go"));
 } else {
@@ -215,8 +234,14 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
         if (!entry.isIntersecting || el.dataset.played) continue;
         el.dataset.played = "1";
         if ("reveal" in el.dataset) el.classList.add("is-visible");
-        if ("count" in el.dataset) countUp(el);
-        if ("terminal" in el.dataset) void playTerminal(el);
+        if ("count" in el.dataset) {
+          if (paused()) el.classList.add("go");
+          else countUp(el);
+        }
+        if ("terminal" in el.dataset) {
+          if (paused()) el.classList.add("go", "done");
+          else void playTerminal(el);
+        }
         if (!("loop" in el.dataset)) observer.unobserve(el);
       }
     },
@@ -251,3 +276,31 @@ if (matchMedia("(hover: hover)").matches) {
     { passive: true },
   );
 }
+
+// Fetch a case study before the click: on hover or focus, and featured cards as soon as they are on screen.
+// Our own few lines instead of Astro's prefetch script, which costs 1 KB of the JavaScript budget.
+const fetched = new Set<string>();
+function prefetch(a: HTMLAnchorElement) {
+  const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (saveData || fetched.has(a.href)) return;
+  fetched.add(a.href);
+  const link = document.createElement("link");
+  if (!link.relList.supports("prefetch")) return void fetch(a.href); // Safari
+  link.rel = "prefetch";
+  link.href = a.href;
+  document.head.append(link);
+}
+for (const type of ["pointerover", "focusin"]) {
+  document.addEventListener(type, ({ target }) => {
+    const a = target instanceof Element && target.closest<HTMLAnchorElement>("a[data-prefetch]");
+    if (a) prefetch(a);
+  });
+}
+const nearby = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    nearby.unobserve(target);
+    prefetch(target as HTMLAnchorElement);
+  }
+});
+document.querySelectorAll('a[data-prefetch="viewport"]').forEach((a) => nearby.observe(a));

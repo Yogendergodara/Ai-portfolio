@@ -165,6 +165,16 @@ function build(spec, slug) {
   return out;
 }
 
+// "Pause motion" cannot reach inside an <img>, but an image's address can: `…svg#paused` makes the element with that
+// id the :target, and the rule below then stops the dashes. Added after SVGO, which would drop the empty group.
+function pausable(svg) {
+  if (!svg.includes("</style>")) throw new Error("diagram has no <style> to extend");
+  return svg.replace(
+    "</style>",
+    '#paused:target~.e,#paused:target~* .e{animation-play-state:paused}</style><g id="paused"/>',
+  );
+}
+
 const only = process.argv[2];
 let count = 0;
 for (const slug of await readdir(ROOT)) {
@@ -184,7 +194,7 @@ for (const slug of await readdir(ROOT)) {
     plugins: [{ name: "preset-default", params: { overrides: { inlineStyles: false } } }],
   });
   const outPath = join(specPath, "..", "architecture.svg");
-  await writeFile(outPath, data);
+  await writeFile(outPath, pausable(data));
   console.log(`${slug}: ${spec.boxes.length} boxes, ${Buffer.byteLength(data)} bytes`);
   count++;
 }

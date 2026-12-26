@@ -8,14 +8,24 @@ interface Props {
   level?: 2 | 3;
   id?: string;
   class?: string;
+  /** The closing line: the heading fills with the brand gradient as it scrolls in (motion/). */
+  fill?: boolean;
 }
-const { eyebrow, title, intro, level = 2, id, class: className = "" } = Astro.props;
+const { eyebrow, title, intro, level = 2, id, class: className = "", fill = false } = Astro.props;
 const Heading = level === 2 ? "h2" : "h3";
 ---
 
-<header class:list={["flex flex-col gap-3", className]}>
+<header class:list={["flex flex-col gap-3", fill && "items-center text-center", className]}>
   <p class="font-mono text-eyebrow text-accent uppercase">{eyebrow}</p>
-  <Heading id={id} class:list={[level === 2 ? "text-h2" : "text-h3", "text-text text-balance"]}>
+  <Heading
+    id={id}
+    class:list={[
+      fill ? "text-display" : level === 2 ? "text-h2" : "text-h3",
+      "text-text text-balance",
+      fill && "fill-line",
+    ]}
+    data-fill={fill ? "" : undefined}
+  >
     {title}
   </Heading>
   {intro && <p class="measure text-body text-muted">{intro}</p>}

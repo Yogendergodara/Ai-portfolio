@@ -5,6 +5,14 @@ export const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 /** The "Pause motion" button (effects.ts) sets this on <html> and fires `motionchange`. */
 export const isPaused = () => document.documentElement.dataset.motion === "paused";
 
+/** Nothing may move: the visitor's system setting, or the "Pause motion" button. */
+export const motionOff = () => reducedMotion.matches || isPaused();
+
+export function onMotionChange(onChange: () => void) {
+  reducedMotion.addEventListener("change", onChange);
+  document.addEventListener("motionchange", onChange);
+}
+
 /**
  * Calls `draw(seconds since the last call)` at most `fps` times a second, only while `el` is on screen, the tab is
  * visible and motion is neither paused nor reduced.
