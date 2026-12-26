@@ -22,6 +22,11 @@ jobs:
             --exclude linkedin.com
             --exclude leetcode.com
             dist
+      # The job log needs a GitHub sign-in; annotations do not. lychee-action writes its report to lychee/out.md.
+      - name: Show broken links
+        if: failure()
+        run: |
+          [ -f lychee/out.md ] && grep -E '\[[A-Z0-9]+\]|Errors in' lychee/out.md | head -10 | sed 's/^/::error::/' || true
       - run: pnpm lhci # reports stay on the runner (upload target: filesystem)
       - uses: actions/upload-artifact@v4
         if: always()
