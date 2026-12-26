@@ -20,7 +20,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | [ ] | 0.7 | Android Malware: push the repo, or remove the link from the resume | 👤 | — |
 | [ ] | 0.8 | Send: LinkedIn URL, public email, latest resume PDF, optional photo | 👤 | — |
 | [x] | 0.9 | Decide: custom domain now (which name?) or `vercel.app` first. **Decided 2026-12-26: `yogendergodara.vercel.app` first, custom domain maybe later** | 👤 | — |
-| [ ] | 0.10 | Create empty public GitHub repo `ai-portfolio` (no README/license) and send the link | 👤 | — |
+| [x] | 0.10 | Create empty public GitHub repo `ai-portfolio` (no README/license) and send the link (`github.com/Yogendergodara/Ai-portfolio`, first push accepted) | 👤 | — |
 
 ## Phase 1: Scaffold and pipeline (½ day)
 | ✓ | ID | Task | Owner | Depends on |
@@ -32,8 +32,8 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | [x] | 1.5 | Folder structure per LLD §1 | 🤖 | 1.1 |
 | [x] | 1.6 | Self-host fonts (Inter Variable, JetBrains Mono, latin woff2) | 🤖 | 1.5 |
 | [ ] | 1.7 | `vercel.json` headers + caching | 🤖 | 1.5 |
-| [ ] | 1.8 | GitHub Actions CI + `lighthouserc.json` budgets | 🤖 | 1.4 |
-| [ ] | 1.9 | First push to `ai-portfolio` repo | 🤖 | 0.10 |
+| [x] | 1.8 | GitHub Actions CI + `lighthouserc.json` budgets | 🤖 | 1.4 |
+| [x] | 1.9 | First push to `ai-portfolio` repo | 🤖 | 0.10 |
 | [ ] | 1.10 | Connect repo to Vercel (import project, one click) | 👤 | 1.9 |
 | [ ] | 1.11 | ✅ Check: placeholder page live, CI green | 🤝 | 1.8, 1.10 |
 
@@ -130,3 +130,6 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | 2026-12-26 | **Doc change:** link checking: local Node script `scripts/check-links.mjs` (`pnpm links`); lychee in CI on Ubuntu with the canonical site URL excluded (LLD §1, §12). CI runs `pnpm lhci` (`@lhci/cli` is a devDependency) |
 | 2026-12-26 | **Doc change:** badges: dropped "Work" (`kind: work` covers it), added "Open source" to DESIGN. CONTENT: FlytBase `kind: team` + `hackathon` badge; taglines ≤ 110 chars (§3.8); proof strip "Silver Medal · Rank 108" (no "top 4%"); AlphaDesk "96 commits" dropped; Writing links to BreachPath `docs/blog.md` |
 | 2026-12-26 | 0.9 decided by owner: `yogendergodara.vercel.app` first. Tasks 1.1–1.6 done and verified: `pnpm check` 0 errors, `pnpm lint` clean, `pnpm build` OK (1 page, 1 JS file 2.4 KB, CSS 14.6 KB, fonts 85 KB), `pnpm links` no broken links. pnpm 12.31.0 is run through `npx` because it is not installed on this PC |
+| 2026-12-26 | 1.8 and 1.9 done: first push `ec1257a` to `Ai-portfolio` main; CI failed at lychee (removed `--exclude-mail`, dropped in current lychee); second push `5304870`: run 51922217239 **success**, all steps incl. `pnpm check`, `lint`, `build`, lychee and `pnpm lhci` (budgets) green |
+| 2026-12-26 | Phase 0 prep for 0.3 and 0.6: local commits made in scratchpad clones, **not pushed** (waiting for owner to review the diffs). A copy of AlphaDesk `CLAUDE.md` is kept at `e:\dec. hackerrank\_local-backups\nse-analyst-desk\` |
+| 2026-12-26 | AlphaDesk numbers checked in a fresh clone: 5 analysts, 2 MCP servers, 11 tool domains, no-order architecture test confirmed. README's "172 tests passing" is stale (about 2,100 test functions now), so no test count is used; "96 commits" dropped (CONTENT §3.2) |

@@ -36,7 +36,8 @@ Order = order on the site. Badges in brackets.
 - **Repo:** github.com/Yogendergodara/nse-analyst-desk
 - **One line:** A multi-agent stock analysis platform for India's NSE that analyses, ranks and alerts, and by design can never place an order.
 - **Key idea:** a 4-stage funnel: 500 stocks → rule screen → 50 → factor + ML rank → 15 → LLM analysts → chief → top 10. Agents only see a small "evidence pack" of facts with IDs; a validator rejects any number that disagrees with the fact table.
-- **Numbers (to be verified against the cloned repo before use; remove any that fail):** 5 analyst agents + 1 chief · 2 MCP servers, 11 tool domains · README reports **172 tests passing** · a CI test proves no code path can place an order. (Commit count dropped on purpose: effort metric.)
+- **Numbers (verified 2026-12-26 against a fresh clone):** 5 analyst agents (`ANALYSTS` in `agents/analysts.py`) + 1 chief · 2 MCP servers (`alphadesk-data`, `alphadesk-desk`) and 11 tool domains (`mcp_servers/registry.py`: market-data, algo, backtest, fundamentals, memory, news, notify, portfolio, research, risk, technical) · an architectural test (`backend/tests/test_architecture.py::test_no_order_placement_anywhere`) fails if any order-placement path exists.
+- **Not used:** the README's "172 tests passing, 8 skipped" is stale: the repo now has about 2,100 test functions in 131 files. No test count goes on the site until the owner runs `pytest` and gives the real result. "96 commits" dropped on purpose (effort metric).
 - **Stack:** Python, asyncio, FastAPI (REST + WebSocket), TimescaleDB, Redis, MCP, React 18 + TypeScript + Vite + Tailwind, Docker
 - **Honest limits:** synthetic market data (mock NSE adapter); ML ranker waits for 1,000 labelled outcomes before training
 - **Source:** repo README
