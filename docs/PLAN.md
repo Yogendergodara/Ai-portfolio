@@ -18,7 +18,7 @@
 
 - [ ] 8 projects live, each with diagram, decisions, sourced metrics, limitations
 - [ ] Lighthouse mobile 100 / 100 / 100 / 100 on home and one case study (CI gate ≥ 95)
-- [ ] LCP ≤ 1.8 s, CLS ≤ 0.02, JS ≤ 15 KB on the home page
+- [ ] LCP ≤ 1.8 s, CLS ≤ 0.02, JS within the budgets of PERFORMANCE.md §1 on the home page
 - [ ] Zero broken links (CI link check)
 - [ ] Site linked from resume, LinkedIn and GitHub profile
 - [ ] Every number on the site matches [CONTENT.md](CONTENT.md)
@@ -137,6 +137,18 @@
 | 7.6 | Latency | First token ≤ 900 ms p50, full answer ≤ 3 s p50 |
 
 **Done when:** the eval passes and the home page budgets are unchanged (chat JS loads only on click).
+
+### Phase 5b: Bento hero + Motion v2 (added 2026-12-26, before Phase 6)
+
+| # | Task | Detail |
+|---|---|---|
+| 5b.1 | Docs | DESIGN §6.4 and §9.2, LLD §5, §6, §8, §14, PERFORMANCE §1 |
+| 5b.2 | Bento hero + pill nav | 9 tiles, `areas` tags, commit fetch script, static globe, radar, 3-stat proof strip, new `lighthouserc.json` limits |
+| 5b.3 | Motion system | `src/scripts/motion/`, DESIGN §9.2, Pause motion button |
+| 5b.4 | Projects views | Bento ↔ List switch and cursor label |
+| 5b.5 | Check | Budgets, 60 fps scroll, reduced motion, JS off, 360–1440 px, desktop JS weight, no names in the built HTML |
+
+**Done when:** every budget passes and the owner approves.
 
 ## 4. Timeline
 

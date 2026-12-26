@@ -6,15 +6,18 @@
 
 Measured with Lighthouse, mobile profile (simulated slow 4G, 4× CPU slowdown).
 
-| Metric | Budget | Why it matters |
-|---|---|---|
-| Lighthouse Performance | **100** target, **≥ 95** hard gate | Overall lab score |
-| LCP (Largest Contentful Paint) | **≤ 1.8 s** | When the main content (hero name) is visible |
-| FCP (First Contentful Paint) | ≤ 1.2 s | First pixels |
-| CLS (Cumulative Layout Shift) | **≤ 0.02** | Nothing jumps while loading |
-| TBT (Total Blocking Time) | **≤ 50 ms** | Page responds to taps immediately |
-| INP (real users, p75) | ≤ 100 ms | Measured by Vercel Speed Insights |
-| TTFB (cached HTML) | ≤ 200 ms | CDN edge response |
+**Changed for Phase 5b** (bento hero and motion system, owner decision 2026-12-26). `lighthouserc.json` changes with 5b.2; until then CI enforces the old TBT and script limits.
+
+| Metric | Budget | Before 5b | Why it matters |
+|---|---|---|---|
+| Lighthouse Performance | **≥ 95** hard gate | 100 target, ≥ 95 gate | Overall lab score |
+| LCP (Largest Contentful Paint) | **≤ 1.8 s** | same | When the hero name is visible |
+| FCP (First Contentful Paint) | ≤ 1.2 s | same | First pixels |
+| CLS (Cumulative Layout Shift) | **≤ 0.02** | same | Nothing jumps while loading |
+| TBT (Total Blocking Time) | **≤ 150 ms** | ≤ 50 ms | Page responds to taps |
+| INP (real users, p75) | **≤ 200 ms** | ≤ 100 ms | Measured by Vercel Speed Insights |
+| TTFB (cached HTML) | ≤ 200 ms | same | CDN edge response |
+| Scrolling | 60 fps on a desktop in Chrome's Performance panel | – | The motion system must not stutter |
 
 **Weight budget, home page, first visit:**
 
@@ -22,10 +25,13 @@ Measured with Lighthouse, mobile profile (simulated slow 4G, 4× CPU slowdown).
 |---|---|
 | HTML | ≤ 40 KB |
 | CSS | ≤ 20 KB (inlined if small) |
-| JavaScript | **≤ 15 KB** (theme + reveal + analytics) |
+| JavaScript, phones (what Lighthouse mobile measures) | **≤ 50 KB gzip**, including everything loaded after idle |
+| JavaScript, desktop | **≤ 80 KB gzip** (see below) |
 | Fonts | ≤ 110 KB (2 woff2 files, latin subset) |
-| Images above the fold | 0 KB (hero is text) |
+| Images above the fold | ≤ 15 KB (static globe SVG; the rest is text) |
 | **Total first load** | **≤ 350 KB** |
+
+**Why desktop has its own number.** The approved libraries measure (gzip of the published minified files, 2026-12-26): GSAP 3.15.1 core 28.4 KB, ScrollTrigger 18.0 KB, SplitText 3.7 KB, Lenis 1.3.32 7.0 KB, cobe 2.2.1 7.4 KB: **64.5 KB** before our own code. They cannot all fit in 50 KB. Phones load none of them (LLD §8), so 50 KB holds there with a wide margin.
 
 Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 
@@ -44,14 +50,18 @@ Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 
 ### JavaScript
 - Astro ships **0 KB framework JS** by default.
-- Only inline scripts: theme (≈0.3 KB), reveal observer (≈0.5 KB), copy-email (≈0.2 KB).
+- With the page: the theme script (≈0.3 KB) and `effects.ts` (a few KB), no library.
+- **After first paint only:** `motion/index.ts` runs after `load` + `requestIdleCallback` and uses `import()` for each effect, so libraries are separate chunks that never block rendering or LCP.
+- **By device:** phones get no library; tablets add cobe; desktop (fine pointer, ≥ 1024 px) adds GSAP, ScrollTrigger, SplitText and Lenis. Reduced motion requests none of them.
+- cobe is imported only when the globe tile is in view.
+- Loops (neural field, globe, marquees) stop off screen and in hidden tabs.
 - Vercel Analytics script loaded with `defer` (≈1 KB).
 - Chat UI is **not loaded** until the visitor clicks "Ask" (`import()` on click).
-- No Framer Motion, no jQuery, no icon fonts, no Mermaid in the browser.
+- No Three.js, Framer Motion, jQuery, icon fonts, or Mermaid in the browser.
 
 ### CSS
 - Tailwind v4 generates only the classes used (expected ≈10–15 KB gzip).
-- Animate only `transform`, `opacity`, `box-shadow`; never `width`, `height`, `top`, `left`.
+- Animate `transform`, `opacity` and `box-shadow`; never `width`, `height`, `top`, `left`. Small paint-only exceptions, each on one element: `stroke-dashoffset` (diagrams, radar), `clip-path` (diagram wipe), `background-position` (name shimmer).
 
 ### Fonts
 - Self-hosted **Inter Variable** and **JetBrains Mono Variable**, latin subset, `woff2` only.
@@ -83,15 +93,16 @@ Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 | Before launch | WebPageTest, Mumbai, Moto G4, 4G | webpagetest.org |
 | Before launch | PageSpeed Insights | pagespeed.web.dev |
 | After launch | Real users (LCP, INP, CLS) | Vercel → Speed Insights |
-| Bundle check | Build output sizes | `pnpm build` → check `dist/_astro/*.js` total ≤ 15 KB gzip |
+| Bundle check | Build output sizes | `pnpm build` → gzip size of `dist/_astro/*.js`: phone set ≤ 50 KB, everything ≤ 80 KB |
+| Desktop (Phase 5b) | Lighthouse desktop preset + Chrome Performance panel | Desktop is where the libraries run; `lhci` only measures mobile |
 
 ## 4. Launch checklist
 
-- [ ] Lighthouse mobile: Performance 100, Accessibility 100, Best Practices 100, SEO 100
-- [ ] LCP ≤ 1.8 s, CLS ≤ 0.02, TBT ≤ 50 ms on home and on one case-study page
-- [ ] Home page total transfer ≤ 350 KB; JS ≤ 15 KB
+- [ ] Lighthouse mobile: Performance ≥ 95, Accessibility 100, Best Practices ≥ 95, SEO 100
+- [ ] LCP ≤ 1.8 s, CLS ≤ 0.02, TBT ≤ 150 ms on home and on one case-study page
+- [ ] Home page total transfer ≤ 350 KB; JS ≤ 50 KB on phones, ≤ 80 KB on desktop
 - [ ] No request to a third-party domain before first paint
 - [ ] All images have width/height and modern formats
 - [ ] Fonts: only Inter preloaded; no layout shift on swap
 - [ ] Hover a project card → its page appears in the Network tab before clicking
-- [ ] Works with JavaScript disabled (everything except theme toggle, copy button and chat)
+- [ ] Works with JavaScript disabled (all text and links; only theme, copy, view switch, motion and chat need it)

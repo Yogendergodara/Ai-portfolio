@@ -17,6 +17,7 @@ ai-portfolio/
 │  └─ fonts/                   # self-hosted woff2 (Inter Variable, JetBrains Mono, latin subset)
 ├─ scripts/
 │  ├─ check-links.mjs          # local link checker for dist/ (CI uses lychee)
+│  ├─ fetch-commits.mjs        # Phase 5b: recent commits for the hero tile (§14)
 │  └─ build-chat-index.ts      # phase 7: chunks content → src/generated/chat-index.json
 ├─ src/
 │  ├─ content.config.ts        # Zod schemas for all collections
@@ -27,6 +28,10 @@ ai-portfolio/
 │  │  ├─ skills.json
 │  │  └─ achievements.json
 │  ├─ data/site.ts             # name, title, pitch, links, proof-strip stats
+│  ├─ data/commits.fallback.json  # Phase 5b: used when GitHub cannot be read (committed)
+│  ├─ generated/               # build output of scripts, gitignored (commits.json, chat index)
+│  ├─ scripts/effects.ts       # small client module, loaded with the page (§8)
+│  ├─ scripts/motion/          # Phase 5b: motion modules, imported after load (§8)
 │  ├─ layouts/
 │  │  ├─ BaseLayout.astro      # <head>, theme script, nav, footer
 │  │  └─ CaseStudyLayout.astro
@@ -52,7 +57,7 @@ ai-portfolio/
 |---|---|---|
 | `dev` | `astro dev` | Local server with live schema errors |
 | `check` | `astro check && tsc --noEmit` | Types + content schema |
-| `build` | `astro build` | Static output in `dist/` |
+| `build` | `astro build` (Phase 5b: `node scripts/fetch-commits.mjs && astro build`, written out because pnpm may not run `prebuild`) | Static output in `dist/` |
 | `preview` | `astro preview` | Serve `dist/` locally |
 | `lint` | `eslint . && prettier --check .` | Code style |
 | `links` | `node scripts/check-links.mjs` | Broken-link check of `dist/` (internal links and anchors; the canonical site URL is excluded until the site is live). CI additionally runs lychee on Ubuntu |
@@ -114,6 +119,7 @@ const projects = defineCollection({
       coverAlt: z.string().max(200).optional(),
       screenshots: z.array(z.object({ src: image(), alt: z.string().min(30).max(200) })).max(3).default([]),
       credits: z.string().max(200).optional(),       // team members / borrowed work
+      areas: z.array(z.enum(["agents", "rag", "cv", "ml", "mlops"])).min(1).max(3), // Phase 5b: radar tile
     })
     .refine(p => p.kind !== "team" || !!p.credits, "team projects must have credits")
     .refine(p => p.kind === "work" || !!p.links.github, "non-work projects need a GitHub link")
@@ -132,6 +138,21 @@ const experience = defineCollection({
 
 export const collections = { projects, experience };
 ```
+
+**Proposed `areas` (Phase 5b). The owner confirms them before 5b.2, because the radar counts them.**
+
+| Project | areas | Based on |
+|---|---|---|
+| Campaign Budget Agent | agents | Agent with a code decision engine |
+| AlphaDesk | agents | LLM analysts, MCP servers |
+| BreachPath | agents | Agent pipeline with MCP tools |
+| Buy or Wait | agents | LangGraph agent |
+| Hydra | ml | Multi-head NER model |
+| FlytBase | cv | Detection cascade and VLM judging of video |
+| CIFAR-10 CNN | cv, ml, mlops | Model, calibration, ONNX export, release gate, serving |
+| Research & Contract Review Agents | agents, rag | Retrieval and indexing library |
+
+Counts today: Agents 5, RAG 1, CV 2, ML 2, MLOps 1.
 
 ## 3. Example project file
 
@@ -198,13 +219,13 @@ All `.astro` (zero JS) unless marked **island**.
 
 | Component | Props | Behaviour |
 |---|---|---|
-| `Navbar` | `current?: string` | Sticky; `backdrop-filter: blur` after 8 px scroll (CSS scroll-driven animation, falls back to always solid); links: Projects, Experience, Skills, Contact; theme toggle; **Resume** button; phone menu is `<details>` (`effects.ts` closes it after a choice, on Escape and on an outside click). `current` is added with the case-study pages |
+| `Navbar` | `current?: string` | Sticky; `backdrop-filter: blur` after 8 px scroll (CSS scroll-driven animation, falls back to always solid). Phase 5b: logo, theme toggle and **Resume** only (section links and the `<details>` menu move to `PillNav`) |
 | `ThemeToggle` | – | (Behaviour lives in `src/scripts/effects.ts`, the site's single client module, imported by `BaseLayout`.) Real `<button>` (`aria-label="Dark theme"`, `aria-pressed` = dark is on, sun/moon inline SVG). One delegated click handler (works with any number of toggles): flips `data-theme`, saves to `localStorage` (try/catch), runs a 200 ms colour cross-fade (`theme-fade` class, 250 ms) |
 | `DiagramPanel` | `src, alt, caption?` | Always-dark panel (`data-theme="dark"`) for the fixed-colour architecture SVGs (their edges are animated dashes, DESIGN §9.1); caption outside the panel |
 | `RoleRotator` | `words?` (4) | Rotating role line: CSS keyframes only, `aria-hidden` words plus a static `sr-only` sentence; first word shown without animation |
 | `TerminalReplay` | `title, lines` | Full text in the HTML; 35 ms/char typing of the command and output lines appearing, once, on view; every line has a source link (`src/data/terminal.ts`, verified by `pnpm verify:sources`) |
-| `Hero` | `name, title, pitch, links` | Gradient name; status chip "Open to AI Engineer roles"; CTA buttons; LCP element is the `<h1>` |
-| `ProofStrip` | `stats: {value,label,source}[]` (exactly 4) | 4-column grid (2×2 on mobile), mono numbers in accent colour |
+| `Hero` | – | Up to Phase 5. Replaced by `BentoHero` in 5b.2 |
+| `ProofStrip` | `stats: {value,label,source}[]` (4 today; 3 from 5b.2) | Grid, mono numbers in accent colour |
 | `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name` `title-<slug>` on the title and `diagram-<slug>` on the diagram (same names on the case-study page) |
 | `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags, both buttons. `wide`: spans 2 columns, details beside the title from 768 px |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
@@ -223,24 +244,41 @@ All `.astro` (zero JS) unless marked **island**.
 | `CountValue` | `value, animate?` | Accent mono number with the count-up markup; used by `MetricPill` and `ProofStrip` |
 | `CardActions` | `project, compact?` | "Case study" and "GitHub ↗" on both card kinds; compact buttons are 36 px high with a 44 px hit area |
 | `Screenshots` | `shots` | The cover and any `screenshots`, one per row, lazy, each linking to the full-size file |
+| `BentoHero` (5b.2) | `projects`, `commits` | The 12 / 6 / 1-column grid of DESIGN §6.4; tiles in reading order |
+| `BentoTile` (5b.2) | `label?`, `class` | `Card` with reserved height, entrance index, `data-tilt`, `data-spotlight` |
+| `NameTile` (5b.2) | – | `<h1>`, `RoleRotator`, pitch, CTAs, `<canvas data-neural aria-hidden>` |
+| `StatusTile` (5b.2) | – | Status dot and text; `<time data-ist>` with a static IST fallback |
+| `GlobeTile` (5b.2) | – | Static SVG globe in the HTML; `data-globe` canvas laid over it when cobe loads |
+| `MedalTile` (5b.2) | – | "Rank" as text, 108 through `CountValue` (the current rule does not animate "Rank 108"), source link |
+| `RadarTile` (5b.2) | `counts` | Inline SVG computed at build time; `sr-only` list of the same counts |
+| `CommitsTile` (5b.2) | `commits` | Up to 5 rows: project, subject, date, link; "as of" build date |
+| `ContactTile` (5b.2) | – | Email + Copy, LinkedIn, GitHub. `ContactBlock`'s copy script becomes one delegated listener, since there are now two copy buttons |
+| `Marquee` (5b.2 / 5b.3) | `items`, `direction?`, `speed?` | CSS transform loop over two copies (the copy is `aria-hidden`); pauses on the Pause motion button; wraps statically without motion |
+| `PillNav` (5b.2) | – | Four links, sliding highlight, `aria-current`; plain links without JS |
+| `ViewSwitch` (5b.4) | – | Bento / List buttons (`aria-pressed`), hidden without JS |
+| `CursorLabel` (5b.4) | – | One element moved by `motion/cursor-label.ts` |
+| `MotionToggle` (5b.3) | – | "Pause motion" button (`aria-pressed`) |
 | `ChatLauncher` | – | Button only; on click `import()`s `ChatPanel` |
 | `ChatPanel` **island** (vanilla JS module, phase 7) | – | Message list, input, streaming render, citations as links; no framework |
 
 ## 6. Page composition
 
 ### Home (`index.astro`)
+
+As built (Phase 5): `Hero`, `ProofStrip`, then the sections below. From Phase 5b:
+
 ```
-BaseLayout(title="Yogender Godara · AI Engineer")
-  Hero
-  ProofStrip(stats from data/site.ts)
+BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
+  BentoHero                                          # 9 tiles, DESIGN §6.4
+  ProofStrip (3 stats)
   Section#projects
-    SectionHeading("// projects", "Things I've built")
-    FeaturedProjectCard × (featured, sorted by order)        # 3
-    ProjectCard grid × (not featured, sorted by order)       # 5, 2 columns ≥ 768 px; an odd last card spans both
+    SectionHeading("// projects", "Things I've built") + ViewSwitch
+    FeaturedProjectCard × 3                          # desktop Bento view: pinned reel
+    ProjectCard grid × 5                             # 2 columns ≥ 768 px; an odd last card spans both
   Section#experience  → ExperienceItem × n
-  Section#skills      → SkillGroup × 5
+  Section#skills      → Marquee × 2 (decorative) + SkillGroup × 5
   Section#achievements → AchievementCard × 4  |  Writing card
-  Section#contact     → ContactBlock
+  Section#contact     → closing line (heading with gradient fill) + ContactBlock
 ```
 
 ### Case study (`projects/[slug].astro`)
@@ -332,12 +370,54 @@ CaseStudyLayout(project)
 ```
 The same `[data-theme]` selectors work on any element, so a block can pin a theme (the styleguide shows both themes at once; `DiagramPanel` pins dark). Tokens live in `src/styles/global.css`: colours, gradients (per theme), the type scale (`text-display`, `text-h2`, `text-h3`, `text-body`, `text-small`, `text-eyebrow`, `text-stat`, `text-pill`, `text-tag`), radius (`rounded-card/button/pill`), `p-card`, `py-section`, `max-w-content/prose`.
 
-## 8. Motion
+## 8. Motion and client scripts
 
-- **Reveal on scroll:** elements with `data-reveal` start at `opacity:0; translate: 0 8px`. One `IntersectionObserver` (threshold 0.15) adds `.is-visible` once and then unobserves. ≈0.5 KB inline. Disabled under reduced motion; content is visible if JS is off (`<noscript>` style + `.no-js` default).
-- **Hover:** cards `transform: translateY(-2px)` + `box-shadow: var(--glow)`, 150 ms ease-out. Only `transform`, `opacity` and `box-shadow` animate (GPU-friendly, no layout).
-- **Hero glow:** two blurred radial gradients behind the name, slow 12 s drift with CSS `@keyframes` on `transform` only.
-- **Reading progress (case study):** CSS `animation-timeline: scroll()` bar; browsers without support show nothing.
+**As built (Phase 3–5):** one module, `src/scripts/effects.ts` (theme toggle, phone menu, reveal, count-up, terminal replay, border pause, spotlight). Only `transform`, `opacity` and `box-shadow` animate; content is visible without JS; reduced motion shows final states.
+
+**Phase 5b (planned). Effects list and timings: DESIGN §9.2.**
+
+```
+src/scripts/
+  effects.ts           # loaded with the page, no library: theme, reveal, count-up, terminal, spotlight,
+                       # pill highlight, IST clock, Bento/List switch, pause-motion preference
+  motion/
+    index.ts           # the only entry: decides what this device gets, then import()s it
+    env.ts             # reducedMotion, finePointer, wide, tall, webgl, paused (with change events)
+    neural-field.ts    # canvas, no library
+    decode.ts          # eyebrows, no library
+    draw-in.ts         # radar and diagram wipes (IntersectionObserver + CSS)
+    closing-line.ts    # SplitText + ScrollTrigger (desktop); CSS fill elsewhere
+    smooth-scroll.ts   # Lenis, wired to ScrollTrigger
+    reel.ts            # ScrollTrigger: pinned horizontal projects
+    pointer.ts         # tilt, magnetic buttons
+    cursor-label.ts
+    marquee-speed.ts   # skills rows follow scroll speed
+    globe.ts           # cobe
+```
+
+**What loads when**
+
+| When | What | Who |
+|---|---|---|
+| Before first paint | Inline head script: theme, `js` class, saved Bento/List view | Everyone |
+| With the page (deferred module) | `effects.ts` | Everyone |
+| After `load`, then `requestIdleCallback` (timeout fallback) | `motion/index.ts` | Everyone with motion allowed |
+| …then, no library | neural field, decode, draw-in | Phones and up |
+| …then, fine pointer and ≥ 1024 px | GSAP, ScrollTrigger, SplitText, Lenis: smooth scroll, reel, closing line, tilt, magnetic, cursor label, marquee speed | Desktop |
+| …then, ≥ 768 px, WebGL, globe tile in view | cobe | Tablet and desktop |
+| Never | No motion library is requested | `prefers-reduced-motion: reduce` |
+
+**Rules**
+- Entrance and shimmer are pure CSS, so nothing already painted is ever hidden by a script that arrives late.
+- The reel changes layout only if the Projects section is still below the viewport when it starts; otherwise the cards stay stacked until the next page load. It uses `position: sticky` for the pin and ScrollTrigger only for the sideways movement. A switch between Bento and List is a user action and may rebuild it.
+- Every animation loop stops when its element is off screen or the tab is hidden.
+- A failed `import()` leaves the static page as it is.
+- A change of the reduced-motion setting stops running motion without a reload.
+- GSAP is free to use under its standard "no charge" licence; it is not open source. Lenis and cobe are MIT.
+
+**JavaScript off:** every text and link is there. Numbers show their final values, the terminal its full text, the radar is drawn, the globe is the static image, the clock reads "IST (UTC+5:30)", marquees are wrapped lists, the pill nav is plain links, the view switch and Copy buttons are hidden.
+
+**Reduced motion:** no smooth scroll, entrance, shimmer, tilt, magnetic pull, reel, decode, marquees or cursor label; the neural field is one still frame and the globe the static image. Content and layout are otherwise the same.
 
 ## 9. SEO implementation
 
@@ -465,7 +545,7 @@ jobs:
       - run: pnpm lhci
 ```
 
-`lighthouserc.json` assertions: performance ≥ 0.95, accessibility = 1, best-practices ≥ 0.95, seo = 1, `largest-contentful-paint` ≤ 1800, `cumulative-layout-shift` ≤ 0.02, `total-blocking-time` ≤ 50, `resource-summary:script:size` ≤ 15000 (bytes, home page).
+`lighthouserc.json` assertions: performance ≥ 0.95, accessibility = 1, best-practices ≥ 0.95, seo = 1, `largest-contentful-paint` ≤ 1800, `cumulative-layout-shift` ≤ 0.02, `total-blocking-time` ≤ 50, `resource-summary:script:size` ≤ 15000 (bytes, home page). Phase 5b.2 changes the last two to 150 and 50000 (PERFORMANCE.md §1).
 
 ## 13. Accessibility checklist (implementation)
 
@@ -477,3 +557,18 @@ jobs:
 - Colour is never the only signal (badges also have text).
 - All animations off under `prefers-reduced-motion`.
 - Chat panel: focus trapped while open, `Esc` closes, live region announces "answer complete".
+- Phase 5b: content that moves by itself can be paused; the pinned reel follows keyboard focus; the pill nav never covers a focused element.
+
+## 14. Build-time GitHub commits (Phase 5b)
+
+`scripts/fetch-commits.mjs` writes `src/generated/commits.json` before `astro build`. No token.
+
+1. Repos: the `links.github` of every project.
+2. `GET https://api.github.com/repos/<owner>/<repo>/commits?author=Yogendergodara&per_page=20`, 5 s timeout, generic `User-Agent`.
+3. Keep a commit only if it has one parent and its first line passes the filter: not starting with `merge`, `revert`, `remove` or `chore`, and not mentioning secrets, keys, tokens, certificates, passwords, credentials or assistant config files (`CLAUDE.md`).
+4. One commit per repo, the 5 newest. Stored: project title, subject (cut at 72 characters), date, URL. No author name or email.
+5. Cache in `node_modules/.cache/` for 1 hour. Without a token GitHub allows 60 requests an hour per IP, and build servers share IPs.
+6. On any error or rate limit, take that repo's entry from `src/data/commits.fallback.json`. The build never fails because of GitHub.
+7. `--write-fallback` refreshes the committed file; read the diff before committing it. No list of names is stored in the repo; 5b.5 searches the built HTML for names instead.
+
+The tile shows the build's snapshot, so it is labelled "as of" the build date. Commits made under an email that is not linked to the GitHub account are not returned by the `author` filter.

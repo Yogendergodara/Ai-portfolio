@@ -4,7 +4,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 
 **Owner:** 👤 = you (needs your login or decision) · 🤖 = Claude · 🤝 = together
 
-**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner approved 2026-12-26) · Phase 4 ✅ (owner approved) · Phase 5 ✅ (owner review pending; real Safari untested) · Phase 6 ⬜ · Phase 7 ⬜ (optional)
+**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner approved 2026-12-26) · Phase 4 ✅ (owner approved) · Phase 5 ✅ (owner approved) · Phase 5b ⏳ (docs written, waiting for review) · Phase 6 ⬜ · Phase 7 ⬜ (optional)
 
 ---
 
@@ -85,6 +85,15 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 | [x] | 5.4 | View transitions card → page + reading progress bar | 🤖 | 5.3 |
 | [x] | 5.5 | "Next project" link + 404 page | 🤖 | 5.3 |
 | [x] | 5.6 | ✅ Check: all 7 pages, all links, Chrome + Firefox + Safari | 🤝 | 5.1–5.5 |
+
+## Phase 5b: Bento hero + Motion v2
+| ✓ | ID | Task | Owner | Depends on |
+|---|---|---|---|---|
+| [x] | 5b.1 | Docs: DESIGN §6.4 + §9.2, LLD, PERFORMANCE budgets, this table (no code) | 🤖 | 5.x |
+| [ ] | 5b.2 | Bento hero (9 tiles) + floating pill nav; project `areas` tags, `scripts/fetch-commits.mjs` + fallback, static globe, 3-stat proof strip, new limits in `lighthouserc.json`. Owner first confirms the open points (LLD §2 areas, desktop JS budget) | 🤝 | 5b.1 |
+| [ ] | 5b.3 | Motion system: `src/scripts/motion/`, DESIGN §9.2, Pause motion button | 🤖 | 5b.2 |
+| [ ] | 5b.4 | Projects Bento ↔ List switch + cursor-follow "View project" label | 🤖 | 5b.2 |
+| [ ] | 5b.5 | ✅ Check: `lhci` performance ≥ 95, CLS ≤ 0.02, TBT ≤ 150 ms; INP ≤ 200 ms; 60 fps scroll in Chrome's Performance panel; reduced motion; JavaScript off; 360–1440 px; JS weight on phone and desktop; no names in the built HTML | 🤝 | 5b.2–5b.4 |
 
 ## Phase 6: SEO, accessibility, performance, deploy, launch (1½ days)
 | ✓ | ID | Task | Owner | Depends on |
@@ -169,3 +178,4 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 | 2026-12-26 | **Small cards:** "Case study" and "GitHub ↗" in a compact size, shared with the featured cards (`CardActions`). Checked at 360/390/768/1440 in Chrome, Firefox and WebKit: 44 px hit area, not covered by the card link, keyboard order with focus ring in Chrome and Firefox, CLS 0 |
 | 2026-12-26 | **8th project added (owner approved the text).** Research & Contract Review Agents, `team`, no names. Role written from the commit history: the document indexing and search library, plus retrieval and reporting in the review agent (the research agent is almost wholly the teammate's commits). No measured result in the repo, so `metrics` may now be empty; Results and Key numbers hide themselves. Proof strip 7 → 8. The 3 screenshot alt texts are approved too |
 | 2026-12-26 | **Small-card grid:** with 5 cards the last one spans both columns, its tags and buttons beside the title from 768 px and lined up with the right-hand cards. Checked at 360–1440 in Chrome, Firefox and WebKit; CLS 0. Lab blocking time on this PC swung 2–212 ms between identical runs (limit 50): re-measure in Phase 6 |
+| 2026-12-26 | **Owner decision: bento hero and motion system (Phase 5b), with GSAP, Lenis and cobe. Budget change:** JS 15 KB → 50 KB gzip on phones and 80 KB on desktop (the libraries alone measure 64.5 KB; phones load none); TBT 50 → 150 ms; INP 100 → 200 ms; Lighthouse performance gate stays 95. LCP 1.8 s and CLS 0.02 unchanged. `lighthouserc.json` changes with 5b.2. Docs only in 5b.1 |

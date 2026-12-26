@@ -23,7 +23,7 @@ A fast, precise portfolio website that gets AI engineer interviews.
 | Framework | **Astro** (current stable, 7.x) + TypeScript: zero JS by default, typed content |
 | Styling | Tailwind CSS v4 with design tokens; dark "Midnight + Cyan" theme, light "Paper + Teal" |
 | Hosting | Vercel (free, global CDN, auto-deploy) |
-| Speed | Lighthouse 100 target; LCP ≤ 1.8 s; ≤ 15 KB JS; ≤ 350 KB first load |
+| Speed | Lighthouse ≥ 95; LCP ≤ 1.8 s; JS ≤ 50 KB on phones, ≤ 80 KB on desktop; ≤ 350 KB first load |
 | Content | One MDX file per project, validated at build; every metric needs a source |
 | Projects | Campaign Budget Agent, AlphaDesk, BreachPath (featured) · Buy or Wait, Hydra, FlytBase, CIFAR-10 CNN |
 | AI feature | Optional "Ask my portfolio" assistant (BM25 + streaming LLM, cites pages) |

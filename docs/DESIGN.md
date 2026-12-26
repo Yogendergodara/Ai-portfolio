@@ -7,14 +7,14 @@
 **Three rules**
 1. **Proof gets the colour.** Accent colour is spent on metrics, links and the name, never on decoration.
 2. **Every section is scannable in 5 seconds:** eyebrow → heading → one line → details.
-3. **Purposeful motion.** Motion shows how the systems work (data flowing through diagrams, numbers landing), never decoration for its own sake. Only `transform`/`opacity` are animated, nothing animates the LCP `<h1>`, and everything stops under `prefers-reduced-motion`.
+3. **Cinematic but purposeful motion.** Big moves are allowed (smooth scroll, a pinned project reel, tilt, a globe) when each one shows something true: data flowing, numbers landing, work being presented. Content never waits for motion: it is in the HTML and readable from the first paint, the `<h1>` is never hidden, no layout property is animated, and `prefers-reduced-motion` turns motion off. Spec: §9.2.
 
 **What makes it get attention (without slowing it down)**
 | Element | Effect | Cost |
 |---|---|---|
 | Gradient name (cyan → violet) | First thing the eye lands on | CSS only |
 | Soft glowing aurora behind the hero | Premium, "AI" feel | 2 CSS radial gradients |
-| Status chip with pulsing green dot: "Open to AI Engineer roles" | Says you're available, in 1 second | CSS only |
+| Status tile with pulsing green dot: "Open to AI Engineer roles" + live IST time (§6.4) | Says you're available, in 1 second | CSS + a tiny clock |
 | Proof strip: 4 big mono numbers | Credibility before any scrolling | Text only |
 | Architecture diagram on every project card | Shows real engineering, unlike text-only portfolios | One SVG each |
 | Glow border on card hover | Feels interactive and polished | `box-shadow` |
@@ -24,7 +24,7 @@
 | **Rotating role line** under the name: Agents · RAG · LLM evals · MLOps | Says "AI Engineer" in 3 seconds | CSS only |
 | **Cursor spotlight** on cards (soft cyan light follows the pointer) | Premium, tactile | ~0.4 KB JS, CSS variables |
 | **Animated gradient border** on the 3 featured cards (slow rotation) | Featured work stands out | CSS `@property` + `conic-gradient` |
-| **Neural dot grid** behind the hero (faint, masked, slow drift) | AI feel without images | CSS only |
+| **ASCII neural field** behind the name tile (Phase 5b; replaces the dot grid) | AI feel without images | Small canvas script, no library |
 | **Terminal replay card** in the hero: real eval output lines appear one by one (`500 PASS · 0 FAIL`) | Shows results, not claims | ~0.5 KB JS; only real output copied from the repo |
 | **Reading progress bar** on case studies | Polished reading | CSS scroll-driven animation, 0 JS |
 
@@ -185,20 +185,11 @@ numbers: mono 28 px accent · labels: 14 px muted · 2×2 grid on mobile
 
 ```
 ┌────────────────────────────────────────────────────────────────────┐
-│ YG.          Projects  Experience  Skills  Contact     ◐  [Resume] │ sticky, blur
+│ YG.                                                    ◐  [Resume] │ sticky, blur
 ├────────────────────────────────────────────────────────────────────┤
-│           (aurora glow behind)                                     │
-│  ● Open to AI Engineer roles                                       │
-│                                                                    │
-│  Yogender Godara              ← gradient, 64 px, LCP element       │
-│  AI Engineer · Agentic AI · Multi-Agent Systems · RAG              │
-│                                                                    │
-│  I build AI agents where code owns every number and the LLM        │
-│  explains it — with tests and evaluators to prove it.              │
-│                                                                    │
-│  [View projects]  [Resume ↓]      ⌂ GitHub  in LinkedIn  ✉ Email   │
+│  BENTO HERO: 9 tiles (§6.4)     name = <h1>, the LCP element       │
 ├────────────────────────────────────────────────────────────────────┤
-│  PROOF STRIP (4 stats)                                             │
+│  PROOF STRIP (3 stats; Rank 108 is a hero tile)                    │
 ├────────────────────────────────────────────────────────────────────┤
 │  // PROJECTS                                                       │
 │  Things I've built                                                 │
@@ -228,12 +219,13 @@ numbers: mono 28 px accent · labels: 14 px muted · 2×2 grid on mobile
 ├────────────────────────────────────────────────────────────────────┤
 │ © 2026 Yogender Godara · Built with Astro · Source                 │
 └────────────────────────────────────────────────────────────────────┘
+        floating, bottom centre: ( Home · Projects · Experience · Contact )
 ```
 
 ### 6.2 Home (mobile, 390 px)
-- Navbar: logo + theme + **Resume** button + menu icon (menu is a `<details>` element, no JS).
-- Hero name 40 px; buttons full width, stacked.
-- Proof strip 2×2.
+- Top bar: logo, theme, **Resume**. No menu icon: the floating bottom pill (§6.4) replaces the menu.
+- Hero: the bento tiles in one column (§6.4); name 40 px; buttons full width, stacked.
+- Proof strip: 3 stats in one column or a row of three, whichever fits without wrapping a value.
 - Cards single column; diagram above text.
 - Section gap 80 px.
 
@@ -262,6 +254,63 @@ numbers: mono 28 px accent · labels: 14 px muted · 2×2 grid on mobile
 └──────────────────────────────────────────────────────────┴─────────┘
 top: thin gradient reading-progress bar (CSS scroll timeline)
 ```
+
+### 6.4 Bento hero (Phase 5b, planned)
+
+An "AI Engineer dashboard" replaces the two-column hero. Nine tiles; DOM order is the reading order at every width.
+
+**Desktop (≥ 1024 px): 12 columns, 16 px gap**
+
+```
+┌───────────────────────────────────────────────┬─────────────────────┐
+│ 1  NAME (h1) · role · pitch · CTAs            │ 2  status + IST time│
+│    cols 1–8, rows 1–2                         ├─────────────────────┤
+│    ASCII neural field behind                  │ 3  globe (India)    │
+├─────────────┬─────────────────────────────┬───┴─────────────────────┤
+│ 4  medal    │ 5  terminal replay          │ 6  radar                │
+│ cols 1–3    │ cols 4–9                    │ cols 10–12              │
+├─────────────┴──────────────┬──────────────┴─────────────────────────┤
+│ 7  recent commits  1–6     │ 8  contact  7–12                       │
+├────────────────────────────┴────────────────────────────────────────┤
+│ 9  stack marquee  1–12                                              │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**Tablet (768–1023 px): 6 columns** · **Mobile (< 768 px): 1 column**
+
+```
+tablet                          mobile
+[ 1 name            ]           [1]
+[ 2 status ][ 3 globe ]         [2]
+[ 4 medal           ]           [3 static globe]
+[ 5 terminal        ]           [4]
+[ 6 radar  ][ 7 commits ]       [5]
+[ 8 contact         ]           [6] [7] [8]
+[ 9 marquee         ]           [9]
+```
+
+| # | Tile | Content (all from data files) | Without JS / reduced motion |
+|---|---|---|---|
+| 1 | Name | `<h1>` name (gradient, one shimmer sweep), role line (rotator), pitch, "View projects" + "Resume". ASCII neural field canvas behind, masked so text contrast is unaffected | Same text; no canvas without JS; one still frame with reduced motion |
+| 2 | Status | Green dot, "Open to AI Engineer roles", live time in IST | "IST (UTC+5:30)" instead of the time |
+| 3 | Globe | cobe globe, one marker on India, slow turn | A committed static SVG globe (also used below 768 px and without WebGL) |
+| 4 | Medal | Silver Medal · Rank 108 (the 108 counts up), HackerRank Orchestrate, Sept 2026, source link | Final number |
+| 5 | Terminal | The existing `TerminalReplay` with its source links | Full text |
+| 6 | Radar | 5 axes (Agents, RAG, CV, ML, MLOps): number of projects per area, computed from each project's `areas`. A hidden text list gives the same counts | Drawn |
+| 7 | Recent commits | Up to 5 commits from the project repos, fetched at build time (LLD §14): project, subject, date, link; "as of <build date>" | Same (it is static HTML) |
+| 8 | Contact | Email with Copy button, LinkedIn, GitHub. No phone number | Copy button hidden; the address is text |
+| 9 | Stack | Marquee of the technologies in the projects' `stack` lists, with a pause button | A static wrapped list |
+
+Every tile has its height reserved in CSS, so late scripts and images move nothing (CLS).
+
+**Floating pill nav.** Fixed at the bottom centre (16 px + safe-area inset): Home, Projects, Experience, Contact. A highlight slides to the section in view (`aria-current`). Targets ≥ 44 px, fits 360 px. Pages get matching bottom padding and `scroll-padding-bottom`, so it never covers content or a focused element. On case-study and 404 pages too. The top bar keeps the logo, theme toggle and Resume. "Skills" leaves the navigation (the section stays).
+
+**Projects: Bento ↔ List.** A two-button switch beside the section heading; the choice is saved and applied before first paint.
+- *Bento* (default): the 3 featured cards (a pinned horizontal reel on desktop, stacked elsewhere) and the 5 small cards.
+- *List*: all 8 as compact rows in `order` (title, tagline, one metric if any, both buttons); no reel.
+- Without JS the switch is hidden and Bento is shown.
+
+**Cursor label.** On desktop with a fine pointer, a small "View project" label follows the pointer over project cards. The real cursor stays; the label is `aria-hidden` and ignores pointer events.
 
 ## 7. Architecture diagram style (for every project)
 
@@ -307,7 +356,7 @@ All of the above are disabled with `prefers-reduced-motion: reduce`.
 | Reading progress | `animation-timeline: scroll()` on a 2 px gradient bar | Hidden where scroll timelines are unsupported |
 | Staggered reveal | grid children get `--i` and `transition-delay: calc(var(--i) * 60ms)` | Max 6 steps |
 
-**Budget after all effects:** total JS ≤ 6 KB gzip (limit stays 15 KB), Lighthouse 100 target, CLS ≤ 0.02, INP ≤ 100 ms.
+**Budget after all effects (up to Phase 5):** total JS ≤ 6 KB gzip, CLS ≤ 0.02. Phase 5b raises the budgets; see PERFORMANCE.md §1.
 
 **As built (Phase 3, measured):** all client behaviour is one bundled module, `src/scripts/effects.ts` (theme toggle, reveal, count-up, terminal replay, border pause, spotlight), plus the 400-byte theme script in `<head>`. Total JS on a page: 1,088 B (Astro prefetch) + 1,383 B inline, both gzip, about 2.5 KB. CLS is 0 with every effect running, on a 390, 768 and 1440 px viewport. Details that differ from, or add to, the table:
 
@@ -316,6 +365,54 @@ All of the above are disabled with `prefers-reduced-motion: reduce`.
 - **Terminal replay:** one block per line (newline text nodes between lines would register as layout shift), each line's height locked before the text is blanked; the typing caret is a character in the text, the blinking caret is a pseudo-element after the last line. A plain `sr-only` copy holds the full text. Lines come from `src/data/terminal.ts`, and `pnpm verify:sources` checks each one character for character against its GitHub source.
 - **Staggered reveal:** `.stagger` on the grid; the delay sits on `.is-visible` (a transition's delay is read from its end state) and only on opacity and translate, so hover transitions are not delayed.
 - **Animated border:** `@property --angle` (a custom property, not transform or opacity, as specified); runs only while the card is on screen.
+
+### 9.2 Motion system v2 (Phase 5b, planned)
+
+Libraries (owner approved): GSAP with ScrollTrigger and SplitText, Lenis, cobe. All are imported after first paint, and only where they are used (LLD §8). Phones load none of them.
+
+| Motion | Trigger | Animation | Duration / easing | Mobile | Reduced motion |
+|---|---|---|---|---|---|
+| Smooth scroll (Lenis) | Wheel, anchor links | Eased page scroll; native scrollbar and keyboard keys keep working | lerp 0.1 | Off (native) | Off |
+| Tile entrance (CSS only) | First paint | Tiles 2–9: opacity 0 → 1, translateY 16 px → 0, staggered. Tile 1 is never animated | 500 ms, `cubic-bezier(.2,.7,.2,1)`, 70 ms steps | 40 ms steps | None |
+| Name shimmer (CSS only) | After the entrance, once | A light sweep across the `<h1>` gradient (`background-position`); the text is visible before, during and after | 1.2 s ease-in-out | Same | None |
+| Count-ups | In view, once | As today (`effects.ts`) | 900 ms ease-out | Same | Final value |
+| Radar draw-in | In view, once | Outline draws (`stroke-dashoffset`), then the fill fades in | 900 ms + 300 ms ease-out | Same | Drawn |
+| Diagram draw-in | In view, once | Left-to-right wipe (`clip-path`); diagrams are images, so paths cannot be drawn one by one | 800 ms ease-out | Same | Shown |
+| 3D tilt + spotlight | Pointer over tiles and cards | rotateX/Y up to 4°, perspective 900 px; spotlight as today | Follows pointer; 200 ms return | None | None |
+| Magnetic buttons | Pointer near a primary button | Button leans up to 6 px towards it | 200 ms ease-out | None | None |
+| Pinned project reel | Scroll through Projects (Bento, ≥ 1024 px wide and ≥ 700 px tall) | The section sticks and the 3 featured cards slide sideways with the scroll; focusing a card scrolls to it | Scrubbed, 0.5 s catch-up | Stacked | Stacked |
+| Decode eyebrows | Eyebrow in view, once | Characters scramble into the final text (monospace, so width is fixed) | 450 ms | Same | Final text |
+| Skills marquee (2 rows) | In view | Rows move in opposite directions above the skill cards; speed follows scroll speed. Decorative copy, `aria-hidden` | 40 s per loop at rest | Steady speed | Hidden (the cards carry the content) |
+| Stack marquee (tile 9) | In view | One row, endless | 30 s per loop | Same | Static, wrapped |
+| Closing line | Scroll | The contact heading fills from muted to the brand gradient | Scroll-linked | Filled on view | Filled |
+| Neural field (tile 1) | In view, tab visible | ASCII nodes and links drift, ≤ 30 fps | Continuous | Fewer characters | One still frame |
+| Globe (tile 3) | In view | Slow turn | 30 s per turn | Static image | Static image |
+| Pill highlight | Section change | Slides to the item | 250 ms | Same | Jumps |
+| Cursor label | Pointer over a project card | Follows the pointer | 120 ms | None | None |
+
+**Pause motion.** Anything that moves by itself for more than 5 s (marquees, globe, neural field) has a "Pause motion" button (beside the stack marquee and in the footer), saved like the theme (WCAG 2.2.2).
+
+**What this replaces**
+
+| Today | Becomes |
+|---|---|
+| Neural dot grid (`.dot-grid`) | ASCII neural field |
+| Two-column hero, status chip, hero social icons (`Hero.astro`) | Bento tiles 1, 2, 5 and 8 |
+| Section links in the top bar, the `<details>` phone menu and its code in `effects.ts` | Bottom pill nav |
+| Card hover lift (`translateY -2px`) | Tilt on pointer devices; the lift stays for keyboard focus |
+| Staggered reveal of the featured cards | Pinned reel on desktop; reveal stays where they are stacked |
+| Proof strip with 4 stats | 3 stats (Rank 108 moves to tile 4) |
+
+Kept as they are: aurora, gradient name, role rotator, terminal replay, count-up, reveal, spotlight, featured-card gradient border, flowing diagram edges, view transitions, reading progress.
+
+**Rejected**
+
+| Idea | Why not |
+|---|---|
+| Loading screen | Hides content that is already there and delays it (LCP) |
+| Wheel view for projects | One project at a time, hijacks scroll, awkward with keyboard, touch and screen readers |
+| Full custom cursor | Overrides the visitor's cursor size and contrast settings, lags on slow machines, does nothing on touch |
+| Three.js | Far heavier than the whole JS budget for one decoration; cobe draws the globe in about 7 KB |
 
 ## 10. Voice and copy style
 - Short sentences. Numbers first ("335 tests passing", not "comprehensive testing").

@@ -36,8 +36,8 @@ A personal portfolio website for **Yogender Godara, AI Engineer**, that:
 
 | ID | Area | Target |
 |---|---|---|
-| N-01 | Speed | Mobile Lighthouse Performance **100** (CI fails below 95); LCP ≤ 1.8 s, CLS ≤ 0.02, TBT ≤ 50 ms (full budget in [PERFORMANCE.md](PERFORMANCE.md)) |
-| N-02 | Weight | Home page first load ≤ 350 KB transferred; ≤ 15 KB JavaScript on pages without chat |
+| N-01 | Speed | Mobile Lighthouse Performance **≥ 95** (CI gate); LCP ≤ 1.8 s, CLS ≤ 0.02, TBT ≤ 150 ms (full budget in [PERFORMANCE.md](PERFORMANCE.md)) |
+| N-02 | Weight | Home page first load ≤ 350 KB transferred; JavaScript ≤ 50 KB gzip on phones, ≤ 80 KB on desktop (from Phase 5b) |
 | N-03 | Accessibility | WCAG 2.2 AA; Lighthouse Accessibility 100 |
 | N-04 | SEO | Lighthouse SEO 100; sitemap; structured data (JSON-LD) |
 | N-05 | Availability | Static files on a global CDN; no server needed for any page |
@@ -180,7 +180,7 @@ sequenceDiagram
 | Content | **MDX + content collections** | CMS (Sanity, Contentful) | No external service, no API latency, content versioned in git |
 | Hosting | **Vercel** | Netlify, Cloudflare Pages, GitHub Pages | Free, global CDN, git-push deploys, preview URL per branch, functions for chat |
 | Diagrams | **SVG files** in site colours | Mermaid in the browser | Mermaid in the browser costs ≈700 KB JS; SVG costs a few KB |
-| Motion | **CSS + IntersectionObserver** | Framer Motion | Framer Motion adds ≈30–50 KB JS for effects CSS can do |
+| Motion | **CSS + IntersectionObserver**; from Phase 5b also GSAP, Lenis and cobe, imported after first paint on larger screens only | Framer Motion, Three.js | CSS covers phones and the first paint; the libraries do the desktop scroll effects and the globe (DESIGN §9.2) |
 | Page transitions | **Native CSS View Transitions** | Astro ClientRouter, SPA router | Zero JS, progressive enhancement |
 | Chat retrieval | **BM25 over prebuilt index** | Vector DB, embeddings at runtime | ~60 chunks of own text: keyword search is accurate enough, takes ≈2 ms and needs no model or extra service |
 | Chat LLM | **OpenAI-compatible API, default Groq** | Self-hosted model | Very low time-to-first-token, free tier; provider can be switched by changing 2 env vars |
