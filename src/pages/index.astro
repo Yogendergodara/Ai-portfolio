@@ -1,20 +1,102 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import AchievementCard from "../components/AchievementCard.astro";
+import Button from "../components/Button.astro";
+import Card from "../components/Card.astro";
+import ContactBlock from "../components/ContactBlock.astro";
+import ExperienceItem from "../components/ExperienceItem.astro";
+import FeaturedProjectCard from "../components/FeaturedProjectCard.astro";
+import Hero from "../components/Hero.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import ProofStrip from "../components/ProofStrip.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import SkillGroup from "../components/SkillGroup.astro";
+import skillsFile from "../content/skills.json";
+import achievementsFile from "../content/achievements.json";
+import { proofStrip, sections, site, ui, writing } from "../data/site";
+
+const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured);
+const others = projects.filter((p) => !p.data.featured);
+const experience = (await getCollection("experience")).sort(
+  (a, b) => b.data.start.valueOf() - a.data.start.valueOf(),
+);
+
+// Collections come back in no fixed order: keep the order of the JSON files.
+const inFileOrder = <T extends { id: string }>(entries: T[], file: { id: string }[]) =>
+  file.flatMap(({ id }) => entries.filter((e) => e.id === id));
+const skills = inFileOrder(await getCollection("skills"), skillsFile);
+const achievements = inFileOrder(await getCollection("achievements"), achievementsFile);
 ---
 
-<BaseLayout
-  title="Yogender Godara · AI Engineer"
-  description="Portfolio of Yogender Godara, AI Engineer: agentic AI, multi-agent systems and RAG."
->
-  <main class="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-4 px-6">
-    <p class="font-mono text-sm tracking-widest text-accent uppercase">// portfolio</p>
-    <h1 class="text-4xl font-extrabold tracking-tight sm:text-6xl">Yogender Godara</h1>
-    <p class="text-lg text-muted">AI Engineer · Agentic AI · Multi-Agent Systems · RAG</p>
-    <p class="text-muted">The full site is being built. Code is on GitHub.</p>
-    <p>
-      <a class="text-accent underline underline-offset-4" href="https://github.com/Yogendergodara">
-        github.com/Yogendergodara
-      </a>
-    </p>
-  </main>
+<BaseLayout title={`${site.name} · ${site.jobTitle}`} description={site.description}>
+  <div class="gap-section flex flex-col">
+    <div class="flex flex-col gap-12">
+      <Hero />
+      <ProofStrip stats={proofStrip} />
+    </div>
+
+    <section id="projects" aria-labelledby="projects-title" class="container-page">
+      <SectionHeading id="projects-title" {...sections.projects} />
+      <div class="stagger mt-10 flex flex-col gap-6">
+        {featured.map((project) => (
+          <FeaturedProjectCard project={project} />
+        ))}
+      </div>
+      <h3 class="sr-only">{ui.moreProjects}</h3>
+      <div class="stagger mt-6 grid gap-6 md:grid-cols-2">
+        {others.map((project) => (
+          <ProjectCard project={project} />
+        ))}
+      </div>
+    </section>
+
+    <section id="experience" aria-labelledby="experience-title" class="container-page">
+      <SectionHeading id="experience-title" {...sections.experience} />
+      <ol class="mt-10 flex flex-col gap-8">
+        {experience.map((entry) => (
+          <ExperienceItem experience={entry} />
+        ))}
+      </ol>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title" class="container-page">
+      <SectionHeading id="skills-title" {...sections.skills} />
+      <ul class="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {skills.map((group) => (
+          <SkillGroup {...group.data} />
+        ))}
+      </ul>
+    </section>
+
+    <div class="container-page gap-section grid lg:grid-cols-[2fr_1fr] lg:gap-8">
+      <section id="achievements" aria-labelledby="achievements-title" class="min-w-0">
+        <SectionHeading id="achievements-title" {...sections.achievements} />
+        <ul class="stagger mt-10 grid gap-4 sm:grid-cols-2">
+          {achievements.map((a) => (
+            <AchievementCard {...a.data} />
+          ))}
+        </ul>
+      </section>
+      <section id="writing" aria-labelledby="writing-title" class="flex min-w-0 flex-col">
+        <SectionHeading id="writing-title" {...sections.writing} />
+        <Card as="article" interactive reveal class="mt-10 flex flex-1 flex-col items-start gap-3">
+          <h3 class="text-h3 text-text">{writing.title}</h3>
+          <p class="text-body text-muted">{writing.summary}</p>
+          <Button href={writing.url} variant="secondary" class="mt-auto">
+            {ui.readPost}
+            <span class="sr-only">: {writing.title}</span>
+          </Button>
+        </Card>
+      </section>
+    </div>
+
+    <section id="contact" aria-labelledby="contact-title" class="container-page">
+      <SectionHeading id="contact-title" {...sections.contact} />
+      <div class="mt-8">
+        <ContactBlock />
+      </div>
+    </section>
+  </div>
 </BaseLayout>

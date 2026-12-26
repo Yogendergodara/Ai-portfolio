@@ -1,0 +1,73 @@
+---
+// Large card: architecture diagram left, text right (diagram on top below 1024 px). The title link is stretched over
+// the whole card; every other link sits above it (.card-link).
+import type { CollectionEntry } from "astro:content";
+import { ui } from "../data/site";
+import Badge from "./Badge.astro";
+import Button from "./Button.astro";
+import Card from "./Card.astro";
+import DiagramPanel from "./DiagramPanel.astro";
+import Icon from "./Icon.astro";
+import MetricPill from "./MetricPill.astro";
+import TechTag from "./TechTag.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+const { project } = Astro.props;
+const p = project.data;
+const href = `/projects/${project.id}`;
+---
+
+<Card
+  as="article"
+  featured
+  reveal
+  class="grid items-center gap-6 lg:grid-cols-2 lg:gap-8"
+  style={`view-transition-name: project-${project.id}`}
+>
+  <DiagramPanel src={p.diagram} alt={p.diagramAlt} class="min-w-0" />
+  <div class="flex min-w-0 flex-col items-start gap-4">
+    <div class="flex flex-wrap items-center gap-3">
+      {p.badges.map((type) => (
+        <Badge type={type} />
+      ))}
+      {p.event && <span class="font-mono text-tag text-muted">{p.event}</span>}
+    </div>
+    <h3 class="text-h3 text-text">
+      <a href={href} class="stretched-link">
+        {p.title}
+      </a>
+    </h3>
+    <p class="text-body text-muted">{p.tagline}</p>
+    <ul class="flex flex-wrap gap-2">
+      {p.metrics
+        .filter((m) => m.highlight)
+        .map((metric) => (
+          <li class="card-link flex">
+            <MetricPill metric={metric} />
+          </li>
+        ))}
+    </ul>
+    <ul class="flex flex-wrap gap-2">
+      {p.stack.slice(0, 5).map((name) => (
+        <li class="flex">
+          <TechTag name={name} />
+        </li>
+      ))}
+    </ul>
+    <div class="flex flex-wrap gap-3">
+      <Button href={href} class="card-link">
+        {ui.caseStudy}
+        <span class="sr-only">: {p.title}</span>
+      </Button>
+      {p.links.github && (
+        <Button href={p.links.github} variant="secondary" class="card-link">
+          {ui.github}
+          <span class="sr-only">: {p.title}</span>
+          <Icon name="external" size={16} />
+        </Button>
+      )}
+    </div>
+  </div>
+</Card>

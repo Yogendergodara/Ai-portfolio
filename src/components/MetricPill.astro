@@ -1,10 +1,8 @@
 ---
 // One verified number. Takes the schema's `metric` object and links to the page that shows it (LLD §5).
-// Plain numbers count up once when they scroll into view (DESIGN §9.1, src/scripts/effects.ts). The final value is
-// in the HTML for no-JS, search engines and screen readers (a constant sr-only copy; the animated copy is
-// aria-hidden), and the box has a fixed width in `ch`, so counting never moves anything.
+// The number itself (and its count-up) is CountValue.
 import type { CollectionEntry } from "astro:content";
-import { parseCount } from "../lib/count";
+import CountValue from "./CountValue.astro";
 
 type Metric = CollectionEntry<"projects">["data"]["metrics"][number];
 
@@ -15,7 +13,6 @@ interface Props {
   class?: string;
 }
 const { metric, animate = true, class: className = "" } = Astro.props;
-const count = animate ? parseCount(metric.value) : null;
 ---
 
 <a
@@ -28,27 +25,7 @@ const count = animate ? parseCount(metric.value) : null;
     className,
   ]}
 >
-  {count ? (
-    <>
-      <span
-        class="font-mono text-pill text-accent num shrink-0 whitespace-nowrap"
-        aria-hidden="true"
-        data-count={count.number}
-        data-decimals={count.decimals}
-        data-prefix={count.prefix}
-        data-suffix={count.suffix}
-        data-grouped={count.grouped}
-        style={`min-width:${metric.value.length}ch`}
-      >
-        {metric.value}
-      </span>
-      <span class="sr-only">{metric.value}</span>
-    </>
-  ) : (
-    <span class="font-mono text-pill text-accent num shrink-0 whitespace-nowrap">
-      {metric.value}
-    </span>
-  )}
+  <CountValue value={metric.value} animate={animate} class="text-pill" />
   <span class="text-small text-muted group-hover:text-text">{metric.label}</span>
   <span class="sr-only"> (source, opens in a new tab)</span>
 </a>

@@ -4,7 +4,9 @@
 // cards only) also turns a conic gradient around the border while the card is on screen.
 // For a whole-card link without nested links, put class "stretched-link" on the main <a> and class "card-link"
 // on every other link or button inside.
-interface Props {
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"div">, "class"> {
   as?: "div" | "article" | "li" | "section";
   interactive?: boolean;
   /** Featured cards: animated gradient border (implies interactive). */
@@ -22,6 +24,7 @@ const {
   spotlight,
   reveal = false,
   class: className = "",
+  ...rest
 } = Astro.props;
 const lively = interactive || featured;
 const light = spotlight ?? lively;
@@ -37,6 +40,7 @@ const light = spotlight ?? lively;
   data-reveal={reveal ? "" : undefined}
   data-spotlight={light ? "" : undefined}
   data-border-anim={featured ? "" : undefined}
+  {...rest}
 >
   <slot />
 </Tag>

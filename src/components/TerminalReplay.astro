@@ -5,6 +5,8 @@
 // source link below the terminal. Lines come from src/data/terminal.ts and are checked against their sources by
 // scripts/verify-sources.mjs.
 //
+// The box has `contain: content`, so each typed character lays out the terminal only, not the whole page.
+//
 // The <pre> content is built as ONE string on purpose: inside <pre>, any indentation or line break that a template
 // or a formatter adds would be rendered as real blank lines.
 import type { TerminalLine } from "../data/terminal";
@@ -30,7 +32,7 @@ const screen = lines
 ---
 
 <figure class:list={["flex flex-col gap-4", className]}>
-  <div class="bg-surface-2 border-border rounded-card overflow-hidden border">
+  <div class="bg-surface-2 border-border rounded-card overflow-hidden border [contain:content]">
     <div class="border-border text-muted flex items-center gap-3 border-b px-4 py-2.5">
       <span class="flex gap-1.5" aria-hidden="true">
         <span class="bg-border size-2.5 rounded-full"></span>

@@ -1,0 +1,36 @@
+---
+// A number that counts up once when it scrolls into view (DESIGN §9.1, src/scripts/effects.ts). Plain numbers only
+// (src/lib/count.ts); anything else is printed as it is. The final value is in the HTML for no-JS, search engines and
+// screen readers (a constant sr-only copy; the animated copy is aria-hidden), and the box has a fixed width in `ch`,
+// so counting never moves anything.
+import { parseCount } from "../lib/count";
+
+interface Props {
+  value: string;
+  animate?: boolean;
+  class?: string;
+}
+const { value, animate = true, class: className = "" } = Astro.props;
+const count = animate ? parseCount(value) : null;
+const classes = ["font-mono text-accent num shrink-0 whitespace-nowrap", className];
+---
+
+{count ? (
+  <>
+    <span
+      class:list={classes}
+      aria-hidden="true"
+      data-count={count.number}
+      data-decimals={count.decimals}
+      data-prefix={count.prefix}
+      data-suffix={count.suffix}
+      data-grouped={count.grouped}
+      style={`min-width:${value.length}ch`}
+    >
+      {value}
+    </span>
+    <span class="sr-only">{value}</span>
+  </>
+) : (
+  <span class:list={classes}>{value}</span>
+)}

@@ -1,0 +1,47 @@
+---
+// Email (mailto + copy) and profile links. No phone number. The copy button needs JavaScript, so CSS shows it only
+// when JS runs; the address is also printed as text.
+import { site, ui } from "../data/site";
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+---
+
+<div class="flex flex-col items-start gap-4">
+  <p class="font-mono text-body text-text break-all">{site.email}</p>
+  <div class="flex flex-wrap items-center gap-3">
+    <Button href={`mailto:${site.email}`}>
+      <Icon name="mail" size={18} />
+      {ui.emailMe}
+    </Button>
+    <Button
+      variant="secondary"
+      class="js-only"
+      data-copy={site.email}
+      data-done={ui.copied}
+      data-failed={ui.copyFailed}
+    >
+      <Icon name="copy" size={18} />
+      {ui.copyEmail}
+    </Button>
+    <Button href={site.links.github} variant="icon" label={ui.github}>
+      <Icon name="github" />
+    </Button>
+    <Button href={site.links.linkedin} variant="icon" label={ui.linkedin}>
+      <Icon name="linkedin" />
+    </Button>
+  </div>
+  <p class="text-small text-muted min-h-6" role="status" data-copy-status></p>
+</div>
+
+<script is:inline>
+  document.querySelector("[data-copy]")?.addEventListener("click", async (event) => {
+    const button = event.currentTarget;
+    const status = document.querySelector("[data-copy-status]");
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      status.textContent = button.dataset.done;
+    } catch {
+      status.textContent = button.dataset.failed;
+    }
+  });
+</script>

@@ -1,0 +1,24 @@
+---
+import { site, ui } from "../data/site";
+
+const year = new Date().getFullYear(); // build time
+---
+
+<footer class="border-border mt-section border-t">
+  <div class="container-page text-small text-muted flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-6">
+    <p>
+      © {year} {site.name}
+    </p>
+    <p class="flex flex-wrap items-center gap-x-4">
+      <span>{ui.builtWith}</span>
+      <a
+        href={site.links.source}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-accent inline-flex min-h-11 items-center underline underline-offset-4"
+      >
+        {ui.source}
+      </a>
+    </p>
+  </div>
+</footer>

@@ -62,3 +62,49 @@ export const writing = {
   // Links to the post in the BreachPath repo until it is published elsewhere (CONTENT.md §7).
   url: "https://github.com/Yogendergodara/breachpath/blob/main/docs/blog.md",
 } as const;
+
+// Short text of the page itself: navigation, section headings, buttons. Components hold no copy of their own.
+export const ui = {
+  skip: "Skip to content",
+  monogram: "YG.",
+  navLabel: "Main",
+  menu: "Menu",
+  nav: [
+    { label: "Projects", id: "projects" },
+    { label: "Experience", id: "experience" },
+    { label: "Skills", id: "skills" },
+    { label: "Contact", id: "contact" },
+  ],
+  resume: "Resume",
+  viewProjects: "View projects",
+  caseStudy: "Case study",
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  email: "Email",
+  emailMe: "Email me",
+  copyEmail: "Copy email",
+  copied: "Email copied",
+  copyFailed: "Could not copy. Select the address above.",
+  readPost: "Read the post",
+  present: "Present",
+  builtWith: "Built with Astro",
+  source: "Source",
+  proofLabel: "Highlights",
+  moreProjects: "More projects",
+} as const;
+
+// Rotating role line under the name (DESIGN §9.1: exactly four).
+export const roles: [string, string, string, string] = ["agents", "RAG", "LLM evaluation", "MLOps"];
+
+export const sections = {
+  projects: {
+    eyebrow: "// projects",
+    title: "Things I've built",
+    intro: "Agents, evaluators and ML systems, each with real results.",
+  },
+  experience: { eyebrow: "// experience", title: "Where I work" },
+  skills: { eyebrow: "// skills", title: "What I work with" },
+  achievements: { eyebrow: "// achievements", title: "Achievements" },
+  writing: { eyebrow: "// writing", title: "Writing" },
+  contact: { eyebrow: "// contact", title: "Let's build something reliable with AI." },
+} as const;

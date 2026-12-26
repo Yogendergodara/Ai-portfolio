@@ -146,7 +146,7 @@ Written 2026-12-26 from the project files; each row is a `metrics` entry in `src
 
 Corrections to the project facts above, found while reading the READMEs: Buy or Wait's stack is LangGraph + Mistral `ministral-14b` (text) + Gemini 2.5 Flash through OpenRouter (vision), not "Mistral API" alone; its README reports offline-mode scores only (20/25 status, 4/25 safe amount on the 25 labelled rows), no score for the submitted LLM-enabled run. The site shows the 20/25 status metric only (owner decision 2026-12-26); the 4/25 safe-amount figure appears once, as an honest limitation. Other numbers used in the case-study prose (not metrics) are in the evidence files with their sources.
 
-### 3.10 Terminal replay lines (Phase 3, not on the home page until the owner approves)
+### 3.10 Terminal replay lines (on the home page since Phase 4; owner approved 2026-12-26)
 
 Campaign Budget Agent, independent evaluator. Each line is copied character for character from the cited GitHub file; `pnpm verify:sources` re-checks all six against GitHub (6/6 on 2026-12-26). Source in code: `src/data/terminal.ts`.
 

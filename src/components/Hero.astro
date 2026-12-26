@@ -1,0 +1,51 @@
+---
+// First screen. The <h1> is the LCP element: plain text, never animated, solid colour where the gradient is not
+// supported. On phones the terminal sits below the text.
+import { roles, site, ui } from "../data/site";
+import { campaignTerminal } from "../data/terminal";
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+import RoleRotator from "./RoleRotator.astro";
+import TerminalReplay from "./TerminalReplay.astro";
+
+const socials = [
+  { label: ui.github, href: site.links.github, icon: "github" },
+  { label: ui.linkedin, href: site.links.linkedin, icon: "linkedin" },
+  { label: ui.email, href: `mailto:${site.email}`, icon: "mail" },
+] as const;
+---
+
+<section class="relative isolate overflow-hidden">
+  <div class="dot-grid"></div>
+  <div class="aurora"></div>
+  <div class="container-page grid items-center gap-12 pt-12 pb-4 md:pt-20 lg:grid-cols-[1.15fr_1fr]">
+    <div class="flex min-w-0 flex-col items-start gap-5">
+      <p class="border-border bg-surface rounded-pill text-small text-text inline-flex items-center gap-2.5 border px-3.5 py-1.5">
+        <span class="status-dot" aria-hidden="true"></span>
+        {site.status}
+      </p>
+      <h1 class="text-display text-gradient">{site.name}</h1>
+      <p class="text-h3 text-muted">
+        <span aria-hidden="true">{site.jobTitle} · </span>
+        <RoleRotator prefix={site.jobTitle} words={roles} class="text-text" />
+      </p>
+      <p class="measure text-body text-muted">{site.pitch}</p>
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <Button href="#projects">{ui.viewProjects}</Button>
+        <Button href={site.links.resume} variant="secondary">
+          {ui.resume}
+        </Button>
+      </div>
+      <ul class="flex gap-2">
+        {socials.map((s) => (
+          <li>
+            <Button href={s.href} variant="icon" label={s.label}>
+              <Icon name={s.icon} />
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <TerminalReplay title={campaignTerminal.title} lines={campaignTerminal.lines} class="min-w-0" />
+  </div>
+</section>

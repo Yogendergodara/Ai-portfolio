@@ -4,7 +4,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 
 **Owner:** 👤 = you (needs your login or decision) · 🤖 = Claude · 🤝 = together
 
-**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner review of `/styleguide` and of the terminal replay pending) · Phase 4 ⬜ · Phase 5 ⬜ · Phase 6 ⬜ · Phase 7 ⬜ (optional)
+**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner approved 2026-12-26) · Phase 4 ✅ (owner look at the home page pending) · Phase 5 ⬜ · Phase 6 ⬜ · Phase 7 ⬜ (optional)
 
 ---
 
@@ -64,17 +64,17 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 | [x] | 3.5 | `/styleguide` page: every component, both themes; `noindex`, filtered out of the sitemap, not linked from navigation | 🤖 | 3.2 |
 | [x] | 3.6 | Architecture SVGs use dark-theme colours (fixed hex). Decide: show them on an always-dark figure panel in both themes (no regeneration). Check in light theme on `/styleguide` | 🤖 | 3.5 |
 | [x] | 3.7 | Signature effects (DESIGN §1 table + §9.1): flowing diagram edges (in `gen-diagrams.mjs`), count-up, rotating role line, cursor spotlight, animated gradient border, neural dot grid, terminal replay component, staggered reveal. All demoed on `/styleguide` | 🤖 | 3.4, 3.6 |
-| [x] | 3.8 | ✅ Check (technical part done 2026-12-26, see the Log; **the owner's look at `/styleguide` in both themes and the approval of the terminal replay for the home page are still open**): `pnpm check`, `lint`, `build`, `links` pass; contrast of every token vs `bg`/`surface` matches DESIGN §2; JS ≤ 6 KB gzip; CLS 0 on `/styleguide`; all motion off under reduced motion; owner looks at `/styleguide` in both themes | 🤝 | 3.1–3.7 |
+| [x] | 3.8 | ✅ Check (technical part done 2026-12-26, see the Log; owner review approved 2026-12-26, including the terminal replay (all 6 lines with source links) on the home page): `pnpm check`, `lint`, `build`, `links` pass; contrast of every token vs `bg`/`surface` matches DESIGN §2; JS ≤ 6 KB gzip; CLS 0 on `/styleguide`; all motion off under reduced motion; owner looks at `/styleguide` in both themes | 🤝 | 3.1–3.7 |
 
 ## Phase 4: Home page (1 day)
 | ✓ | ID | Task | Owner | Depends on |
 |---|---|---|---|---|
-| [ ] | 4.1 | BaseLayout: head, SEO, skip link, Navbar, Footer | 🤖 | 3.x |
-| [ ] | 4.2 | Hero: status chip, gradient name, rotating role line, pitch, CTAs, socials, aurora + neural dot grid, terminal replay card (real Campaign Budget Agent eval output) | 🤖 | 4.1 |
-| [ ] | 4.3 | ProofStrip | 🤖 | 4.1 |
-| [ ] | 4.4 | FeaturedProjectCard × 3 + ProjectCard grid × 4 | 🤖 | 2.13 |
-| [ ] | 4.5 | Experience, Skills, Achievements, Writing, Contact | 🤖 | 2.11 |
-| [ ] | 4.6 | ✅ Check: 360 / 390 / 768 / 1024 / 1440 px widths | 🤝 | 4.1–4.5 |
+| [x] | 4.1 | BaseLayout: head, SEO, skip link, Navbar, Footer | 🤖 | 3.x |
+| [x] | 4.2 | Hero: status chip, gradient name, rotating role line, pitch, CTAs, socials, aurora + neural dot grid, terminal replay card (real Campaign Budget Agent eval output) | 🤖 | 4.1 |
+| [x] | 4.3 | ProofStrip | 🤖 | 4.1 |
+| [x] | 4.4 | FeaturedProjectCard × 3 + ProjectCard grid × 4 | 🤖 | 2.13 |
+| [x] | 4.5 | Experience, Skills, Achievements, Writing, Contact | 🤖 | 2.11 |
+| [x] | 4.6 | ✅ Check: 360 / 390 / 768 / 1024 / 1440 px widths | 🤝 | 4.1–4.5 |
 
 ## Phase 5: Case-study pages (1 day)
 | ✓ | ID | Task | Owner | Depends on |
@@ -154,3 +154,8 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 | 2026-12-26 | AlphaDesk numbers checked in a fresh clone: 5 analysts, 2 MCP servers, 11 tool domains, no-order architecture test confirmed. README's "172 tests passing" is stale (about 2,100 test functions now), so no test count is used; "96 commits" dropped (CONTENT §3.2) |
 | 2026-12-26 | **Owner:** PROMPTS.md deleted; prompts are now written per phase from the live repo state. Phase 3 rows rewritten to match what already exists (tokens, fonts, no-flash script from Phase 1) and what is missing; new 3.6 (architecture SVGs in light theme), check moved to 3.7 |
 | 2026-12-26 | **Owner: design upgrade.** DESIGN §1 rule 3 "Calm motion" → "Purposeful motion"; 8 signature effects added (DESIGN §1 table, spec in §9.1): flowing diagram edges, count-up, rotating role line, cursor spotlight, animated gradient border, neural dot grid, terminal replay (real output only), reading progress bar. New task 3.7, check → 3.8; 4.2 and 5.4 extended. JS target ≤ 6 KB gzip (limit stays 15 KB) |
+| 2026-12-26 | **Phase 3 owner review: approved.** The terminal replay (all 6 lines, with source links) may go on the home page |
+| 2026-12-26 | **Phase 4 done (4.1–4.6).** Home page built from `src/data/site.ts` and the content collections; the Phase 1 placeholder is gone. New components: Navbar, Footer, Hero, ProofStrip, FeaturedProjectCard, ProjectCard, ExperienceItem, SkillGroup, AchievementCard, ContactBlock, Icon, CountValue (shared by MetricPill and ProofStrip). UI text (nav, buttons, section headings, role words) moved into `site.ts`; the headings "Where I work" and "What I work with" are new copy for the owner to check. Only the "7" in the proof strip counts up: `Rank 108`, `SDE-1` and `400+` are not plain numbers under DESIGN §9.1. Head has basic Open Graph tags; JSON-LD and OG images stay in 6.1 and 6.2. Card prefetch is **not** enabled yet: prefetching missing pages would log 404s |
+| 2026-12-26 | **Temporary until Phase 5:** `/projects/<slug>` links 404. They are excluded in `scripts/check-links.mjs` (7 URLs) and in lychee (`ci.yml`). Remove both exclusions when the case-study pages land. lychee also excludes linkedin.com and leetcode.com, which block automated requests |
+| 2026-12-26 | **4.6 verification.** `pnpm check` 0/0/0, `lint`, `build`, `links`, `contrast`, `verify:sources` (37/37 metrics, 108/108 evidence, 6/6 terminal lines) pass. Real Chrome at 360/390/768/1024/1440: no horizontal scroll, CLS 0, no console errors; keyboard reaches every link and button (skip link, menu, Escape, toggle, visible focus ring); JS off and reduced motion show all content, 0 running animations under reduced motion. JS 2.6 KB gzip, HTML 10.7 KB gzip, first load 106–108 KB. Lighthouse, 9 runs: performance median 100 (two runs 99), accessibility, best practices and SEO 100 in every run, LCP 0.76 s, CLS 0. **Total blocking time is noisy on this PC: 0–96 ms, median 68, above the 50 ms budget** (`pnpm lhci` passes because it judges the best run); re-measure on CI and in phase 6 |
+| 2026-12-26 | **Bugs found by the browser testing and fixed:** the minifier folded `scroll()` into the `animation` shorthand, which browsers reject (header fade did nothing); JetBrains Mono arriving late re-wrapped the terminal and moved the hero (CLS up to 0.01; added a same-width fallback font); the rotating role word sat above its line; the gradient clipped the descender of the name; each typed terminal character re-laid out the whole page (`contain: content`) |

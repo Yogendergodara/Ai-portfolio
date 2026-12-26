@@ -23,7 +23,7 @@
    ------------------------------------------------------------------------------------------ */
 @theme inline {
   --font-sans: "Inter Variable", "Inter Fallback", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Fallback", ui-monospace, monospace;
 
   /* colours (DESIGN §2) */
   --color-bg: var(--bg);
@@ -181,6 +181,16 @@
   line-gap-override: 0%;
 }
 
+/* Monospace fallback with the same advance width (0.6 em), so lines wrap the same before and after JetBrains
+   Mono arrives (the terminal would otherwise grow by a row). */
+@font-face {
+  font-family: "JetBrains Fallback";
+  src: local("Courier New"), local("Liberation Mono"), local("Cousine"), local("DejaVu Sans Mono");
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 @view-transition {
   navigation: auto; /* native cross-document page transitions, zero JS */
 }
@@ -221,6 +231,9 @@ body {
     background-image: var(--gradient-brand);
     -webkit-background-clip: text;
     background-clip: text;
+    /* descenders reach below a tight line box, where the clipped background would not paint them */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
   }
   @supports (background-clip: text) or (-webkit-background-clip: text) {
     .text-gradient {
@@ -237,6 +250,68 @@ body {
   .card-link {
     position: relative;
     z-index: 1;
+  }
+}
+
+/* ------------------------------- page frame ------------------------------------------------ */
+html {
+  scroll-padding-top: 5rem; /* anchors and focused elements stay clear of the sticky bar */
+}
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: 0.5rem;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+.skip-link:focus {
+  translate: 0 0;
+}
+main:focus {
+  outline: none; /* focus target of the skip link, not a control */
+}
+html:not(.js) .js-only {
+  display: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Sticky bar: the blurred background is a layer of its own, so only its opacity animates. With a scroll
+   timeline it fades in over the first 8 px; elsewhere (and under reduced motion) it is always there. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  border-bottom: 1px solid var(--border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@keyframes header-fade {
+  from {
+    opacity: 0;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .site-header::before {
+    /* longhands on purpose: the minifier would fold the timeline into the shorthand, which browsers reject */
+    animation-name: header-fade;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll();
+    animation-range: 0 8px;
   }
 }
 
@@ -461,9 +536,8 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
 .role-rotator {
   display: inline-grid;
   overflow: hidden;
-  height: 1.5em;
-  line-height: 1.5;
-  vertical-align: bottom;
+  height: 1lh; /* exactly the parent's line box, so the word shares the baseline of the text around it */
+  vertical-align: top;
 }
 .role-word {
   grid-area: 1 / 1;

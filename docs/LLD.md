@@ -197,7 +197,7 @@ All `.astro` (zero JS) unless marked **island**.
 
 | Component | Props | Behaviour |
 |---|---|---|
-| `Navbar` | `current?: string` | Sticky; `backdrop-filter: blur` after 8 px scroll (CSS scroll-driven animation, falls back to always solid); links: Projects, Experience, Skills, Contact; theme toggle; **Resume** button |
+| `Navbar` | `current?: string` | Sticky; `backdrop-filter: blur` after 8 px scroll (CSS scroll-driven animation, falls back to always solid); links: Projects, Experience, Skills, Contact; theme toggle; **Resume** button; phone menu is `<details>` (`effects.ts` closes it after a choice, on Escape and on an outside click). `current` is added with the case-study pages |
 | `ThemeToggle` | – | (Behaviour lives in `src/scripts/effects.ts`, the site's single client module, imported by `BaseLayout`.) Real `<button>` (`aria-label="Dark theme"`, `aria-pressed` = dark is on, sun/moon inline SVG). One delegated click handler (works with any number of toggles): flips `data-theme`, saves to `localStorage` (try/catch), runs a 200 ms colour cross-fade (`theme-fade` class, 250 ms) |
 | `DiagramPanel` | `src, alt, caption?` | Always-dark panel (`data-theme="dark"`) for the fixed-colour architecture SVGs (their edges are animated dashes, DESIGN §9.1); caption outside the panel |
 | `RoleRotator` | `words?` (4) | Rotating role line: CSS keyframes only, `aria-hidden` words plus a static `sr-only` sentence; first word shown without animation |
@@ -218,6 +218,8 @@ All `.astro` (zero JS) unless marked **island**.
 | `TableOfContents` | `headings` | Sticky on desktop ≥ 1024 px, hidden on mobile |
 | `ContactBlock` | `email, links` | mailto button + **Copy email** (tiny inline script) |
 | `Footer` | – | © year, "Built with Astro", link to site source |
+| `Icon` | `name, size?` | The few Lucide icons, inlined, always decorative |
+| `CountValue` | `value, animate?` | Accent mono number with the count-up markup; used by `MetricPill` and `ProofStrip` |
 | `ChatLauncher` | – | Button only; on click `import()`s `ChatPanel` |
 | `ChatPanel` **island** (vanilla JS module, phase 7) | – | Message list, input, streaming render, citations as links; no framework |
 

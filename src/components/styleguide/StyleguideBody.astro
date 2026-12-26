@@ -15,6 +15,7 @@ import TechTag from "../TechTag.astro";
 import RoleRotator from "../RoleRotator.astro";
 import TerminalReplay from "../TerminalReplay.astro";
 import ThemeToggle from "../ThemeToggle.astro";
+import { roles, site } from "../../data/site";
 import { campaignTerminal } from "../../data/terminal";
 import { parseCount } from "../../lib/count";
 
@@ -266,7 +267,8 @@ const id = (name: string) => `${theme}-${name}`;
         </p>
         <p class="text-h3 text-gradient font-bold">Yogender Godara</p>
         <p class="text-body text-muted">
-          AI Engineer · <RoleRotator class="text-text font-semibold" />
+          AI Engineer ·{" "}
+          <RoleRotator prefix={site.jobTitle} words={roles} class="text-text font-semibold" />
         </p>
       </div>
     </div>

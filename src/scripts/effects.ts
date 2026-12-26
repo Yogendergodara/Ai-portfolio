@@ -1,6 +1,7 @@
 // The site's only client script (besides the 400-byte theme script in <head>). Astro bundles and minifies it.
 //   - theme toggle (one delegated click handler, any number of toggles)
 //   - one IntersectionObserver: reveal on scroll, count-up, terminal replay, pause of the animated border
+//   - phone menu: close after a choice, on Escape, on a click outside
 //   - cursor spotlight (one delegated pointermove listener, rAF-throttled, pointer devices only)
 // Everything is progressive enhancement: the HTML already holds the final text and visible content; with
 // reduced motion nothing is animated and the final state is shown at once. Only transform and opacity
@@ -30,6 +31,21 @@ document.addEventListener("click", (event) => {
   syncToggles();
   setTimeout(() => root.classList.remove("theme-fade"), 250);
 });
+
+// ------------------------------------------------------------------------------------------ phone menu
+// <details> opens and closes by itself; this only closes it after a choice, on Escape and on a click elsewhere.
+const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");
+if (menu) {
+  document.addEventListener("click", (event) => {
+    const target = event.target as Element;
+    if (!menu.contains(target) || target.closest("a")) menu.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  });
+}
 
 // ------------------------------------------------------------------------------------------ count-up
 const easeOut = (t: number) => 1 - (1 - t) ** 3;

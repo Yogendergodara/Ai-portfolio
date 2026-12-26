@@ -2,15 +2,19 @@
 // Rotating role line (DESIGN §9.1): four words, 2.5 s each, CSS keyframes only (translateY + opacity) inside a
 // fixed-height box. NOT the <h1>. The animated words are aria-hidden; a static sr-only sentence carries the meaning.
 interface Props {
+  /** Read by screen readers before the list of words. */
+  prefix: string;
   /** Exactly four words or short phrases. */
-  words?: [string, string, string, string];
+  words: [string, string, string, string];
   class?: string;
 }
-const { words = ["agents", "RAG", "LLM evaluation", "MLOps"], class: className = "" } = Astro.props;
+const { prefix, words, class: className = "" } = Astro.props;
 ---
 
 <span class:list={[className]}>
-  <span class="sr-only">AI Engineer: {words.join(", ")}</span>
+  <span class="sr-only">
+    {prefix}: {words.join(", ")}
+  </span>
   <span class="role-rotator" aria-hidden="true">
     {words.map((word, i) => (
       <span class="role-word" style={`--i:${i}`}>
