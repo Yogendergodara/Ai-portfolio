@@ -48,11 +48,10 @@
 | 1.4 | Tooling | ESLint + Prettier + `prettier-plugin-astro`; `tsconfig` strict |
 | 1.5 | Folder structure | Exactly as [LLD §1](LLD.md#1-repository-structure) |
 | 1.6 | Fonts | Download Inter Variable + JetBrains Mono Variable latin `woff2` into `public/fonts/` |
-| 1.7 | Vercel | Import repo; production = `main`; preview per PR |
 | 1.8 | CI | `.github/workflows/ci.yml` + `lighthouserc.json` from [LLD §12](LLD.md#12-ci-pipeline) |
 | 1.9 | Headers | `vercel.json` from [LLD §10](LLD.md#10-http-headers-and-caching) |
 
-**Done when:** a placeholder page is live on Vercel and CI runs green on a PR.
+**Done when:** a placeholder page builds locally and CI runs green on `main`/PRs. (The Vercel import and live-header check moved to Phase 6, task 6.0: the owner builds everything first and deploys at the end.)
 
 ### Phase 2: Content (1 day), the most important phase
 
@@ -110,6 +109,7 @@
 
 | # | Task | Detail |
 |---|---|---|
+| 6.0 | Deploy (moved from Phase 1) | Import repo into Vercel (project `yogendergodara`, Astro preset, Node 24.x, production = `main`, preview per PR); verify live headers from `vercel.json`; placeholder replaced by the real site, CI green. TASK.md IDs 1.7, 1.10, 1.11 |
 | 6.1 | SEO | Titles, descriptions, canonical, JSON-LD ([LLD §9](LLD.md#9-seo-implementation)), sitemap, robots |
 | 6.2 | OG images | `og/[slug].png.ts` with satori: dark bg, gradient name, title, 3 metrics. Satori cannot read woff2, so TTF copies of the two fonts live in `src/assets/og-fonts/` (not in `public/`) |
 | 6.2b | robots.txt | Hand-written `public/robots.txt` pointing to `/sitemap-index.xml` |
@@ -142,7 +142,7 @@
 
 | Day | Phases | End-of-day result |
 |---|---|---|
-| 1 | 0 + 1 | Repos clean; empty site live with CI |
+| 1 | 0 + 1 | Repos clean; scaffold builds locally with CI green (deploy happens in phase 6) |
 | 2 | 2 | All content + diagrams validated |
 | 3 | 3 + start 4 | Design system + hero + proof strip |
 | 4 | 4 + 5 | Full home + case-study pages |

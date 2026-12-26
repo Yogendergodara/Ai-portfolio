@@ -4,7 +4,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 
 **Owner:** 👤 = you (needs your login or decision) · 🤖 = Claude · 🤝 = together
 
-**Status:** Phase 0 ⏳ · Phase 1 ⏳ · Phase 2 ⬜ · Phase 3 ⬜ · Phase 4 ⬜ · Phase 5 ⬜ · Phase 6 ⬜ · Phase 7 ⬜ (optional)
+**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ⬜ · Phase 3 ⬜ · Phase 4 ⬜ · Phase 5 ⬜ · Phase 6 ⬜ · Phase 7 ⬜ (optional)
 
 ---
 
@@ -31,11 +31,10 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | [x] | 1.4 | ESLint + Prettier + astro plugin | 🤖 | 1.1 |
 | [x] | 1.5 | Folder structure per LLD §1 | 🤖 | 1.1 |
 | [x] | 1.6 | Self-host fonts (Inter Variable, JetBrains Mono, latin woff2) | 🤖 | 1.5 |
-| [ ] | 1.7 | `vercel.json` headers + caching | 🤖 | 1.5 |
 | [x] | 1.8 | GitHub Actions CI + `lighthouserc.json` budgets | 🤖 | 1.4 |
 | [x] | 1.9 | First push to `ai-portfolio` repo | 🤖 | 0.10 |
-| [ ] | 1.10 | Connect repo to Vercel (import project, one click) | 👤 | 1.9 |
-| [ ] | 1.11 | ✅ Check: placeholder page live, CI green | 🤝 | 1.8, 1.10 |
+
+Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at the end): 1.7 (`vercel.json` headers verified live), 1.10 (connect Vercel), 1.11 (placeholder/site live, CI green). The `vercel.json` file itself is already written (see Log).
 
 ## Phase 2: Content (1 day)
 | ✓ | ID | Task | Owner | Depends on |
@@ -85,14 +84,17 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | [ ] | 5.5 | "Next project" link + 404 page | 🤖 | 5.3 |
 | [ ] | 5.6 | ✅ Check: all 7 pages, all links, Chrome + Firefox + Safari | 🤝 | 5.1–5.5 |
 
-## Phase 6: SEO, accessibility, performance, launch (1½ days)
+## Phase 6: SEO, accessibility, performance, deploy, launch (1½ days)
 | ✓ | ID | Task | Owner | Depends on |
 |---|---|---|---|---|
+| [ ] | 1.7 | *(moved from Phase 1)* `vercel.json` headers + caching: file already written; verify the live response headers (CSP, nosniff, referrer, permissions, immutable cache on `/_astro/` and `/fonts/`) | 🤖 | 1.10 |
+| [ ] | 1.10 | *(moved from Phase 1)* Connect repo to Vercel: project name `yogendergodara`, Astro preset, Node 24.x, production branch `main` | 👤 | 1.9 |
+| [ ] | 1.11 | *(moved from Phase 1)* ✅ Check: site live at `yogendergodara.vercel.app`, CI green | 🤝 | 1.8, 1.10 |
 | [ ] | 6.1 | Meta, canonical, JSON-LD, sitemap, robots | 🤖 | 5.x |
 | [ ] | 6.2 | OG images per page (satori) | 🤖 | 5.x |
 | [ ] | 6.3 | Accessibility checklist (LLD §13) + keyboard-only test | 🤖 | 5.x |
 | [ ] | 6.4 | Hit all budgets in PERFORMANCE.md | 🤖 | 5.x |
-| [ ] | 6.5 | Vercel Analytics + Speed Insights (enable in dashboard) | 🤝 | 1.10 |
+| [ ] | 6.5 | Vercel Analytics + Speed Insights (enable in dashboard). Also re-check the CSP against the real built HTML | 🤝 | 1.10 |
 | [ ] | 6.6 | Final number check against CONTENT.md + spell-check | 🤖 | 6.1–6.4 |
 | [ ] | 6.7 | Connect domain (if bought) | 👤 | 0.9 |
 | [ ] | 6.8 | Add site link to resume, LinkedIn, GitHub profile. **Replace the old 2024 link `yogendergodara.github.io/portfolio` everywhere** (it is still live, HTTP 200) with the new site | 👤 | 6.6 |
@@ -131,8 +133,10 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | 2026-12-26 | **Doc change:** badges: dropped "Work" (`kind: work` covers it), added "Open source" to DESIGN. CONTENT: FlytBase `kind: team` + `hackathon` badge; taglines ≤ 110 chars (§3.8); proof strip "Silver Medal · Rank 108" (no "top 4%"); AlphaDesk "96 commits" dropped; Writing links to BreachPath `docs/blog.md` |
 | 2026-12-26 | 0.9 decided by owner: `yogendergodara.vercel.app` first. Tasks 1.1–1.6 done and verified: `pnpm check` 0 errors, `pnpm lint` clean, `pnpm build` OK (1 page, 1 JS file 2.4 KB, CSS 14.6 KB, fonts 85 KB), `pnpm links` no broken links. pnpm 12.31.0 is run through `npx` because it is not installed on this PC |
 | 2026-12-26 | 1.8 and 1.9 done: first push `ec1257a` to `Ai-portfolio` main; CI failed at lychee (removed `--exclude-mail`, dropped in current lychee); second push `5304870`: run 51922217239 **success**, all steps incl. `pnpm check`, `lint`, `build`, lychee and `pnpm lhci` (budgets) green |
-| 2026-12-26 | Phase 0 prep for 0.3 and 0.6: local commits made in scratchpad clones, **not pushed** (waiting for owner to review the diffs). A copy of AlphaDesk `CLAUDE.md` is kept at `e:\dec. hackerrank\_local-backups\nse-analyst-desk\` |
-| 2026-12-26 | Owner approved the two pushes. AlphaDesk `ede1e86` pushed to main (API: no `CLAUDE.md` in the tree). flytbase-prep `6ab414f` pushed to main and fast-forwarded onto `enhancements` (both branches now `6ab414f`). 0.6 stays unticked until GitHub's language stats drop the HTML (stats at push time: Python 339,517 B, HTML 187,801 B) |
+| 2026-12-26 | Phase 0 prep for 0.3 and 0.6: local commits made in scratchpad clones, **not pushed** (waiting for owner to review the diffs). A local copy of the removed AlphaDesk file is kept outside the repo |
+| 2026-12-26 | Owner approved the two pushes. AlphaDesk `ede1e86` pushed to main (API: the file is no longer in the tree). flytbase-prep `6ab414f` pushed to main and fast-forwarded onto `enhancements` (both branches now `6ab414f`). 0.6 stays unticked until GitHub's language stats drop the HTML (stats at push time: Python 339,517 B, HTML 187,801 B) |
+| 2026-12-26 | **Plan change (owner):** build everything first, deploy at the end. Tasks 1.7, 1.10, 1.11 moved from Phase 1 to Phase 6 (top of its table, IDs kept); PLAN.md updated (Phase 1 "done when", task rows, timeline). Vercel import not needed until then. Phase 1 verified without them |
+| 2026-12-26 | **Phase 1 verify** (clean `node_modules`, system pnpm 12.31.0, Node 26.15.1): `pnpm install --frozen-lockfile` ok; `pnpm check` 0 errors/0 warnings/0 hints; `pnpm lint` clean; `pnpm build` 1 page; `pnpm links` 4 links, none broken; local `pnpm lhci` (3 mobile runs, simulated throttling): Performance 100, Accessibility 100, Best Practices 100, SEO 100, LCP 0.8 s, FCP 0.8 s, CLS 0, TBT 0 ms, all budgets pass. Built sizes: HTML 1.4 KB, CSS 14.6 KB (3.8 KB gzip), JS 2.4 KB (1.1 KB gzip), fonts 85 KB. Repo scan: no phone number, no company wording, no AI attribution in any commit; `PROMPTS.md`, `CLAUDE.md`, `.claude/`, `AGENTS.md` ignored and untracked. LLD §1 structure present. Note: `lhci autorun` also uploads its report to Google temporary public storage (placeholder page only), same as CI |
 | 2026-12-26 | Owner details received (see 0.8). 0.7 ticked (Android repo verified public). 6.8/6.10 extended: replace the old `github.io/portfolio` link, later archive the old repo. Owner approved fixing AlphaDesk's failing CI (Lint, Static analysis) right after the Phase 1 verify and before Phase 2, diff to be shown before pushing. 0.6 to be rechecked at the start of Phase 2 |
 | 2026-12-26 | AlphaDesk GitHub Actions has no green run (all 21 completed runs since 2026-09-09 failed: Lint and Static analysis), so no test count can be cited from CI. None is used |
 | 2026-12-26 | AlphaDesk numbers checked in a fresh clone: 5 analysts, 2 MCP servers, 11 tool domains, no-order architecture test confirmed. README's "172 tests passing" is stale (about 2,100 test functions now), so no test count is used; "96 commits" dropped (CONTENT §3.2) |
