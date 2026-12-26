@@ -1,0 +1,30 @@
+---
+// The two buttons of a project card: "Case study" and "GitHub ↗". Both sit above the card's stretched title link.
+import type { CollectionEntry } from "astro:content";
+import { ui } from "../data/site";
+import Button from "./Button.astro";
+import Icon from "./Icon.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  compact?: boolean;
+  class?: string;
+}
+const { project, compact = false, class: className = "" } = Astro.props;
+const { title, links } = project.data;
+const size = compact ? "compact" : "default";
+---
+
+<div class:list={["flex flex-wrap gap-3", className]}>
+  <Button href={`/projects/${project.id}`} size={size} class="card-link" data-astro-prefetch>
+    {ui.caseStudy}
+    <span class="sr-only">: {title}</span>
+  </Button>
+  {links.github && (
+    <Button href={links.github} variant="secondary" size={size} class="card-link">
+      {ui.github}
+      <span class="sr-only">: {title}</span>
+      <Icon name="external" size={16} />
+    </Button>
+  )}
+</div>

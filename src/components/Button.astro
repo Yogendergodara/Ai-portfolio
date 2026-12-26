@@ -5,6 +5,8 @@ import type { HTMLAttributes } from "astro/types";
 
 interface BaseProps {
   class?: string;
+  /** "compact": smaller text and padding, drawn 36 px high with a 44 px hit area. Not for the icon variant. */
+  size?: "default" | "compact";
   /** Open in a new tab. Defaults to true for links to another site. */
   external?: boolean;
 }
@@ -16,6 +18,7 @@ type Props = (LinkProps | ButtonProps) & VariantProps;
 
 const {
   variant = "primary",
+  size = "default",
   href,
   label,
   external,
@@ -28,15 +31,22 @@ const isLink = typeof href === "string";
 const isExternal =
   external ?? (isLink && /^https?:\/\//.test(href) && !href.startsWith(String(Astro.site)));
 
+const sizes = {
+  default: "text-body min-h-11 px-5",
+  compact:
+    "text-small relative min-h-9 px-3.5 before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']",
+} as const;
+
 const variants = {
-  primary: "btn btn-primary bg-accent text-bg min-h-11 gap-2 px-5 font-semibold",
+  primary: "btn btn-primary bg-accent text-bg gap-2 font-semibold",
   secondary:
-    "btn border border-border text-text hover:border-accent hover:text-accent min-h-11 gap-2 px-5 font-semibold",
+    "btn border border-border text-text hover:border-accent hover:text-accent gap-2 font-semibold",
   icon: "btn text-muted hover:bg-surface-2 hover:text-text relative size-10 before:absolute before:-inset-0.5 before:content-['']",
 } as const;
 
 const classes = [
-  "inline-flex items-center justify-center rounded-button text-body leading-none",
+  "inline-flex items-center justify-center rounded-button leading-none",
+  variant === "icon" ? "text-body" : sizes[size],
   variants[variant],
   className,
 ];

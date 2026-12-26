@@ -11,6 +11,7 @@ import DiagramPanel from "../components/DiagramPanel.astro";
 import Icon from "../components/Icon.astro";
 import MetricPill from "../components/MetricPill.astro";
 import ResultsTable from "../components/ResultsTable.astro";
+import Screenshots from "../components/Screenshots.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import TechTag from "../components/TechTag.astro";
 import { caseStudy, site, ui } from "../data/site";
@@ -24,6 +25,10 @@ const { project, next } = Astro.props;
 const p = project.data;
 const { Content } = await render(project);
 const hasDetails = !!project.body?.trim();
+const shots = [
+  ...(p.cover && p.coverAlt ? [{ src: p.cover, alt: p.coverAlt }] : []),
+  ...p.screenshots,
+];
 const h = caseStudy.headings;
 const toc = [
   { id: "architecture", label: h.architecture },
@@ -31,6 +36,7 @@ const toc = [
   { id: "why-hard", label: h.whyHard },
   { id: "decisions", label: h.decisions },
   { id: "results", label: h.results },
+  ...(shots.length ? [{ id: "screenshots", label: h.screenshots }] : []),
   { id: "stack", label: h.stack },
   { id: "limitations", label: h.limitations },
   ...(hasDetails ? [{ id: "details", label: h.details }] : []),
@@ -171,6 +177,17 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
             <ResultsTable metrics={p.metrics} caption={`${p.title}: ${h.results}`} />
           </div>
         </section>
+
+        {shots.length > 0 && (
+          <section id="screenshots" aria-labelledby="screenshots-title">
+            <h2 id="screenshots-title" class="text-h3 text-text">
+              {h.screenshots}
+            </h2>
+            <div class="mt-5">
+              <Screenshots shots={shots} />
+            </div>
+          </section>
+        )}
 
         <section id="stack" aria-labelledby="stack-title">
           <h2 id="stack-title" class="text-h3 text-text">

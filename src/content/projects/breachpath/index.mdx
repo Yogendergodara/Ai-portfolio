@@ -86,4 +86,9 @@ diagram: ./architecture.svg
 diagramAlt: "A leaked key enters path finding (Cypher paths and an unbounded BFS, driven by LLM agents through MCP), then min-cut, a sandbox copy in FalkorDB, a verifier and an LLM-written, code-checked report."
 cover: ./cover.webp
 coverAlt: "BreachPath attack graph for scenario S2: the compromised user, two attack paths in amber to two crown-jewel databases, and the two cut edges shown as red dashed lines."
+screenshots:
+  - src: ./fix-and-proof.webp
+    alt: "BreachPath Fix and proof tab for scenario S2: two removed edges, then four checks: max flow 0, no crown jewel reached, 23/23 business needs ok, 0 collateral."
+  - src: ./report.webp
+    alt: "BreachPath Report tab for scenario S2: an LLM-written, code-checked summary, the two crown-jewel databases at risk and both attack paths, edge by edge."
 ---

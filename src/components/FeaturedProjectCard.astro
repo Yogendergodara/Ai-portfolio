@@ -2,12 +2,10 @@
 // Large card: architecture diagram left, text right (diagram on top below 1024 px). The title link is stretched over
 // the whole card; every other link sits above it (.card-link).
 import type { CollectionEntry } from "astro:content";
-import { ui } from "../data/site";
 import Badge from "./Badge.astro";
-import Button from "./Button.astro";
 import Card from "./Card.astro";
+import CardActions from "./CardActions.astro";
 import DiagramPanel from "./DiagramPanel.astro";
-import Icon from "./Icon.astro";
 import MetricPill from "./MetricPill.astro";
 import TechTag from "./TechTag.astro";
 
@@ -55,18 +53,6 @@ const href = `/projects/${project.id}`;
         </li>
       ))}
     </ul>
-    <div class="flex flex-wrap gap-3">
-      <Button href={href} class="card-link" data-astro-prefetch>
-        {ui.caseStudy}
-        <span class="sr-only">: {p.title}</span>
-      </Button>
-      {p.links.github && (
-        <Button href={p.links.github} variant="secondary" class="card-link">
-          {ui.github}
-          <span class="sr-only">: {p.title}</span>
-          <Icon name="external" size={16} />
-        </Button>
-      )}
-    </div>
+    <CardActions project={project} />
   </div>
 </Card>

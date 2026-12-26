@@ -75,4 +75,7 @@ diagram: ./architecture.svg
 diagramAlt: "Flow left to right: CIFAR-10 data, ResNet training, temperature-scaling calibration, evaluation, ONNX export with a parity check, a release gate, then a FastAPI and ONNX Runtime Docker service with Prometheus metrics."
 cover: ./cover.webp
 coverAlt: "Training curves over 30 epochs: loss falls from about 2.2 to about 1.2 on train and to about 0.5 on validation; validation accuracy reaches about 0.86."
+screenshots:
+  - src: ./confusion-matrix.webp
+    alt: "Test confusion matrix at 86.44% accuracy: most images sit on the diagonal, and the largest mistake is 125 cats predicted as dogs."
 ---

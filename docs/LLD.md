@@ -112,6 +112,7 @@ const projects = defineCollection({
       diagramAlt: z.string().min(30).max(300),
       cover: image().optional(),                     // screenshot for the card
       coverAlt: z.string().max(200).optional(),
+      screenshots: z.array(z.object({ src: image(), alt: z.string().min(30).max(200) })).max(3).default([]),
       credits: z.string().max(200).optional(),       // team members / borrowed work
     })
     .refine(p => p.kind !== "team" || !!p.credits, "team projects must have credits")
@@ -220,6 +221,8 @@ All `.astro` (zero JS) unless marked **island**.
 | `Footer` | – | © year, "Built with Astro", link to site source |
 | `Icon` | `name, size?` | The few Lucide icons, inlined, always decorative |
 | `CountValue` | `value, animate?` | Accent mono number with the count-up markup; used by `MetricPill` and `ProofStrip` |
+| `CardActions` | `project, compact?` | "Case study" and "GitHub ↗" on both card kinds; compact buttons are 36 px high with a 44 px hit area |
+| `Screenshots` | `shots` | The cover and any `screenshots`, one per row, lazy, each linking to the full-size file |
 | `ChatLauncher` | – | Button only; on click `import()`s `ChatPanel` |
 | `ChatPanel` **island** (vanilla JS module, phase 7) | – | Message list, input, streaming render, citations as links; no framework |
 
@@ -250,6 +253,7 @@ CaseStudyLayout(project)
   ## Why it's hard        → project.whyHard
   ## Key decisions        → DecisionCard × n
   ## Results              → ResultsTable(project.metrics)
+  ## See it working       → Screenshots(cover + project.screenshots), only if there are any
   ## Tech stack           → TechTag × n
   ## What I'd improve     → project.limitations
   ## Details              → MDX body (optional)

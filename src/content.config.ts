@@ -52,6 +52,11 @@ const projects = defineCollection({
         diagramAlt: z.string().min(30).max(300),
         cover: image().optional(), // screenshot for the card
         coverAlt: z.string().max(200).optional(),
+        // More real UI screenshots for the case study (the cover is shown there too).
+        screenshots: z
+          .array(z.object({ src: image(), alt: z.string().min(30).max(200) }))
+          .max(3)
+          .default([]),
         credits: z.string().max(200).optional(), // team members / borrowed work
       })
       .refine((p) => p.kind !== "team" || !!p.credits, "team projects must have credits")

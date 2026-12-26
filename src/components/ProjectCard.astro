@@ -1,8 +1,10 @@
 ---
-// Compact card: badges, title, tagline, two metrics, four tags. The whole card opens the case study.
+// Compact card: badges, title, tagline, two metrics, four tags and the two buttons. The whole card opens the
+// case study.
 import type { CollectionEntry } from "astro:content";
 import Badge from "./Badge.astro";
 import Card from "./Card.astro";
+import CardActions from "./CardActions.astro";
 import MetricPill from "./MetricPill.astro";
 import TechTag from "./TechTag.astro";
 
@@ -35,11 +37,12 @@ const metrics = p.metrics.filter((m) => m.highlight).slice(0, 2);
       </li>
     ))}
   </ul>
-  <ul class="mt-auto flex flex-wrap gap-2">
+  <ul class="flex flex-wrap gap-2">
     {p.stack.slice(0, 4).map((name) => (
       <li class="flex">
         <TechTag name={name} />
       </li>
     ))}
   </ul>
+  <CardActions project={project} compact class="mt-auto" />
 </Card>
