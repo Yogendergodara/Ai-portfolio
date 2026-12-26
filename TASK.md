@@ -13,7 +13,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 |---|---|---|---|---|
 | [ ] | 0.1 | Private repo housekeeping (done by owner) | 👤 | — |
 | [ ] | 0.2 | Private repo housekeeping, follow-up (done by owner) | 👤 | 0.1 |
-| [ ] | 0.3 | AlphaDesk: remove local tooling config file from GitHub, keep local copy | 🤖 | — |
+| [x] | 0.3 | AlphaDesk: remove local tooling config file from GitHub, keep local copy (pushed `ede1e86`; GitHub API tree no longer lists it; it stays in older history) | 🤖 | — |
 | [ ] | 0.4 | Add description + topics: buy-or-wait, hydra, flytbase-prep, Cnn_Models, nse-analyst-desk | 👤 | — |
 | [ ] | 0.5 | BreachPath: remove wrong `langgraph` topic, update description | 👤 | — |
 | [ ] | 0.6 | flytbase-prep: add `.gitattributes` so GitHub shows Python, not HTML | 🤖 | — |
@@ -132,4 +132,6 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | 2026-12-26 | 0.9 decided by owner: `yogendergodara.vercel.app` first. Tasks 1.1–1.6 done and verified: `pnpm check` 0 errors, `pnpm lint` clean, `pnpm build` OK (1 page, 1 JS file 2.4 KB, CSS 14.6 KB, fonts 85 KB), `pnpm links` no broken links. pnpm 12.31.0 is run through `npx` because it is not installed on this PC |
 | 2026-12-26 | 1.8 and 1.9 done: first push `ec1257a` to `Ai-portfolio` main; CI failed at lychee (removed `--exclude-mail`, dropped in current lychee); second push `5304870`: run 51922217239 **success**, all steps incl. `pnpm check`, `lint`, `build`, lychee and `pnpm lhci` (budgets) green |
 | 2026-12-26 | Phase 0 prep for 0.3 and 0.6: local commits made in scratchpad clones, **not pushed** (waiting for owner to review the diffs). A copy of AlphaDesk `CLAUDE.md` is kept at `e:\dec. hackerrank\_local-backups\nse-analyst-desk\` |
+| 2026-12-26 | Owner approved the two pushes. AlphaDesk `ede1e86` pushed to main (API: no `CLAUDE.md` in the tree). flytbase-prep `6ab414f` pushed to main and fast-forwarded onto `enhancements` (both branches now `6ab414f`). 0.6 stays unticked until GitHub's language stats drop the HTML (stats at push time: Python 339,517 B, HTML 187,801 B) |
+| 2026-12-26 | AlphaDesk GitHub Actions has no green run (all 21 completed runs since 2026-09-09 failed: Lint and Static analysis), so no test count can be cited from CI. None is used |
 | 2026-12-26 | AlphaDesk numbers checked in a fresh clone: 5 analysts, 2 MCP servers, 11 tool domains, no-order architecture test confirmed. README's "172 tests passing" is stale (about 2,100 test functions now), so no test count is used; "96 commits" dropped (CONTENT §3.2) |
