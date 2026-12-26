@@ -31,7 +31,9 @@ Measured with Lighthouse, mobile profile (simulated slow 4G, 4× CPU slowdown).
 | Images above the fold | ≤ 15 KB (static globe SVG; the rest is text) |
 | **Total first load** | **≤ 350 KB** |
 
-**Desktop number.** Lenis was dropped (owner, 2026-12-26), which keeps the budget at 60 KB. Measured for 5b.3 (gzip of the built chunks): GSAP + ScrollTrigger with our scroll effects 44.6 KB, cobe 7.8 KB, everything else 6.4 KB: **58.8 KB** from 768 px up, and **5.7 KB** on phones. Astro's prefetch script (1.1 KB) was replaced by a few lines of our own to stay under. There is almost no room left: a new desktop feature has to replace something.
+**Desktop number.** Lenis was dropped (owner, 2026-12-26), which keeps the budget at 60 KB. Measured for 5b.4 (gzip of the built chunks): GSAP + ScrollTrigger with our scroll effects 44.8 KB, cobe 7.8 KB, everything else 7.3 KB: **59.9 KB** from 768 px up, and **6.5 KB** on phones. Astro's prefetch script (1.1 KB) was replaced by a few lines of our own to stay under. There is no room left (90 bytes): a new desktop feature has to replace something.
+
+**Blocking time without a GPU (5b.4).** Lighthouse draws in software, where two effects were far over the limit and were changed, not the limit: an animated `filter: blur` on the entering tiles (phone median from about 70 ms to over 400 ms) was removed, and a CSS mask on the hero canvas, which redraws all the time (desktop from about 100 ms to over 300 ms), was replaced by fading the characters as they are drawn. Keep animated filters and masks off large or redrawing layers.
 
 Case-study pages: same budgets; the architecture diagram (SVG) ≤ 40 KB.
 

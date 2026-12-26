@@ -69,6 +69,31 @@ document.addEventListener("click", (event) => {
   document.dispatchEvent(new Event("motionchange"));
 });
 
+// ------------------------------------------------------------------------------------------ Bento or List
+const views = document.querySelectorAll<HTMLElement>("[data-view-set]");
+const shown = () => root.dataset.view ?? "bento";
+const syncViews = () =>
+  views.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewSet === shown())));
+syncViews();
+document.addEventListener("click", (event) => {
+  if (!(event.target instanceof Element)) return;
+  const view = event.target.closest<HTMLElement>("[data-view-set]")?.dataset.viewSet;
+  if (!view || view === shown()) return;
+  const apply = () => {
+    root.dataset.view = view;
+    syncViews();
+    document.dispatchEvent(new Event("motionchange")); // the scroll effects measure the page again
+  };
+  try {
+    localStorage.setItem("view", view);
+  } catch {
+    /* storage blocked: the choice just does not persist */
+  }
+  if (reduceMotion || paused() || !document.startViewTransition) return apply();
+  root.classList.add("wash");
+  void document.startViewTransition(apply).finished.finally(() => root.classList.remove("wash"));
+});
+
 // ------------------------------------------------------------------------------------------ copy email
 document.addEventListener("click", async (event) => {
   if (!(event.target instanceof Element)) return;
@@ -172,7 +197,7 @@ function countUp(el: HTMLElement) {
   const step = (now: number) => {
     if (paused()) return void (el.textContent = final);
     // rAF hands over the frame's start time, which can be a hair earlier than `start`: clamp at 0
-    const t = Math.min(Math.max((now - start) / 900, 0), 1);
+    const t = Math.min(Math.max((now - start) / 750, 0), 1);
     el.textContent = t < 1 ? prefix + format.format(target * easeOut(t)) + suffix : final;
     if (t < 1) requestAnimationFrame(step);
   };
@@ -187,11 +212,10 @@ async function playTerminal(pre: HTMLElement) {
   const texts = lines.map((l) => l.textContent ?? "");
   // Keep the exact (fractional) height of the terminal and of every line block while the text is blank. On a
   // narrow screen a line wraps to several rows, so a blank one-row block would grow and push the next ones down.
-  pre.style.minHeight = `${pre.getBoundingClientRect().height}px`;
-  for (const l of lines) {
-    const block = l.parentElement as HTMLElement;
-    block.style.minHeight = `${block.getBoundingClientRect().height}px`;
-  }
+  // Layout heights (computed style), not getBoundingClientRect: the tile may still be scaled by its entrance.
+  const hold = (el: HTMLElement) => (el.style.minHeight = getComputedStyle(el).height);
+  hold(pre);
+  lines.forEach((l) => hold(l.parentElement as HTMLElement));
   lines.forEach((l) => (l.textContent = ""));
   pre.classList.add("go");
   for (const [i, line] of lines.entries()) {

@@ -242,8 +242,10 @@ All `.astro` (zero JS) unless marked **island**.
 | `CardActions` | `project, compact?` | "Case study" and "GitHub ↗" on both card kinds; compact buttons are 36 px high with a 44 px hit area |
 | `Screenshots` | `shots` | The cover and any `screenshots`, one per row, lazy, each linking to the full-size file |
 | `BentoHero` | `projects` | The 12 / 6 / 1-column grid of DESIGN §6.4; tiles in reading order. The status tile is inline here |
-| `BentoTile` | `area`, `index`, `class?` | One tile: grid area, entrance index, `data-spotlight` |
-| `NameTile` | – | `<h1>` split into letter spans at build time (with `aria-label`), `RoleRotator`, pitch, CTAs, `<canvas data-neural aria-hidden>` |
+| `ViewSwitch` | – | "Bento" / "List" buttons (`aria-pressed`), hidden without JS. `effects.ts` sets `html[data-view]`, saves it, and runs the switch in a View Transition (the colour wash) |
+| `ProjectRow` | `project` | List view: diagram thumbnail, title, tagline, 1 metric, both buttons; `data-cursor` for the cursor pill |
+| `BentoTile` | `area`, `index`, `class?`, `link?` | One tile: grid area, entrance order (shuffled), `data-spotlight`. With `link` (`tileLinks` in `site.ts`): a stretched link with a round arrow button; links and buttons inside stay above it |
+| `NameTile` | – | `<h1>` split into letter spans at build time (with `aria-label`), `RoleRotator`, pitch, CTAs, `<canvas data-neural data-flow aria-hidden>` (`data-flow` holds the three stage names, `agentFlow` in `site.ts`) |
 | `GlobeTile` | – | Static SVG globe (`pnpm globe` writes it) used as a mask; `data-globe` canvas laid over it when cobe loads |
 | `MedalTile` | – | "Rank" as text, 108 through `CountValue`, source link |
 | `RadarTile` | `tags` (every project's `areas`) | Inline SVG computed at build time; `sr-only` list of the same counts |
@@ -259,7 +261,7 @@ All `.astro` (zero JS) unless marked **island**.
 
 ### Home (`index.astro`)
 
-`BentoHero`, `ProofStrip`, then the sections below (`ViewSwitch` arrives in 5b.4):
+`BentoHero`, `ProofStrip`, then the sections below:
 
 ```
 BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
@@ -267,8 +269,9 @@ BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
   ProofStrip (3 stats)
   Section#projects
     SectionHeading("Things I've built") + ViewSwitch
-    FeaturedProjectCard × 3                          # desktop Bento view: pinned reel
-    ProjectCard grid × 5                             # 2 columns ≥ 768 px; an odd last card spans both
+    FeaturedProjectCard × 3                          # Bento view; pinned reel on desktop
+    ProjectCard grid × 5                             # Bento view: 2 columns ≥ 768 px; an odd last card spans both
+    ProjectRow × 8                                   # List view (hidden until chosen)
   Section#experience  → ExperienceItem × n
   Section#skills      → Ticker × 2 (decorative) + SkillGroup × 5
   Section#achievements → AchievementCard × 4  |  Writing card
@@ -376,13 +379,12 @@ src/scripts/
   motion/
     index.ts           # the only entry: decides what this device gets; starts and stops it on `motionchange`
     env.ts             # reducedMotion, paused, motionOff, loop(), theme changes
-    neural-field.ts    # canvas, no library
+    neural-field.ts    # canvas, no library: the field and the three-stage flow (≥ 1024 px)
     globe.ts           # cobe
     ticker.ts          # the tag rows, no library
     draw-in.ts         # radar; below 768 px also diagram wipe and closing line (IntersectionObserver + CSS)
-    scroll.ts          # GSAP + ScrollTrigger: pinned reel, scrubbed wipes and closing line (≥ 768 px)
-    pointer.ts         # tilt and magnetic buttons, no library (mouse only)
-    cursor-label.ts    # 5b.4
+    scroll.ts          # GSAP + ScrollTrigger: pinned reel, scrubbed wipes, closing line (≥ 768 px), list bend (≥ 1024 px)
+    pointer.ts         # tilt, magnetic buttons and the cursor pill, no library (mouse only)
 ```
 
 **What loads when**
@@ -398,7 +400,7 @@ src/scripts/
 | Never | No motion library is requested | `prefers-reduced-motion: reduce` |
 
 **Rules**
-- Entrance and shimmer are pure CSS, so nothing already painted is ever hidden by a script that arrives late.
+- The entrance, the colour wash and the pixel reveal are CSS (the wash on View Transitions, the reveal on SVG filter steps), so nothing already painted is ever hidden by a script that arrives late.
 - The reel changes layout only if the Projects section is still below the viewport when it starts; otherwise the cards stay stacked until the next page load. It uses `position: sticky` for the pin and ScrollTrigger only for the sideways movement. A switch between Bento and List is a user action and may rebuild it.
 - Every animation loop stops when its element is off screen or the tab is hidden.
 - A failed `import()` leaves the static page as it is.
@@ -407,7 +409,7 @@ src/scripts/
 
 **JavaScript off:** every text and link is there. Numbers show their final values, the terminal its full text, the radar is drawn, the globe is the static image, the clock reads "IST (UTC+5:30)", marquees are wrapped lists, the pill nav is plain links, the view switch and Copy buttons are hidden.
 
-**Reduced motion and "Pause motion":** no entrance, shimmer, tilt, magnetic pull, reel, wipes or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
+**Reduced motion and "Pause motion":** no entrance, colour wash, tilt, magnetic pull, cursor pill, tile lift, reel, list bend, pixel reveal, wipes or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
 
 ## 9. SEO implementation
 

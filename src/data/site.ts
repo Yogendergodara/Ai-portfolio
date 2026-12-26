@@ -124,7 +124,29 @@ export const ui = {
   source: "Source",
   proofLabel: "Highlights",
   moreProjects: "More projects",
+  viewLabel: "Project view",
+  viewBento: "Bento",
+  viewList: "List",
+  // The pill that follows the pointer over a project.
+  cursor: "View case study · GitHub",
+  cursorNoRepo: "View case study",
 } as const;
+
+// Hero tiles that open something (DESIGN §6.4).
+export const tileLinks = {
+  status: { href: "#contact", label: "Go to contact" },
+  medal: { href: "#achievements", label: "Go to achievements" },
+  terminal: {
+    href: "/projects/campaign-budget-agent",
+    label: "Campaign Budget Agent: case study",
+  },
+  radar: { href: "#projects", label: "Go to projects" },
+  stack: { href: "#skills", label: "Go to skills" },
+} as const;
+
+// The stages the neural field settles into behind the name: the labels of the Campaign Budget Agent's own diagram
+// (src/content/projects/campaign-budget-agent/diagram.json).
+export const agentFlow = ["Evidence store", "Decision engine", "Independent evaluator"] as const;
 
 // Rotating role line under the name (DESIGN §9.1: exactly four).
 export const roles: [string, string, string, string] = ["agents", "RAG", "LLM evaluation", "MLOps"];

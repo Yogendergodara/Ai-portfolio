@@ -1,0 +1,22 @@
+---
+// Bento or List for the projects (DESIGN §6.4). effects.ts saves the choice and plays the colour wash; the head
+// script applies it before first paint. Hidden without JavaScript, where the Bento view is the page.
+import { ui } from "../data/site";
+
+const views = [
+  { id: "bento", label: ui.viewBento },
+  { id: "list", label: ui.viewList },
+];
+---
+
+<div class="js-only view-switch" role="group" aria-label={ui.viewLabel}>
+  {views.map((view) => (
+    <button
+      type="button"
+      data-view-set={view.id}
+      aria-pressed={view.id === "bento" ? "true" : "false"}
+    >
+      {view.label}
+    </button>
+  ))}
+</div>

@@ -2,7 +2,7 @@
 // Hero tile 1: the <h1> (LCP element), role line, pitch and "View projects", with the ASCII neural field behind
 // (src/scripts/motion/neural-field.ts). The name is split into one span per letter at build time, so the
 // one-time shimmer is plain CSS. The heading's accessible name is the unsplit name.
-import { roles, site, ui } from "../data/site";
+import { agentFlow, roles, site, ui } from "../data/site";
 import Button from "./Button.astro";
 import RoleRotator from "./RoleRotator.astro";
 
@@ -19,7 +19,12 @@ const letters = words.map((word) =>
 ---
 
 <div class="relative flex h-full flex-col items-start justify-center gap-5 py-2 md:p-4 lg:justify-between">
-  <canvas class="neural-field" data-neural aria-hidden="true"></canvas>
+  <canvas
+    class="neural-field"
+    data-neural
+    data-flow={agentFlow.join("|")}
+    aria-hidden="true"
+  ></canvas>
   <div class="relative flex flex-col gap-4">
     <h1 class="text-display xl:text-[5rem]" aria-label={site.name}>
       {letters.map((word, w) => (

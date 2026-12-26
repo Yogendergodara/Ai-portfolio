@@ -10,13 +10,15 @@ interface Props {
   description: string;
   /** Keep the page out of search results (e.g. /styleguide). */
   noindex?: boolean;
+  /** Case studies: opening one plays the colour wash (global.css). */
+  wash?: boolean;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, wash = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" class:list={[wash && "wash"]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -54,8 +56,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         root.dataset.theme = theme;
         try {
           if (localStorage.getItem("motion") === "paused") root.dataset.motion = "paused";
+          if (localStorage.getItem("view") === "list") root.dataset.view = "list";
         } catch {
-          /* storage blocked: motion is on */
+          /* storage blocked: motion is on, projects in the Bento view */
         }
         root.classList.add("js");
       }

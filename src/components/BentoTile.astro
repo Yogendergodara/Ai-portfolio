@@ -1,17 +1,40 @@
 ---
-// One tile of the hero (DESIGN §6.4). `area` places it in the grid, `index` delays its entrance (global.css).
+// One tile of the hero (DESIGN §6.4). `area` places it in the grid; `index` picks its turn in the shuffled entrance (global.css).
+import Icon from "./Icon.astro";
+
 interface Props {
   area: "name" | "status" | "globe" | "medal" | "terminal" | "radar" | "stack";
   index: number;
+  /** What the tile opens: a round arrow, with the link stretched over the whole tile. */
+  link?: { href: string; label: string };
   class?: string;
 }
-const { area, index, class: className = "" } = Astro.props;
+const { area, index, link, class: className = "" } = Astro.props;
+// The entrance order of tiles 2-7, shuffled once: the same on every visit, so it needs no script.
+const turn = [0, 3, 0, 4, 1, 5, 2][index];
 ---
 
 <div
-  class:list={["bg-surface border-border rounded-card min-w-0 border p-5", `t-${area}`, className]}
-  style={`--i:${index}`}
+  class:list={[
+    "bg-surface border-border rounded-card min-w-0 border p-5",
+    `t-${area}`,
+    link && "tile-linked",
+    className,
+  ]}
+  style={`--d:${turn}`}
   data-spotlight
 >
   <slot />
+  {link && (
+    <a
+      class="tile-link"
+      href={link.href}
+      data-prefetch={link.href.startsWith("/") ? "" : undefined}
+    >
+      <span class="tile-arrow" aria-hidden="true">
+        <Icon name="arrow" size={18} />
+      </span>
+      <span class="sr-only">{link.label}</span>
+    </a>
+  )}
 </div>

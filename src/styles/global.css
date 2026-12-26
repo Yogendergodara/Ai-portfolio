@@ -768,31 +768,29 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
 
 /* The name: one span per letter (written at build time), coloured along the accent gradient. */
 .name-letter {
+  display: inline-block; /* so that it can move */
   color: color-mix(in oklab, var(--accent), var(--accent-2) var(--t));
 }
-@keyframes letter-shimmer {
-  50% {
-    color: var(--text);
-  }
-}
-/* Entrance (tiles 2-9 only: the name tile holds the LCP and is never hidden) and the one shimmer. */
+/* Entrance, all done within 900 ms: tiles 2-7 fade and grow in, in shuffled order (--d), and the name's letters
+   rise. The name tile holds the LCP: it is never hidden, its letters only move. No blur: an animated filter took
+   the blocking time without a GPU from about 70 ms to over 400 ms. */
 @keyframes tile-in {
   from {
     opacity: 0;
-    translate: 0 16px;
+    scale: 0.98;
+  }
+}
+@keyframes letter-rise {
+  from {
+    translate: 0 0.35em;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.entered) .bento > :not(.t-name) {
-    animation: tile-in 500ms var(--ease-reveal) calc(var(--i) * 40ms) backwards;
+    animation: tile-in 450ms var(--ease-reveal) calc(var(--d) * 75ms) backwards;
   }
   html:not(.entered) .name-letter {
-    animation: letter-shimmer 1.2s ease-in-out calc(700ms + var(--n) * 45ms);
-  }
-}
-@media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
-  html:not(.entered) .bento > :not(.t-name) {
-    animation-delay: calc(var(--i) * 70ms);
+    animation: letter-rise 450ms var(--ease-reveal) calc(var(--n) * 30ms) backwards;
   }
 }
 
@@ -811,6 +809,15 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
     opacity: 0.4;
     -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000 90%);
     mask-image: linear-gradient(100deg, transparent 35%, #000 90%);
+  }
+}
+/* No mask from here up: this canvas redraws, and masking it on every frame doubled the blocking time without a
+   GPU. neural-field.ts fades the field towards the text itself and draws the agent flow at full strength. */
+@media (min-width: 1024px) {
+  .neural-field {
+    opacity: 0.85;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 
@@ -952,8 +959,8 @@ html[data-motion="paused"] .motion-icon {
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
   html:not(.entered) .radar-data {
     animation:
-      radar-draw 900ms ease-out 400ms backwards,
-      radar-fill 300ms ease-out 1300ms backwards;
+      radar-draw 500ms ease-out 150ms backwards,
+      radar-fill 250ms ease-out 650ms backwards;
   }
 }
 [data-draw].draw-pending .radar-data {
@@ -1028,6 +1035,198 @@ html[data-motion="paused"] .motion-icon {
 /* Tilt (motion/pointer.ts, mouse only): the tile eases back when the pointer leaves. */
 html.tilting .bento > * {
   transition: transform 200ms ease-out;
+}
+
+/* ------------------------------- clickable hero tiles (DESIGN §6.4) ------------------------ */
+.bento > .tile-linked {
+  position: relative;
+}
+/* The link is stretched over the tile; links, buttons and the ticker inside stay above it. */
+.tile-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.tile-link:focus-visible {
+  outline: none;
+}
+.tile-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.tile-linked :is(a:not(.tile-link), button, .ticker) {
+  position: relative;
+  z-index: 1;
+}
+.tile-arrow {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--accent);
+  opacity: 0;
+}
+.t-terminal .tile-arrow {
+  top: auto; /* the top right holds the terminal's title */
+  bottom: 0.75rem;
+}
+.tile-linked:hover .tile-arrow,
+.tile-linked:focus-within .tile-arrow {
+  opacity: 1;
+}
+@media (hover: none) {
+  .tile-arrow {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tile-arrow {
+    transition: opacity 150ms ease-out;
+  }
+  html.js .bento > .tile-linked {
+    transition:
+      translate 150ms ease-out,
+      transform 200ms ease-out;
+  }
+  html:not([data-motion="paused"]) .bento > .tile-linked:hover {
+    translate: 0 -2px;
+  }
+}
+
+/* ------------------------------- projects: Bento or List (DESIGN §6.4) --------------------- */
+.view-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+html:not(.js) .view-switch {
+  display: none;
+}
+.view-switch button {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  color: var(--muted);
+  font-weight: 600;
+}
+/* Styled from <html data-view>, which is set before first paint, so a saved choice never flashes. */
+html[data-view="list"] .view-switch [data-view-set="list"],
+html:not([data-view="list"]) .view-switch [data-view-set="bento"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.view-list {
+  display: flex;
+}
+html:not([data-view="list"]) .view-list,
+html[data-view="list"] .view-bento {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .view-list > li {
+    transform: skewY(var(--bend, 0deg)); /* scroll.ts sets it while the page scrolls */
+    transition: transform 300ms ease-out;
+  }
+}
+/* Thumbnails come into focus: blocks of 12, 7, then 4 px (the SVG filters are on the page). */
+@keyframes unpixel {
+  0% {
+    filter: url("#px12");
+  }
+  40% {
+    filter: url("#px7");
+  }
+  70% {
+    filter: url("#px4");
+  }
+  100% {
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="paused"]) .view-list .is-visible .row-media {
+    animation: unpixel 500ms steps(1, end) both;
+  }
+}
+
+/* The pill that follows the pointer over a project (motion/pointer.ts). A label: clicks pass through it. */
+.cursor-pill {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 45;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: translate 120ms ease-out;
+}
+.cursor-pill[hidden] {
+  display: none;
+}
+
+/* ------------------------------- colour wash (View Transitions) ----------------------------- */
+/* On the Bento/List switch (effects.ts adds .wash) and on opening a case study (its <html> has it): the old view
+   fades into a moving accent gradient and the new one fades out of it. No View Transitions: an instant switch. */
+@keyframes wash-sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes wash-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes wash-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The switch is the wash alone: without this, eight titles and diagrams would also fly to their new places. The
+   class is only ever on this page while switching. */
+html.wash:has(.view-switch) [style*="view-transition-name"] {
+  view-transition-name: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.wash:not([data-motion="paused"])::view-transition {
+    background: linear-gradient(
+      100deg,
+      var(--accent),
+      var(--accent-2) 30%,
+      var(--accent) 60%,
+      var(--accent-2)
+    );
+    background-size: 300% 100%;
+    animation: wash-sweep 600ms ease-in-out both;
+  }
+  html.wash:not([data-motion="paused"])::view-transition-group(*) {
+    animation-duration: 600ms;
+  }
+  html.wash:not([data-motion="paused"])::view-transition-old(root) {
+    animation: wash-out 300ms ease-in both;
+    mix-blend-mode: normal;
+  }
+  html.wash:not([data-motion="paused"])::view-transition-new(root) {
+    animation: wash-in 300ms ease-out 300ms both;
+    mix-blend-mode: normal;
+  }
 }
 
 /* ------------------------------- floating bottom navigation -------------------------------- */

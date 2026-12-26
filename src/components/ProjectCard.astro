@@ -3,6 +3,7 @@
 // case study. `wide` spans both grid columns (a last card that would otherwise sit alone): from 768 px the title
 // side and the details side sit next to each other, the details starting where the right-hand cards' text does.
 import type { CollectionEntry } from "astro:content";
+import { ui } from "../data/site";
 import Badge from "./Badge.astro";
 import Card from "./Card.astro";
 import CardActions from "./CardActions.astro";
@@ -22,6 +23,7 @@ const metrics = p.metrics.filter((m) => m.highlight).slice(0, 2);
   as="article"
   interactive
   reveal
+  data-cursor={p.links.github ? ui.cursor : ui.cursorNoRepo}
   class:list={[
     "flex min-w-0 flex-col items-start gap-4",
     wide && "md:col-span-2 md:grid md:grid-cols-2 md:gap-x-[calc(var(--card-pad)*2+1.625rem)]",

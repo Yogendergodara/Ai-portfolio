@@ -2,7 +2,7 @@
 // The home page's first screen (DESIGN §6.4): seven tiles. DOM order is the reading order at every width; only
 // the grid placement changes (global.css). All content comes from data files and the project collection.
 import type { CollectionEntry } from "astro:content";
-import { bento, site } from "../data/site";
+import { bento, site, tileLinks } from "../data/site";
 import { campaignTerminal } from "../data/terminal";
 import BentoTile from "./BentoTile.astro";
 import GlobeTile from "./GlobeTile.astro";
@@ -30,7 +30,7 @@ const stack = [...uses].sort((a, b) => b[1] - a[1]).map(([name]) => name);
     <BentoTile area="name" index={0}>
       <NameTile />
     </BentoTile>
-    <BentoTile area="status" index={1}>
+    <BentoTile area="status" index={1} link={tileLinks.status}>
       <p class="text-small text-muted font-medium">{bento.status}</p>
       <p class="text-body text-text mt-3 flex items-center gap-2.5">
         <span class="status-dot shrink-0" aria-hidden="true"></span>
@@ -45,10 +45,10 @@ const stack = [...uses].sort((a, b) => b[1] - a[1]).map(([name]) => name);
     <BentoTile area="globe" index={2}>
       <GlobeTile />
     </BentoTile>
-    <BentoTile area="medal" index={3}>
+    <BentoTile area="medal" index={3} link={tileLinks.medal}>
       <MedalTile />
     </BentoTile>
-    <BentoTile area="terminal" index={4} class="!p-3">
+    <BentoTile area="terminal" index={4} link={tileLinks.terminal} class="!p-3">
       <TerminalReplay
         title={campaignTerminal.title}
         lines={campaignTerminal.lines}
@@ -56,10 +56,10 @@ const stack = [...uses].sort((a, b) => b[1] - a[1]).map(([name]) => name);
         class="h-full justify-between !gap-1"
       />
     </BentoTile>
-    <BentoTile area="radar" index={5}>
+    <BentoTile area="radar" index={5} link={tileLinks.radar}>
       <RadarTile tags={projects.map((p) => p.data.areas)} />
     </BentoTile>
-    <BentoTile area="stack" index={6}>
+    <BentoTile area="stack" index={6} link={tileLinks.stack}>
       <p class="text-small text-muted font-medium mb-3">{bento.stack}</p>
       <Ticker items={stack} label={bento.stack} />
     </BentoTile>

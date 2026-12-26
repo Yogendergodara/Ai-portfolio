@@ -1,7 +1,9 @@
 // The two libraries, and only here: GSAP with ScrollTrigger, imported at 768 px and wider when motion is allowed.
 //   - the pinned reel of featured projects (at least 1024 × 700): `position: sticky` holds it, the scroll slides it
 //   - diagrams wipe in with the scroll, the contact heading fills with the scroll
-// Only what is still below the screen is changed, so nothing moves under the reader's eyes.
+//   - the rows of the List view bend with the scroll speed (at least 1024 px)
+// Only what is still below the screen is changed, so nothing moves under the reader's eyes. The reel may also be
+// built while on screen but not yet scrolled into: that is how it comes back after switching from List to Bento.
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -25,7 +27,8 @@ export function scroll() {
     const done = new Set<Element>();
 
     const tall = matchMedia("(min-width: 1024px) and (min-height: 700px)").matches;
-    if (reel && view && track && tall && below(reel)) {
+    // offsetParent: not in the List view.
+    if (reel?.offsetParent && view && track && tall && reel.getBoundingClientRect().top > 0) {
       const cards = [...track.children] as HTMLElement[];
       cards.forEach((card) => card.classList.add("is-visible")); // no fade while sliding
       reel.classList.add("reel-on");
@@ -88,6 +91,27 @@ export function scroll() {
         reel.style.removeProperty("height");
         reel.style.removeProperty("--reel-top");
         if (reading) reel.scrollIntoView({ behavior: "instant" }); // stay with the cards
+      });
+    }
+
+    const list = document.querySelector<HTMLElement>(".view-list");
+    if (list?.offsetParent && matchMedia("(min-width: 1024px)").matches) {
+      let rest = 0;
+      const flat = () => list.style.removeProperty("--bend");
+      ScrollTrigger.create({
+        trigger: list,
+        start: "top bottom",
+        end: "bottom top",
+        onUpdate: (self) => {
+          const bend = gsap.utils.clamp(-2, 2, self.getVelocity() / -700);
+          list.style.setProperty("--bend", `${bend.toFixed(2)}deg`);
+          clearTimeout(rest);
+          rest = window.setTimeout(flat, 120);
+        },
+      });
+      undo.push(() => {
+        clearTimeout(rest);
+        flat();
       });
     }
 

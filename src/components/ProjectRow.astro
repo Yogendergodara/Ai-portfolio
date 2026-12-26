@@ -1,0 +1,58 @@
+---
+// One row of the List view (DESIGN §6.4): diagram thumbnail, title, tagline, one metric and both buttons. The whole
+// row opens the case study. The thumbnail is decoration (the title says what it is) and sharpens as it appears.
+import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import { ui } from "../data/site";
+import Card from "./Card.astro";
+import CardActions from "./CardActions.astro";
+import MetricPill from "./MetricPill.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+const { project } = Astro.props;
+const p = project.data;
+const metric = p.metrics.find((m) => m.highlight);
+---
+
+<li>
+  <Card
+    as="article"
+    interactive
+    reveal
+    class="grid items-center gap-4 md:grid-cols-[14rem_1fr] md:gap-6"
+    data-cursor={p.links.github ? ui.cursor : ui.cursorNoRepo}
+  >
+    <div
+      data-theme="dark"
+      class="row-media bg-surface-2 border-border rounded-card overflow-hidden border"
+      style={`view-transition-name: diagram-${project.id}`}
+    >
+      <Image
+        src={p.diagram}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="block h-auto w-full"
+        data-diagram
+      />
+    </div>
+    <div class="flex min-w-0 flex-col items-start gap-3">
+      <h3 class="text-h3 text-text w-fit" style={`view-transition-name: title-${project.id}`}>
+        <a href={`/projects/${project.id}`} class="stretched-link" data-prefetch>
+          {p.title}
+        </a>
+      </h3>
+      <p class="text-body text-muted">{p.tagline}</p>
+      <div class="flex w-full flex-wrap items-center justify-between gap-3">
+        {metric && (
+          <span class="card-link flex">
+            <MetricPill metric={metric} />
+          </span>
+        )}
+        <CardActions project={project} compact class="ml-auto" />
+      </div>
+    </div>
+  </Card>
+</li>

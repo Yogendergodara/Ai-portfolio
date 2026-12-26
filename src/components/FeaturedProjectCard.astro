@@ -2,6 +2,7 @@
 // Large card: architecture diagram left, text right (diagram on top below 1024 px). The title link is stretched over
 // the whole card; every other link sits above it (.card-link).
 import type { CollectionEntry } from "astro:content";
+import { ui } from "../data/site";
 import Badge from "./Badge.astro";
 import Card from "./Card.astro";
 import CardActions from "./CardActions.astro";
@@ -17,7 +18,13 @@ const p = project.data;
 const href = `/projects/${project.id}`;
 ---
 
-<Card as="article" featured reveal class="grid items-center gap-6 lg:grid-cols-2 lg:gap-8">
+<Card
+  as="article"
+  featured
+  reveal
+  class="grid items-center gap-6 lg:grid-cols-2 lg:gap-8"
+  data-cursor={p.links.github ? ui.cursor : ui.cursorNoRepo}
+>
   <DiagramPanel
     src={p.diagram}
     alt={p.diagramAlt}

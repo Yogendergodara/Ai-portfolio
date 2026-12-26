@@ -290,7 +290,7 @@ Tile labels are plain sentence case ("Status", "Based in India", "Award", "Proje
 
 | # | Tile | Content (all from data files) | Without JS / reduced motion |
 |---|---|---|---|
-| 1 | Name | `<h1>` name (one span per letter, written at build time, coloured along the gradient; one colour wave after load), role line (rotator), pitch, "View projects" (no Resume button here). ASCII neural field canvas behind, masked so text contrast is unaffected | Same text; no canvas without JS; one still frame with reduced motion and on phones |
+| 1 | Name | `<h1>` name (one span per letter, written at build time, coloured along the gradient; the letters rise on load), role line (rotator), pitch, "View projects" (no Resume button here). ASCII neural field canvas behind, masked so text contrast is unaffected; from 1024 px it forms the agent flow between the role line and the pitch (§9.2) | Same text; no canvas without JS; one still frame with reduced motion and on phones |
 | 2 | Status | Green dot, "Open to AI Engineer roles", live time in IST | "IST (UTC+5:30)" instead of the time |
 | 3 | Globe | cobe globe, one marker on India, swaying 35° to each side | A committed static SVG globe (also used below 768 px and without WebGL) |
 | 4 | Medal | Silver Medal · Rank 108 (the 108 counts up), HackerRank Orchestrate, Sept 2026, source link | Final number |
@@ -302,12 +302,14 @@ Every tile has its height reserved in CSS, so late scripts and images move nothi
 
 **Floating pill nav.** Fixed at the bottom centre (16 px + safe-area inset): Home, Projects, Experience, Contact. A highlight slides to the section in view (`aria-current`). Targets ≥ 44 px, fits 360 px. Pages get matching bottom padding and `scroll-padding-bottom`, so it never covers content or a focused element. On case-study and 404 pages too. The top bar keeps the logo, pause motion and the theme toggle (and Resume, once there is one). "Skills" leaves the navigation (the section stays).
 
-**Projects: Bento ↔ List.** A two-button switch beside the section heading; the choice is saved and applied before first paint.
+**Projects: Bento ↔ List.** A two-button switch beside the section heading; the choice is saved and applied before first paint. The change plays the colour wash (§9.2).
 - *Bento* (default): the 3 featured cards (a pinned horizontal reel on desktop, stacked elsewhere) and the 5 small cards.
-- *List*: all 8 as compact rows in `order` (title, tagline, one metric if any, both buttons); no reel.
+- *List*: all 8 as compact rows in `order` (diagram thumbnail, title, tagline, one metric if any, both buttons); no reel.
 - Without JS the switch is hidden and Bento is shown.
 
-**Cursor label.** On desktop with a fine pointer, a small "View project" label follows the pointer over project cards. The real cursor stays; the label is `aria-hidden` and ignores pointer events.
+**Cursor pill.** On desktop with a fine pointer, a small "View case study · GitHub" pill follows the pointer over project cards and rows. It is a label, not two buttons: a click on the card opens the case study, and GitHub is the card's own button. The real cursor stays; the pill is `aria-hidden`, ignores pointer events and hides over buttons and links.
+
+**Clickable tiles.** Five hero tiles open something: status → Contact, medal → Achievements, terminal → the Campaign Budget Agent case study, radar → Projects, stack → Skills. Each has a round arrow button (a real link, stretched over the tile) that shows on hover and keyboard focus, always on touch screens, with a small lift. Links inside the tile stay on top. The globe tile opens nothing; the name tile has its own button.
 
 ## 7. Architecture diagram style (for every project)
 
@@ -369,9 +371,9 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 
 | Motion | Trigger | Animation | Duration / easing | Mobile | Reduced motion |
 |---|---|---|---|---|---|
-| Tile entrance (CSS only) | First paint | Tiles 2–9: opacity 0 → 1, translateY 16 px → 0, staggered. Tile 1 is never animated | 500 ms, `cubic-bezier(.2,.7,.2,1)`, 70 ms steps | 40 ms steps | None |
-| Name shimmer (CSS only) | After the entrance, once | A colour wave across the name's letters (each to the text colour and back, 45 ms apart); the text is visible before, during and after | 1.2 s per letter, ease-in-out | Same | None |
-| Count-ups | In view, once | As today (`effects.ts`) | 900 ms ease-out | Same | Final value |
+| Tile entrance (CSS only) | First paint | Tiles 2–7 in a shuffled order: opacity 0 → 1, scale 0.98 → 1. No blur (measured: PERFORMANCE §1). Tile 1 is never hidden. No loading screen | 450 ms each, 75 ms steps; all done by 900 ms | Same | None |
+| Name letters rise (CSS only) | First paint | Each letter moves up 0.35 em into place; the text is visible the whole time (it is the LCP). Replaces the colour wave of 5b.3 | 450 ms, 30 ms apart | Same | None |
+| Count-ups | In view, once | As today (`effects.ts`) | 750 ms ease-out | Same | Final value |
 | Radar draw-in | In view, once | Outline draws (`stroke-dashoffset`), then the fill fades in | 900 ms + 300 ms ease-out | Same | Drawn |
 | Diagram draw-in | Scroll | Left-to-right wipe (`clip-path`) of diagrams not yet seen; they are images, so paths cannot be drawn one by one | Scrubbed by the scroll (ScrollTrigger) | 800 ms once, on view | Shown |
 | 3D tilt + spotlight | Mouse over tiles and cards | rotateX/Y up to 4°, perspective 900 px; spotlight as today | Follows pointer; 200 ms return | None | None |
@@ -380,10 +382,14 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 | Skill tickers (2 rows) | In view | Rows above the skill cards step one tag at a time in opposite directions; scrolling hurries them (≥ 768 px). Whole tags only. Decorative, `aria-hidden` | one step every 2.5–3 s, 400 ms | No hurry | Hidden (the cards carry the content) |
 | Stack ticker (tile 8) | In view | One row steps one tag at a time; whole tags only; stops under the pointer | every 2.5 s, 400 ms | Same | The whole list, wrapped |
 | Closing line | Scroll | The contact heading fills from muted to the brand gradient | Scroll-linked | 900 ms once, on view | Filled |
-| Neural field (tile 1) | In view, tab visible | ASCII nodes and links drift, ≤ 30 fps | Continuous | One still frame (the loop blocked the main thread on phones) | One still frame |
+| Neural field (tile 1) | In view, tab visible | ASCII nodes and links drift, ≤ 30 fps. From 1024 px they settle into the Campaign agent's flow, **Evidence store → Decision engine → Independent evaluator** (the words of its own diagram), hold, and drift back | 12 s cycle | One still frame of the field | One still frame (desktop: the settled flow) |
 | Globe (tile 3) | In view | Sways 35° to each side, so India never goes round the back | 30 s per cycle | Static image | Static image |
 | Pill highlight | Section change | Slides to the item | 250 ms | Same | Jumps |
-| Cursor label | Pointer over a project card | Follows the pointer | 120 ms | None | None |
+| Cursor pill | Pointer over a project card or row | Follows the pointer | 120 ms | None | None |
+| Colour wash (View Transitions) | Bento ↔ List switch; opening a case study | The old view fades into a moving cyan → violet wash, the new view fades out of it. Browsers without View Transitions switch at once | 600 ms | Same | Instant |
+| Clickable tiles | Pointer or keyboard on a tile | Lift 2 px, spotlight, round arrow button | 150 ms | Arrow always shown | No lift |
+| List bend | Scrolling the list view (≥ 1024 px) | Rows skew with the scroll speed, at most 2° | settles in 300 ms | None | None |
+| Pixel reveal | A list thumbnail comes into view | The image sharpens from blocks (SVG filter steps, no script) | 500 ms | Same | Sharp |
 
 **Pause motion.** One icon button in the top bar, next to the theme toggle, named "Pause motion" / "Play motion", saved like the theme (WCAG 2.2.2). It does what reduced motion does: every CSS animation and transition, the scroll-driven bars, the tickers, the globe and neural field, tilt, magnetic pull, the reel and the scroll effects stop, and no motion module is loaded on the next page. The flowing dashes in the diagram images stop too: each SVG has a `#paused` rule, and the page addresses it as `…svg?paused#paused` (Chrome ignores a change of the fragment alone).
 

@@ -47,7 +47,7 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl-5";
 ---
 
-<BaseLayout title={`${p.title} · ${site.name}`} description={p.tagline}>
+<BaseLayout title={`${p.title} · ${site.name}`} description={p.tagline} wash>
   <div class="reading-progress" aria-hidden="true"></div>
   <article>
     <header class="container-page flex flex-col items-start gap-4 pt-8">
