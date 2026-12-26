@@ -438,7 +438,12 @@ jobs:
       - run: pnpm lint
       - run: pnpm build
       - uses: lycheeverse/lychee-action@v2
-        with: { args: "--no-progress --exclude-mail --exclude '^https://yogendergodara\\.vercel\\.app' dist" }
+        with:
+          args: >-
+            --no-progress --accept 200..=299,429
+            --root-dir ${{ github.workspace }}/dist
+            --exclude ^https://yogendergodara\.vercel\.app
+            dist
       - run: pnpm lhci
 ```
 
