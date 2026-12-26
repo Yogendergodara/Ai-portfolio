@@ -391,7 +391,7 @@ src/scripts/
 
 | When | What | Who |
 |---|---|---|
-| Before first paint | Inline head script: theme, `js` class, saved Bento/List view | Everyone |
+| Before first paint | `color-scheme` meta and a two-rule inline style (dark canvas before any CSS); inline head script: theme, `js` class, saved Bento/List view | Everyone |
 | With the page (deferred module) | `effects.ts` | Everyone |
 | After `load`, then `requestIdleCallback` (timeout fallback) | `motion/index.ts` | Everyone with motion allowed |
 | …then, no library | neural field, ticker, draw-in; tilt and magnetic for a mouse at ≥ 768 px | Everyone with motion allowed |

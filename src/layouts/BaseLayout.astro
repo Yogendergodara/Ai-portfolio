@@ -22,6 +22,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The browser's own canvas, before any CSS has arrived: dark, not white. The script below switches it for
+         a saved light theme. -->
+    <meta name="color-scheme" content="dark" />
+    <style is:inline>
+      html {
+        background: #070b14;
+        color-scheme: dark;
+      }
+      html[data-theme="light"] {
+        background: #fff;
+        color-scheme: light;
+      }
+    </style>
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -54,6 +67,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           /* storage blocked (private mode): stay on dark */
         }
         root.dataset.theme = theme;
+        document.querySelector('meta[name="color-scheme"]').content = theme;
         try {
           if (localStorage.getItem("motion") === "paused") root.dataset.motion = "paused";
           if (localStorage.getItem("view") === "list") root.dataset.view = "list";

@@ -386,7 +386,7 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 | Globe (tile 3) | In view | Sways 35° to each side, so India never goes round the back | 30 s per cycle | Static image | Static image |
 | Pill highlight | Section change | Slides to the item | 250 ms | Same | Jumps |
 | Cursor pill | Pointer over a project card or row | Follows the pointer | 120 ms | None | None |
-| Colour wash (View Transitions) | Bento ↔ List switch; opening a case study | The old view fades into a moving cyan → violet wash, the new view fades out of it. Browsers without View Transitions switch at once | 600 ms | Same | Instant |
+| Colour wash (View Transitions) | Bento ↔ List switch; opening a case study | The old view fades into a moving cyan → violet wash, the new view fades out of it. The wash is 30 % accent mixed into the page colour, so the screen is tinted and never flashes bright. Browsers without View Transitions switch at once | 600 ms | Same | Instant |
 | Clickable tiles | Pointer or keyboard on a tile | Lift 2 px, spotlight, round arrow button | 150 ms | Arrow always shown | No lift |
 | List bend | Scrolling the list view (≥ 1024 px) | Rows skew with the scroll speed, at most 2° | settles in 300 ms | None | None |
 | Pixel reveal | A list thumbnail comes into view | The image sharpens from blocks (SVG filter steps, no script) | 500 ms | Same | Sharp |

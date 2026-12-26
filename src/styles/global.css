@@ -1180,7 +1180,8 @@ html[data-view="list"] .view-bento {
 
 /* ------------------------------- colour wash (View Transitions) ----------------------------- */
 /* On the Bento/List switch (effects.ts adds .wash) and on opening a case study (its <html> has it): the old view
-   fades into a moving accent gradient and the new one fades out of it. No View Transitions: an instant switch. */
+   fades into a moving accent gradient and the new one fades out of it. No View Transitions: an instant switch.
+   The accents are mixed into the page colour, so the screen is tinted and never flashes bright (or dark). */
 @keyframes wash-sweep {
   from {
     background-position: 100% 0;
@@ -1206,12 +1207,14 @@ html.wash:has(.view-switch) [style*="view-transition-name"] {
 }
 @media (prefers-reduced-motion: no-preference) {
   html.wash:not([data-motion="paused"])::view-transition {
+    --wash-1: color-mix(in oklab, var(--accent) 30%, var(--bg));
+    --wash-2: color-mix(in oklab, var(--accent-2) 30%, var(--bg));
     background: linear-gradient(
       100deg,
-      var(--accent),
-      var(--accent-2) 30%,
-      var(--accent) 60%,
-      var(--accent-2)
+      var(--wash-1),
+      var(--wash-2) 30%,
+      var(--wash-1) 60%,
+      var(--wash-2)
     );
     background-size: 300% 100%;
     animation: wash-sweep 600ms ease-in-out both;
