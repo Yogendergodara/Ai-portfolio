@@ -192,7 +192,6 @@ if (pill) {
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 function countUp(el: HTMLElement) {
-  const final = el.textContent!;
   const target = +el.dataset.count!;
   const decimals = +(el.dataset.decimals ?? 0);
   const prefix = el.dataset.prefix ?? "";
@@ -202,15 +201,16 @@ function countUp(el: HTMLElement) {
     maximumFractionDigits: decimals,
     useGrouping: el.dataset.grouped === "true",
   });
-  el.textContent = prefix + format.format(0) + suffix;
+  el.dataset.now = prefix + format.format(0) + suffix;
   el.classList.add("go"); // visible again (it is held back until now, see global.css)
   const start = performance.now();
   const step = (now: number) => {
-    if (paused()) return void (el.textContent = final);
     // rAF hands over the frame's start time, which can be a hair earlier than `start`: clamp at 0
-    const t = Math.min(Math.max((now - start) / 750, 0), 1);
-    el.textContent = t < 1 ? prefix + format.format(target * easeOut(t)) + suffix : final;
-    if (t < 1) requestAnimationFrame(step);
+    const t = Math.max((now - start) / 750, 0);
+    // done or paused: the overlay goes and the real text shows again
+    if (t >= 1 || paused()) return void delete el.dataset.now;
+    el.dataset.now = prefix + format.format(target * easeOut(t)) + suffix;
+    requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }

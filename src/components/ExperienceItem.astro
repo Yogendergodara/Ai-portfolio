@@ -11,7 +11,7 @@ import TechTag from "./TechTag.astro";
 interface Props {
   experience: CollectionEntry<"experience">;
 }
-const { company, steps, impacts, bullets, stack } = Astro.props.experience.data;
+const { company, end, steps, impacts, bullets, stack } = Astro.props.experience.data;
 const month = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
@@ -36,12 +36,12 @@ const parts = (value: string) => value.split(/(\d+\+?)/).filter(Boolean);
               ]}
             >
               <span class="text-body text-text font-semibold">{step.title}</span>
-              <time
-                class="font-mono text-tag text-muted"
-                datetime={step.start.toISOString().slice(0, 7)}
-              >
-                {month.format(step.start)}
-              </time>
+              <span class="font-mono text-tag text-muted">
+                <time datetime={step.start.toISOString().slice(0, 7)}>
+                  {month.format(step.start)}
+                </time>
+                {!end && i === steps.length - 1 && " – Present"}
+              </span>
             </li>
           ))}
         </ol>

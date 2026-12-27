@@ -637,6 +637,21 @@ html.js .stagger > .card-interactive[data-reveal].is-visible {
   display: inline-block;
   text-align: left;
 }
+/* While a number counts, the real text stays in place (unseen, still what gets copied and read out) and the
+   counting digits are drawn over it. Forced colours skip this and show the final value. */
+@media (forced-colors: none) {
+  [data-count][data-now] {
+    position: relative;
+    color: transparent;
+  }
+  [data-count][data-now]::after {
+    content: attr(data-now);
+    content: attr(data-now) / "";
+    position: absolute;
+    inset: 0;
+    color: var(--accent);
+  }
+}
 @keyframes show-late {
   to {
     visibility: visible;

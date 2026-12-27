@@ -74,6 +74,8 @@ const experience = defineCollection({
   schema: z.object({
     company: z.string(),
     start: z.coerce.date(),
+    // Left out while the job is current: the last step of the track then reads "– Present".
+    end: z.coerce.date().optional(),
     // The role track: each step with the month it began.
     steps: z
       .array(z.object({ title: z.string().max(40), start: z.coerce.date() }))

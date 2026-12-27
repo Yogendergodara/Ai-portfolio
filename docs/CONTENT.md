@@ -175,7 +175,7 @@ The report is the evaluator's own output file, committed in the repo. Lines 2-6 
 
 ## 4. Experience
 
-**miniOrange** · SDE Intern (Jan 2026) → Software Development Engineer 1 (Jul 2026)
+**miniOrange** · SDE Intern (Jan 2026) → Software Development Engineer 1 (Jul 2026 – Present; current job)
 - Built multi-agent workflows and RAG pipelines for document analysis (LangGraph, MCP, PostgreSQL, pgvector).
 - Architected and built an autonomous document analysis agent end to end.
 - Engineered a sensitive-data detection platform (Presidio, custom NER, FastAPI) and chose its models on precision and recall.

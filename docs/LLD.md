@@ -225,7 +225,7 @@ All `.astro` (zero JS) unless marked **island**.
 | `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name` `title-<slug>` on the title and `diagram-<slug>` on the diagram (same names on the case-study page) |
 | `ProjectCard` | `project` | Compact version: still diagram thumbnail, title, badges, tagline, 2 metrics, 4 tags, both buttons, hover arrow. `wide`: spans 2 columns, details beside the title from 768 px |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
-| `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); constant `sr-only` copy of the value |
+| `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); the value is in the HTML once and the counting digits are a CSS overlay (`data-now`) |
 | `TechTag` | `name` | Small neutral chip |
 | `SectionHeading` | `title, intro?, fill?` | Heading and one line of intro; `fill` is the closing line |
 | `ExperienceItem` | `experience` | One card: company, role track (each step with the month it began), three figures (`impacts`), bullets, stack. Motion is CSS only |
