@@ -224,14 +224,14 @@ All `.astro` (zero JS) unless marked **island**.
 | `TerminalReplay` | `title, lines` | Full text in the HTML; 35 ms/char typing of the command and output lines appearing, once, on view; every line has a source link (`src/data/terminal.ts`, verified by `pnpm verify:sources`) |
 | `ProofStrip` | `stats: {value,label,source}[]` (3) | Grid, mono numbers in accent colour |
 | `FeaturedProjectCard` | `project` | Diagram/cover left (16:10), text right; 3 highlighted `MetricPill`s; up to 5 `TechTag`s; buttons "Case study" and "GitHub"; whole card clickable, `view-transition-name` `title-<slug>` on the title and `diagram-<slug>` on the diagram (same names on the case-study page) |
-| `ProjectCard` | `project` | Compact version: title, badges, tagline, 2 metrics, 4 tags, both buttons. `wide`: spans 2 columns, details beside the title from 768 px |
+| `ProjectCard` | `project` | Compact version: still diagram thumbnail, title, badges, tagline, 2 metrics, 4 tags, both buttons, hover arrow. `wide`: spans 2 columns, details beside the title from 768 px |
 | `Badge` | `type` | `silver-medal` (amber), `hackathon` (violet), `team` (amber outline), `research` (cyan outline), `open-source` (muted outline) |
 | `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); constant `sr-only` copy of the value |
 | `TechTag` | `name` | Small neutral chip |
 | `SectionHeading` | `title, intro?, fill?` | Heading and one line of intro; `fill` is the closing line |
 | `ExperienceItem` | `experience` | Left timeline dot + line; role, company, dates, bullets |
-| `SkillGroup` | `title, items` | Title + wrapping tags |
-| `AchievementCard` | `icon, title, detail, link?` | Inline SVG icon (Lucide), 1–2 lines |
+| `SkillGroup` | `title, items, stacks` | Title + wrapping tags; `src/lib/used.ts` counts the projects whose stack lists a skill ("used in N projects") |
+| `AchievementCard` | `icon, title, detail, link?` | Inline SVG icon (Lucide), 1–2 lines; counts ("Rank 108", "400+") go through `CountValue` |
 | `DecisionCard` | `decision, why, tradeoff` | 3 labelled rows |
 | `ResultsTable` | `metrics` | Columns: Metric, Value, Source (link) |
 | `TableOfContents` | `headings` | Sticky on desktop ≥ 1024 px, hidden on mobile |
@@ -383,7 +383,7 @@ src/scripts/
     globe.ts           # cobe
     ticker.ts          # the tag rows, no library
     draw-in.ts         # radar; below 768 px also diagram wipe and closing line (IntersectionObserver + CSS)
-    scroll.ts          # GSAP + ScrollTrigger: pinned reel, scrubbed wipes, closing line (≥ 768 px), list bend (≥ 1024 px)
+    scroll.ts          # GSAP + ScrollTrigger: pinned reel, scrubbed wipes, closing line (≥ 768 px)
     pointer.ts         # tilt, magnetic buttons and the cursor pill, no library (mouse only)
 ```
 
@@ -409,7 +409,7 @@ src/scripts/
 
 **JavaScript off:** every text and link is there. Numbers show their final values, the terminal its full text, the radar is drawn, the globe is the static image, the clock reads "IST (UTC+5:30)", marquees are wrapped lists, the pill nav is plain links, the view switch and Copy buttons are hidden.
 
-**Reduced motion and "Pause motion":** no entrance, colour wash, tilt, magnetic pull, cursor pill, tile lift, reel, list bend, pixel reveal, wipes or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
+**Reduced motion and "Pause motion":** no entrance, colour wash, tilt, magnetic pull, cursor pill, tile lift, reel, pixel reveal, wipes or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
 
 ## 9. SEO implementation
 

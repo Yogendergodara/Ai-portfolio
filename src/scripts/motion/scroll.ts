@@ -1,7 +1,7 @@
 // The two libraries, and only here: GSAP with ScrollTrigger, imported at 768 px and wider when motion is allowed.
 //   - the pinned reel of featured projects (at least 1024 × 700): `position: sticky` holds it, the scroll slides it
+//     and snaps to each card; --at (0, 1, 2, fractions in between) drives the cards, the counter and the bar (CSS)
 //   - diagrams wipe in with the scroll, the contact heading fills with the scroll
-//   - the rows of the List view bend with the scroll speed (at least 1024 px)
 // Only what is still below the screen is changed, so nothing moves under the reader's eyes. The reel may also be
 // built while on screen but not yet scrolled into: that is how it comes back after switching from List to Bento.
 import { gsap } from "gsap";
@@ -32,7 +32,8 @@ export function scroll() {
       const cards = [...track.children] as HTMLElement[];
       cards.forEach((card) => card.classList.add("is-visible")); // no fade while sliding
       reel.classList.add("reel-on");
-      const distance = () => track.scrollWidth - view.clientWidth;
+      const last = cards.length - 1;
+      const distance = () => cards[last].offsetLeft - cards[0].offsetLeft;
       const top = () => Math.max(72, Math.round((innerHeight - view.offsetHeight) / 2));
       const size = () => {
         reel.style.setProperty("--reel-top", `${top()}px`);
@@ -40,15 +41,43 @@ export function scroll() {
       };
       size();
       ScrollTrigger.addEventListener("refreshInit", size);
+      // The card in front gets .active (its text enters, its numbers count) once the reel has been seen.
+      let seen = false;
+      let front = -1;
+      const show = (progress: number) => {
+        const at = progress * last;
+        reel.style.setProperty("--at", at.toFixed(3));
+        const i = Math.round(at);
+        if (!seen || i === front) return;
+        front = i;
+        cards.forEach((card, k) => card.classList.toggle("active", k === i));
+        cards[i]
+          .querySelectorAll("[data-count]:not(.go)")
+          .forEach((n) => n.dispatchEvent(new Event("countup", { bubbles: true })));
+      };
       const slide = gsap.to(track, {
         x: () => -distance(),
         ease: "none",
+        // GSAP calls this while the tween is still being made, so it must not use `slide`.
+        onUpdate(this: gsap.core.Tween) {
+          show(this.progress());
+        },
         scrollTrigger: {
           trigger: reel,
           start: () => `top ${top()}px`,
           end: () => `+=${distance()}`,
-          scrub: 0.5,
+          scrub: 1,
+          snap: { snapTo: 1 / last, duration: 0.5, ease: "power2.inOut" },
           invalidateOnRefresh: true,
+        },
+      });
+      ScrollTrigger.create({
+        trigger: reel,
+        start: "top 60%",
+        once: true,
+        onEnter: () => {
+          seen = true;
+          show(slide.progress());
         },
       });
       cards.forEach((card, i) => {
@@ -66,8 +95,8 @@ export function scroll() {
           wipe(panel, {
             trigger: card,
             containerAnimation: slide,
-            start: "left 90%",
-            end: "left 40%",
+            start: "left 100%",
+            end: "left 30%",
             scrub: true,
           });
         }
@@ -78,7 +107,7 @@ export function scroll() {
         const i = cards.findIndex((card) => card.contains(target));
         const trigger = slide.scrollTrigger;
         if (i < 0 || !trigger || !target.matches(":focus-visible")) return;
-        const y = trigger.start + ((trigger.end - trigger.start) * i) / (cards.length - 1);
+        const y = trigger.start + ((trigger.end - trigger.start) * i) / last;
         window.scrollTo({ top: y, behavior: "instant" });
       };
       track.addEventListener("focusin", focus);
@@ -91,27 +120,6 @@ export function scroll() {
         reel.style.removeProperty("height");
         reel.style.removeProperty("--reel-top");
         if (reading) reel.scrollIntoView({ behavior: "instant" }); // stay with the cards
-      });
-    }
-
-    const list = document.querySelector<HTMLElement>(".view-list");
-    if (list?.offsetParent && matchMedia("(min-width: 1024px)").matches) {
-      let rest = 0;
-      const flat = () => list.style.removeProperty("--bend");
-      ScrollTrigger.create({
-        trigger: list,
-        start: "top bottom",
-        end: "bottom top",
-        onUpdate: (self) => {
-          const bend = gsap.utils.clamp(-2, 2, self.getVelocity() / -700);
-          list.style.setProperty("--bend", `${bend.toFixed(2)}deg`);
-          clearTimeout(rest);
-          rest = window.setTimeout(flat, 120);
-        },
-      });
-      undo.push(() => {
-        clearTimeout(rest);
-        flat();
       });
     }
 

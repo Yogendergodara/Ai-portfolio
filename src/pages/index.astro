@@ -53,6 +53,12 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
         <!-- On large screens scroll.ts turns this into the pinned reel: the cards slide sideways with the scroll. -->
         <div class="reel" data-reel>
           <div class="reel-view" data-reel-view>
+            <div class="reel-status" aria-hidden="true" style={`--n:${projects.length}`}>
+              <span class="reel-count" data-total={String(projects.length).padStart(2, "0")} />
+              <span class="reel-bar">
+                <i />
+              </span>
+            </div>
             <div class="reel-track stagger flex flex-col gap-6" data-reel-track>
               {featured.map((project) => (
                 <FeaturedProjectCard project={project} />
@@ -109,9 +115,9 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
         <Ticker items={skillRows[0]} />
         <Ticker items={skillRows[1]} direction="right" />
       </div>
-      <ul class="stagger mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <ul class="stagger timed mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {skills.map((group) => (
-          <SkillGroup {...group.data} />
+          <SkillGroup {...group.data} stacks={projects.map((p) => p.data.stack)} />
         ))}
       </ul>
     </section>
@@ -119,7 +125,7 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
     <div class="container-page gap-section grid lg:grid-cols-[2fr_1fr] lg:gap-8">
       <section id="achievements" aria-labelledby="achievements-title" class="min-w-0">
         <SectionHeading id="achievements-title" {...sections.achievements} />
-        <ul class="stagger mt-10 grid gap-4 sm:grid-cols-2">
+        <ul class="stagger timed mt-10 grid gap-4 sm:grid-cols-2">
           {achievements.map((a) => (
             <AchievementCard {...a.data} />
           ))}

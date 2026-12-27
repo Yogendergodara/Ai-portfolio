@@ -331,7 +331,7 @@ Every tile has its height reserved in CSS, so late scripts and images move nothi
 
 | Interaction | Animation | Duration / easing |
 |---|---|---|
-| Section enters viewport | opacity 0 → 1, translateY 8 px → 0 | 400 ms, `cubic-bezier(.2,.7,.2,1)`, once |
+| Section enters viewport | opacity 0 → 1, translateY 24 px → 0, scale 0.97 → 1; 80 ms between neighbours | Scroll-driven (`animation-timeline: view()`), else 700 ms expo-out, once |
 | Card hover | translateY -2 px, glow shadow, gradient border opacity 0 → 1 | 150 ms ease-out |
 | Button hover | brightness 1.08, translateY -1 px | 120 ms |
 | Status dot | scale 1 → 1.8, opacity .6 → 0 ring | 2 s infinite |
@@ -353,7 +353,7 @@ All of the above are disabled with `prefers-reduced-motion: reduce`.
 | Neural dot grid | `radial-gradient` dot pattern 24 px, `mask-image` radial fade, 20 s drift | Opacity ≤ .25 dark / .15 light; behind the aurora |
 | Terminal replay | 4–6 lines typed/appearing at 35 ms/char, blinking caret; replays once | Lines copied word-for-word from real repo output (eval logs, test summary) with a link to the source; full text in the HTML first |
 | Reading progress | `animation-timeline: scroll()` on a 2 px gradient bar | Hidden where scroll timelines are unsupported |
-| Staggered reveal | grid children get `--i` and `transition-delay: calc(var(--i) * 60ms)` | Max 6 steps |
+| Staggered reveal | grid children get `--i`; the scroll range or the delay starts later for each (80 ms) | Max 6 steps |
 
 **Budget after all effects (up to Phase 5):** total JS ≤ 6 KB gzip, CLS ≤ 0.02. Phase 5b raises the budgets; see PERFORMANCE.md §1.
 
@@ -378,7 +378,7 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 | Diagram draw-in | Scroll | Left-to-right wipe (`clip-path`) of diagrams not yet seen; they are images, so paths cannot be drawn one by one | Scrubbed by the scroll (ScrollTrigger) | 800 ms once, on view | Shown |
 | 3D tilt + spotlight | Mouse over tiles and cards | rotateX/Y up to 4°, perspective 900 px; spotlight as today | Follows pointer; 200 ms return | None | None |
 | Magnetic buttons | Pointer near a primary button | Button leans up to 6 px towards it | 200 ms ease-out | None | None |
-| Pinned project reel | Scroll through Projects (≥ 1024 px wide and ≥ 700 px tall) | The 3 featured cards are held on screen (`position: sticky`) and slide sideways with the scroll; keyboard focus on a card scrolls to it | Scrubbed, 0.5 s catch-up | Stacked | Stacked |
+| Pinned project reel | Scroll through Projects (≥ 1024 px wide and ≥ 700 px tall) | The 3 featured cards are held on screen (`position: sticky`), slide sideways and snap to each card. The front card is whole; neighbours peek in at scale 0.92 and dimmed. Its title, line, metrics and buttons enter in turn and its numbers count. "01 / 08" and a bar over the cards. Keyboard focus on a card scrolls to it | Scrubbed, 1 s catch-up; snap 0.5 s | Stacked | Stacked |
 | Skill tickers (2 rows) | In view | Rows above the skill cards step one tag at a time in opposite directions; scrolling hurries them (≥ 768 px). Whole tags only. Decorative, `aria-hidden` | one step every 2.5–3 s, 400 ms | No hurry | Hidden (the cards carry the content) |
 | Stack ticker (tile 8) | In view | One row steps one tag at a time; whole tags only; stops under the pointer | every 2.5 s, 400 ms | Same | The whole list, wrapped |
 | Closing line | Scroll | The contact heading fills from muted to the brand gradient | Scroll-linked | 900 ms once, on view | Filled |
@@ -388,7 +388,9 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 | Cursor pill | Pointer over a project card or row | Follows the pointer | 120 ms | None | None |
 | Colour wash (View Transitions) | Bento ↔ List switch; opening a case study | The old view fades into a moving cyan → violet wash, the new view fades out of it. The wash is 30 % accent mixed into the page colour, so the screen is tinted and never flashes bright. Browsers without View Transitions switch at once | 600 ms | Same | Instant |
 | Clickable tiles | Pointer or keyboard on a tile | Lift 2 px, spotlight, round arrow button | 150 ms | Arrow always shown | No lift |
-| List bend | Scrolling the list view (≥ 1024 px) | Rows skew with the scroll speed, at most 2° | settles in 300 ms | None | None |
+| Skill chips | A skill card comes into view | Chips come in one after the other (CSS). Hover: "used in N projects", counted from the projects' stacks at build time | 30 ms apart | No hover text | All shown |
+| Achievements | The cards come into view | They rise one by one, the medal shines once, the counts ("Rank 108", "400+") count up | 150 ms apart | Same | Shown |
+| Small project cards | In view; hover | Rise one after the other, the diagram thumbnail (dashes held still) wipes in; hover lifts, tilts and shows a round arrow | As the reveal; 150 ms | Arrow always shown | Shown |
 | Pixel reveal | A list thumbnail comes into view | The image sharpens from blocks (SVG filter steps, no script) | 500 ms | Same | Sharp |
 
 **Pause motion.** One icon button in the top bar, next to the theme toggle, named "Pause motion" / "Play motion", saved like the theme (WCAG 2.2.2). It does what reduced motion does: every CSS animation and transition, the scroll-driven bars, the tickers, the globe and neural field, tilt, magnetic pull, the reel and the scroll effects stop, and no motion module is loaded on the next page. The flowing dashes in the diagram images stop too: each SVG has a `#paused` rule, and the page addresses it as `…svg?paused#paused` (Chrome ignores a change of the fragment alone).

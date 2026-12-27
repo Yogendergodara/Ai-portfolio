@@ -15,7 +15,9 @@ const paused = () => root.dataset.motion === "paused";
 const swap = (mark: string, change: () => void) => {
   if (reduceMotion || paused() || !document.startViewTransition) return change();
   root.classList.add(mark);
-  void document.startViewTransition(change).finished.finally(() => root.classList.remove(mark));
+  const run = document.startViewTransition(change);
+  run.ready.catch(Boolean); // cut short (a second click, a resize): the change is made all the same
+  void run.finished.finally(() => root.classList.remove(mark));
 };
 
 // ------------------------------------------------------------------------------------------ theme toggle
@@ -63,17 +65,21 @@ const syncMotion = () => {
 syncMotion();
 document.addEventListener("click", (event) => {
   if (!(event.target instanceof Element) || !event.target.closest("[data-motion-toggle]")) return;
-  const pause = !paused();
-  root.classList.add("entered"); // the entrance does not replay when motion comes back
-  if (pause) root.dataset.motion = "paused";
-  else delete root.dataset.motion;
-  try {
-    localStorage.setItem("motion", pause ? "paused" : "on");
-  } catch {
-    /* storage blocked: the choice just does not persist */
-  }
-  syncMotion();
-  document.dispatchEvent(new Event("motionchange"));
+  const state = paused() ? "on" : "paused";
+  // Stopping or starting everything re-lays out the page: the press is painted first, so the click stays quick.
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      root.classList.add("entered"); // the entrance does not replay when motion comes back
+      root.dataset.motion = state;
+      try {
+        localStorage.setItem("motion", state);
+      } catch {
+        /* storage blocked: the choice just does not persist */
+      }
+      syncMotion();
+      document.dispatchEvent(new Event("motionchange"));
+    }),
+  );
 });
 
 // ------------------------------------------------------------------------------------------ Bento or List
@@ -208,6 +214,13 @@ function countUp(el: HTMLElement) {
   };
   requestAnimationFrame(step);
 }
+
+// The project reel (motion/scroll.ts) asks for a card's numbers when that card comes to the front.
+document.addEventListener("countup", (event) => {
+  const el = event.target as HTMLElement;
+  el.dataset.played = "1";
+  countUp(el);
+});
 
 // ------------------------------------------------------------------------------------------ terminal replay
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

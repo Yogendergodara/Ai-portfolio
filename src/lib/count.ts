@@ -11,7 +11,7 @@ export interface CountSpec {
   suffix: string;
 }
 
-const PATTERN = /^([~$]?)(\d[\d,]*)(\.\d+)?((?:\/\d+)?[%×M]?(?:\s[A-Za-z][A-Za-z -]*)?)$/;
+const PATTERN = /^([~$]?)(\d[\d,]*)(\.\d+)?((?:\/\d+)?[%×M+]?(?:\s[A-Za-z][A-Za-z -]*)?)$/;
 
 export function parseCount(value: string): CountSpec | null {
   const m = PATTERN.exec(value);

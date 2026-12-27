@@ -13,8 +13,10 @@ interface Props {
   loading?: "lazy" | "eager";
   class?: string;
   style?: string;
+  /** A small thumbnail: the same drawing with its dashes held still (no redrawing while the page scrolls). */
+  still?: boolean;
 }
-const { src, alt, caption, loading = "lazy", class: className = "", style } = Astro.props;
+const { src, alt, caption, loading = "lazy", class: className = "", style, still } = Astro.props;
 ---
 
 <figure class:list={["flex flex-col gap-3", className]} style={style}>
@@ -23,14 +25,26 @@ const { src, alt, caption, loading = "lazy", class: className = "", style } = As
     class="bg-surface-2 border-border card-media-frame overflow-hidden rounded-card border"
     data-wipe
   >
-    <Image
-      src={src}
-      alt={alt}
-      loading={loading}
-      decoding="async"
-      class="card-media block h-auto w-full"
-      data-diagram
-    />
+    {still ? (
+      <img
+        src={`${src.src}?paused#paused`}
+        width={src.width}
+        height={src.height}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        class="card-media block h-auto w-full"
+      />
+    ) : (
+      <Image
+        src={src}
+        alt={alt}
+        loading={loading}
+        decoding="async"
+        class="card-media block h-auto w-full"
+        data-diagram
+      />
+    )}
   </div>
   {caption && <figcaption class="text-small text-muted measure">{caption}</figcaption>}
 </figure>

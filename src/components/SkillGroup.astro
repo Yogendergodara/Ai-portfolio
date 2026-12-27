@@ -1,20 +1,29 @@
 ---
+import { ui } from "../data/site";
+import { usedIn } from "../lib/used";
 import Card from "./Card.astro";
 import TechTag from "./TechTag.astro";
 
 interface Props {
   title: string;
   items: string[];
+  /** Every project's stack, for "used in N projects". */
+  stacks: string[][];
 }
-const { title, items } = Astro.props;
+const { title, items, stacks } = Astro.props;
+const used = items.map((name) => {
+  const n = usedIn(name, stacks);
+  return n ? ui.usedIn.replace("{n}", String(n)) + (n > 1 ? "s" : "") : undefined;
+});
 ---
 
 <Card as="li" reveal class="flex flex-col gap-4">
   <h3 class="text-h3 text-text">{title}</h3>
-  <ul class="flex flex-wrap gap-2">
-    {items.map((name) => (
-      <li class="flex">
+  <ul class="cascade flex flex-wrap gap-2">
+    {items.map((name, k) => (
+      <li class="flex" style={`--k:${k}`} data-used={used[k]}>
         <TechTag name={name} />
+        {used[k] && <span class="sr-only">, {used[k]}</span>}
       </li>
     ))}
   </ul>
