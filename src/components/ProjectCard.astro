@@ -1,7 +1,7 @@
 ---
 // Compact card: badges, title, tagline, two metrics, four tags and the two buttons. The whole card opens the
-// case study. `wide` spans both grid columns (a last card that would otherwise sit alone): from 768 px the title
-// side and the details side sit next to each other, the details starting where the right-hand cards' text does.
+// case study. `wide` spans both grid columns (a last card that would otherwise sit alone): from 768 px the diagram
+// is on the left and everything else is one block beside it, centred, where the right-hand cards' text starts.
 import type { CollectionEntry } from "astro:content";
 import { ui } from "../data/site";
 import Badge from "./Badge.astro";
@@ -28,21 +28,22 @@ const metrics = p.metrics.filter((m) => m.highlight).slice(0, 2);
   data-cursor={p.links.github ? ui.cursor : ui.cursorNoRepo}
   class:list={[
     "flex min-w-0 flex-col items-start gap-4",
-    wide && "md:col-span-2 md:grid md:grid-cols-2 md:gap-x-[calc(var(--card-pad)*2+1.625rem)]",
+    wide &&
+      "md:col-span-2 md:grid md:grid-cols-2 md:items-center md:gap-x-[calc(var(--card-pad)*2+1.625rem)]",
   ]}
 >
   <span class="tile-arrow card-arrow" aria-hidden="true">
     <Icon name="arrow" size={18} />
   </span>
-  <!-- `contents`: in a normal card the two wrappers do not exist for layout. -->
+  <DiagramPanel
+    src={p.diagram}
+    alt=""
+    still
+    class="w-full"
+    style={`view-transition-name: diagram-${project.id}`}
+  />
+  <!-- `contents`: in a normal card this wrapper does not exist for layout. -->
   <div class={wide ? "flex min-w-0 flex-col items-start gap-4" : "contents"}>
-    <DiagramPanel
-      src={p.diagram}
-      alt=""
-      still
-      class="w-full"
-      style={`view-transition-name: diagram-${project.id}`}
-    />
     {p.badges.length > 0 && (
       <div class="flex flex-wrap gap-2">
         {p.badges.map((type) => (
@@ -56,8 +57,6 @@ const metrics = p.metrics.filter((m) => m.highlight).slice(0, 2);
       </a>
     </h3>
     <p class="text-body text-muted">{p.tagline}</p>
-  </div>
-  <div class={wide ? "flex min-w-0 flex-col items-start gap-4 md:h-full" : "contents"}>
     {metrics.length > 0 && (
       <ul class="flex flex-wrap gap-2">
         {metrics.map((metric) => (

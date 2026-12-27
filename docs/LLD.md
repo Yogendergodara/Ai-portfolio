@@ -269,7 +269,7 @@ BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
   Section#projects
     SectionHeading("Things I've built") + ViewSwitch
     FeaturedProjectCard × 3                          # Bento view; pinned reel on desktop
-    ProjectCard grid × 5                             # Bento view: 2 columns ≥ 768 px; an odd last card spans both
+    ProjectCard grid × 5                             # Bento view: 2 columns ≥ 768 px; an odd last card spans both (diagram left, the rest beside it)
     ProjectRow × 8                                   # List view (hidden until chosen)
   Section#experience  → ExperienceItem × n (one card per company)
   Section#skills      → Ticker × 2 (decorative) + SkillGroup × 5
