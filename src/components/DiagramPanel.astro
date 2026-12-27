@@ -46,5 +46,7 @@ const { src, alt, caption, loading = "lazy", class: className = "", style, still
       />
     )}
   </div>
-  {caption && <figcaption class="text-small text-muted measure">{caption}</figcaption>}
+  {caption && (
+    <figcaption class="text-small max-md:text-body text-muted measure">{caption}</figcaption>
+  )}
 </figure>

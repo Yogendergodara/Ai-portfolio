@@ -18,6 +18,7 @@ import ViewSwitch from "../components/ViewSwitch.astro";
 import skillsFile from "../content/skills.json";
 import achievementsFile from "../content/achievements.json";
 import { proofStrip, sections, site, ui, writing } from "../data/site";
+import { person } from "../lib/seo";
 
 const projects = (await getCollection("projects")).sort((a, b) => a.data.order - b.data.order);
 const featured = projects.filter((p) => p.data.featured);
@@ -37,7 +38,11 @@ const skillRows = [allSkills.slice(0, half), allSkills.slice(half)];
 const achievements = inFileOrder(await getCollection("achievements"), achievementsFile);
 ---
 
-<BaseLayout title={`${site.name} · ${site.jobTitle}`} description={site.description}>
+<BaseLayout
+  title={`${site.name} · ${site.jobTitle}`}
+  description={site.description}
+  jsonLd={person(Astro.site!, experience[0].data.company)}
+>
   <div class="gap-section flex flex-col">
     <div class="flex flex-col gap-4">
       <BentoHero projects={projects} />

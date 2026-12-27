@@ -1606,6 +1606,14 @@ body {
   color: var(--text);
   font-weight: 600;
 }
+/* Keyboard focus inside the page: the pill steps off screen so it never covers what has focus. It comes before the
+   page in the tab order, and returns as soon as the focus leaves the page. Only where there is a mouse or trackpad:
+   on phones the :has() made every tap slower (measured). */
+@media (any-hover: hover) {
+  html:has(#content :focus-visible) .pill-nav {
+    translate: -50% calc(100% + 2rem);
+  }
+}
 @media print {
   .pill-nav {
     display: none;

@@ -13,11 +13,11 @@ const { decision, why, tradeoff } = Astro.props;
   <dl class="flex flex-col gap-3">
     <div>
       <dt class="font-mono text-eyebrow text-accent uppercase">{caseStudy.why}</dt>
-      <dd class="text-small text-muted mt-1">{why}</dd>
+      <dd class="text-small max-md:text-body text-muted mt-1">{why}</dd>
     </div>
     <div>
       <dt class="font-mono text-eyebrow text-warning uppercase">{caseStudy.tradeoff}</dt>
-      <dd class="text-small text-muted mt-1">{tradeoff}</dd>
+      <dd class="text-small max-md:text-body text-muted mt-1">{tradeoff}</dd>
     </div>
   </dl>
 </Card>

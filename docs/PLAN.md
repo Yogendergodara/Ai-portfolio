@@ -111,7 +111,7 @@
 |---|---|---|
 | 6.0 | Deploy (moved from Phase 1) | Import repo into Vercel (project `yogendergodara`, Astro preset, Node 24.x, production = `main`, preview per PR); verify live headers from `vercel.json`; placeholder replaced by the real site, CI green. TASK.md IDs 1.7, 1.10, 1.11 |
 | 6.1 | SEO | Titles, descriptions, canonical, JSON-LD ([LLD §9](LLD.md#9-seo-implementation)), sitemap, robots |
-| 6.2 | OG images | `og/[slug].png.ts` with satori: dark bg, gradient name, title, 3 metrics. Satori cannot read woff2, so TTF copies of the two fonts live in `src/assets/og-fonts/` (not in `public/`) |
+| 6.2 | OG images | `og/[slug].png.ts` with satori: dark bg, gradient name, title, 3 metrics. Satori cannot read woff2, so the TTF files come from the `@expo-google-fonts` dev packages (never served) |
 | 6.2b | robots.txt | Hand-written `public/robots.txt` pointing to `/sitemap-index.xml` |
 | 6.3 | Accessibility | Checklist in [LLD §13](LLD.md#13-accessibility-checklist-implementation); test with keyboard only and a screen reader |
 | 6.4 | Performance | Hit every budget in [PERFORMANCE.md](PERFORMANCE.md); run WebPageTest from Mumbai |

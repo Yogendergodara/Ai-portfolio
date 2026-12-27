@@ -300,7 +300,7 @@ Tile labels are plain sentence case ("Status", "Based in India", "Award", "Proje
 
 Every tile has its height reserved in CSS, so late scripts and images move nothing (CLS).
 
-**Floating pill nav.** Fixed at the bottom centre (16 px + safe-area inset): Home, Projects, Experience, Contact. A highlight slides to the section in view (`aria-current`). Targets ≥ 44 px, fits 360 px. Pages get matching bottom padding and `scroll-padding-bottom`, so it never covers content or a focused element. On case-study and 404 pages too. The top bar keeps the logo, pause motion and the theme toggle (and Resume, once there is one). "Skills" leaves the navigation (the section stays).
+**Floating pill nav.** Fixed at the bottom centre (16 px + safe-area inset): Home, Projects, Experience, Contact. A highlight slides to the section in view (`aria-current`). Targets ≥ 44 px, fits 360 px. Pages get matching bottom padding and `scroll-padding-bottom`, so it never covers the end of the page. On devices with a mouse or trackpad, while keyboard focus is inside the page the pill steps off screen, so it never covers the focused element; Shift+Tab or a pointer click brings it back. On case-study and 404 pages too. The top bar keeps the logo, pause motion and the theme toggle (and Resume, once there is one). "Skills" leaves the navigation (the section stays).
 
 **Projects: Bento ↔ List.** A two-button switch beside the section heading; the choice is saved and applied before first paint. The change plays the colour wash (§9.2).
 - *Bento* (default): the 3 featured cards (a pinned horizontal reel on desktop, stacked elsewhere) and the 5 small cards.

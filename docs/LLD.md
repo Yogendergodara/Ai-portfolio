@@ -40,7 +40,6 @@ ai-portfolio/
 │  │  ├─ og/[slug].png.ts      # build-time OG images
 │  │  ├─ 404.astro
 │  │  └─ api/chat.ts           # phase 7, prerender = false
-│  ├─ assets/og-fonts/         # TTF copies of Inter + JetBrains Mono for satori (never served; satori cannot read woff2)
 │  ├─ lib/
 │  │  ├─ seo.ts                # meta + JSON-LD builders
 │  │  ├─ bm25.ts               # phase 7
@@ -204,7 +203,7 @@ Optional extra prose (rendered under "Details" on the case-study page).
 |---|---|---|---|
 | `/` | `pages/index.astro` | Static | All home sections |
 | `/projects/<slug>` | `pages/projects/[slug].astro` | Static (`getStaticPaths` from collection) | Sorted by `order`; "Next project" link |
-| `/og/<slug>.png` | `pages/og/[slug].png.ts` | Static (prerendered) | satori + @resvg/resvg-js, 1200×630 |
+| `/og/<slug>.png` | `pages/og/[slug].png.ts` | Static (prerendered) | satori (SVG) + sharp (PNG), 1200×630 |
 | `/resume.pdf` | `public/resume.pdf` | Static file | Placeholder: not linked until `resumeReady` (TASK 2.12); then from the top bar |
 | `/404` | `pages/404.astro` | Static | Links back to projects |
 | `/api/chat` | `pages/api/chat.ts` | Function (`prerender = false`) | Phase 7 only; the `@astrojs/vercel` adapter is added then (a fully static site does not need it) |
@@ -413,7 +412,7 @@ src/scripts/
 
 ## 9. SEO implementation
 
-`lib/seo.ts` builds per page:
+`BaseLayout.astro` writes the tags; `lib/seo.ts` builds the JSON-LD (`Person` on home, `SoftwareSourceCode` on each case study, `contributor` instead of `author` for team work). The share images are drawn at build time by `pages/og/[slug].png.ts`; its TTF fonts come from the `@expo-google-fonts` dev packages (satori cannot read woff2) and are never served. Per page:
 
 ```html
 <title>{title} · Yogender Godara</title>

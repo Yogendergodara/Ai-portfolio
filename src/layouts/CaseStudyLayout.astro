@@ -15,6 +15,7 @@ import Screenshots from "../components/Screenshots.astro";
 import TableOfContents from "../components/TableOfContents.astro";
 import TechTag from "../components/TechTag.astro";
 import { caseStudy, site, ui } from "../data/site";
+import { sourceCode } from "../lib/seo";
 import BaseLayout from "./BaseLayout.astro";
 
 interface Props {
@@ -47,7 +48,13 @@ const date = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric",
 const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl-5";
 ---
 
-<BaseLayout title={`${p.title} · ${site.name}`} description={p.tagline} wash>
+<BaseLayout
+  title={`${p.title} · ${site.name}`}
+  description={p.tagline}
+  og={project.id}
+  jsonLd={sourceCode(project, new URL(Astro.url.pathname, Astro.site), Astro.site!)}
+  wash
+>
   <div class="reading-progress" aria-hidden="true"></div>
   <article>
     <header class="container-page flex flex-col items-start gap-4 pt-8">
@@ -112,7 +119,7 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
         </span>
       </a>
       <div class="container-page mt-1">
-        <p class="measure text-small text-muted">{p.diagramAlt}</p>
+        <p class="measure text-small max-md:text-body text-muted">{p.diagramAlt}</p>
       </div>
     </section>
 
@@ -137,7 +144,7 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
             )}
             <div>
               <dt class="text-small text-text font-semibold">{caseStudy.stack}</dt>
-              <dd class="text-small text-muted mt-1">{p.stack.join(" · ")}</dd>
+              <dd class="text-small max-md:text-body text-muted mt-1">{p.stack.join(" · ")}</dd>
             </div>
           </dl>
         </Card>
@@ -244,7 +251,7 @@ const list = "measure text-body text-muted mt-5 flex list-disc flex-col gap-2 pl
               {next.data.title} →
             </a>
           </p>
-          <p class="text-small text-muted">{next.data.tagline}</p>
+          <p class="text-small max-md:text-body text-muted">{next.data.tagline}</p>
         </Card>
       </div>
       <TableOfContents items={toc} />
