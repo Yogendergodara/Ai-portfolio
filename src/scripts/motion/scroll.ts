@@ -68,7 +68,8 @@ export function scroll() {
           start: () => `top ${top()}px`,
           end: () => `+=${distance()}`,
           scrub: 1,
-          snap: { snapTo: 1 / last, duration: 0.5, ease: "power2.inOut" },
+          // To the nearest card: with inertia, a jump was carried past the card it landed on.
+          snap: { snapTo: 1 / last, duration: 0.5, ease: "power2.inOut", inertia: false },
           invalidateOnRefresh: true,
         },
       });
@@ -102,20 +103,42 @@ export function scroll() {
           });
         }
       });
+      const go = (i: number, behavior: ScrollBehavior) => {
+        const { start, end } = slide.scrollTrigger!;
+        scrollTo({ top: start + ((end - start) * i) / last, behavior });
+      };
+      // Wheel and trackpad: one card per gesture, however hard the flick. A gesture ends after 200 ms of quiet.
+      let held: ReturnType<typeof setTimeout> | 0 = 0;
+      const wheel = (event: WheelEvent) => {
+        const by = event.deltaY;
+        if (event.ctrlKey || !by) return;
+        if (!held) {
+          const { start, end } = slide.scrollTrigger!;
+          const step = (end - start) / last;
+          // Counted in cards, from the end the gesture comes from, so that both directions read the same.
+          const from = (by > 0 ? scrollY - start : end - scrollY) / step;
+          const next = Math.max(0, Math.floor(from + 1.05));
+          // Not reaching the reel, or already at its far card: the page scrolls as usual.
+          if (next > last || from + Math.abs(by) / step <= 0) return;
+          go(by > 0 ? next : last - next, "smooth");
+        }
+        event.preventDefault();
+        clearTimeout(held);
+        held = setTimeout(() => (held = 0), 200);
+      };
+      addEventListener("wheel", wheel, { passive: false });
       // Keyboard: bring the focused card to the front.
       const focus = (event: FocusEvent) => {
         const target = event.target as Element;
         const i = cards.findIndex((card) => card.contains(target));
-        const trigger = slide.scrollTrigger;
-        if (i < 0 || !trigger || !target.matches(":focus-visible")) return;
-        const y = trigger.start + ((trigger.end - trigger.start) * i) / last;
-        window.scrollTo({ top: y, behavior: "instant" });
+        if (i >= 0 && target.matches(":focus-visible")) go(i, "instant");
       };
       track.addEventListener("focusin", focus);
       undo.push(() => {
         const inside = reel.getBoundingClientRect();
         const reading = inside.top < 0 && inside.bottom > 0;
         track.removeEventListener("focusin", focus);
+        removeEventListener("wheel", wheel);
         ScrollTrigger.removeEventListener("refreshInit", size);
         reel.classList.remove("reel-on", "moving");
         reel.style.removeProperty("height");

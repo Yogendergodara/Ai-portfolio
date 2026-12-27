@@ -20,6 +20,13 @@ const swap = (mark: string, change: () => void) => {
   void run.finished.finally(() => root.classList.remove(mark));
 };
 
+// One delegated click handler per kind of button, so it works for any number of them.
+const onClick = (selector: string, run: (button: HTMLElement) => void) =>
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLElement>(selector);
+    if (button) run(button);
+  });
+
 // ------------------------------------------------------------------------------------------ theme toggle
 const syncToggles = () => {
   const dark = root.dataset.theme !== "light";
@@ -28,8 +35,7 @@ const syncToggles = () => {
     .forEach((b) => b.setAttribute("aria-pressed", String(dark)));
 };
 syncToggles();
-document.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element) || !event.target.closest("[data-theme-toggle]")) return;
+onClick("[data-theme-toggle]", () => {
   const next = root.dataset.theme === "light" ? "dark" : "light";
   try {
     localStorage.setItem("theme", next);
@@ -46,7 +52,7 @@ document.addEventListener("click", (event) => {
 const syncMotion = () => {
   const on = paused();
   document.querySelectorAll<HTMLElement>("[data-motion-toggle]").forEach((b) => {
-    const name = (on ? b.dataset.play : b.dataset.pause) ?? "";
+    const name = (on ? b.dataset.play : b.dataset.pause)!;
     b.setAttribute("aria-label", name);
     b.title = name;
   });
@@ -54,17 +60,15 @@ const syncMotion = () => {
   // query is needed too: Chrome keeps drawing the loaded image when only the fragment changes.
   const address = (url: string) =>
     url.replace(/\?paused#paused$/, "") + (on ? "?paused#paused" : "");
-  document.querySelectorAll<HTMLImageElement>("img[data-diagram]").forEach((img) => {
-    const src = img.getAttribute("src") ?? "";
-    if (src !== address(src)) img.setAttribute("src", address(src));
+  // the pictures and the links that open them
+  document.querySelectorAll("img[data-diagram], a[data-diagram]").forEach((el) => {
+    const name = "href" in el ? "href" : "src";
+    const url = el.getAttribute(name)!; // both always have it
+    if (url !== address(url)) el.setAttribute(name, address(url));
   });
-  document
-    .querySelectorAll<HTMLAnchorElement>("a[data-diagram]")
-    .forEach((a) => a.setAttribute("href", address(a.getAttribute("href") ?? "")));
 };
 syncMotion();
-document.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element) || !event.target.closest("[data-motion-toggle]")) return;
+onClick("[data-motion-toggle]", () => {
   const state = paused() ? "on" : "paused";
   // Stopping or starting everything re-lays out the page: the press is painted first, so the click stays quick.
   requestAnimationFrame(() =>
@@ -88,10 +92,9 @@ const shown = () => root.dataset.view ?? "bento";
 const syncViews = () =>
   views.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.viewSet === shown())));
 syncViews();
-document.addEventListener("click", (event) => {
-  if (!(event.target instanceof Element)) return;
-  const view = event.target.closest<HTMLElement>("[data-view-set]")?.dataset.viewSet;
-  if (!view || view === shown()) return;
+onClick("[data-view-set]", (button) => {
+  const view = button.dataset.viewSet!;
+  if (view === shown()) return;
   const apply = () => {
     root.dataset.view = view;
     syncViews();
@@ -106,16 +109,13 @@ document.addEventListener("click", (event) => {
 });
 
 // ------------------------------------------------------------------------------------------ copy email
-document.addEventListener("click", async (event) => {
-  if (!(event.target instanceof Element)) return;
-  const button = event.target.closest<HTMLElement>("[data-copy]");
-  if (!button) return;
+onClick("[data-copy]", async (button) => {
   const status = button.closest("[data-copy-scope]")?.querySelector("[data-copy-status]");
-  let message = button.dataset.done ?? "";
+  let message = button.dataset.done!;
   try {
-    await navigator.clipboard.writeText(button.dataset.copy ?? "");
+    await navigator.clipboard.writeText(button.dataset.copy!);
   } catch {
-    message = button.dataset.failed ?? "";
+    message = button.dataset.failed!;
   }
   if (status) status.textContent = message;
 });
@@ -145,9 +145,9 @@ if (clocks.length) {
 // Observers, not scroll handlers: reading positions here would force a layout of the whole page during load
 // (mobile browsers fire `resize` right after it), which was the longest task of the page.
 const pill = document.querySelector<HTMLElement>("[data-pill]");
-if (pill && "IntersectionObserver" in window) {
+if (pill) {
   const links = [...pill.querySelectorAll<HTMLAnchorElement>("a[data-section]")];
-  const targets = links.map((a) => document.getElementById(a.dataset.section ?? ""));
+  const targets = links.map((a) => document.getElementById(a.dataset.section!));
   if (targets.some(Boolean)) {
     const passed = new Set<Element>(); // sections whose top is above a line 40 % down the screen
     let atEnd = false;
@@ -192,9 +192,9 @@ if (pill && "IntersectionObserver" in window) {
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 function countUp(el: HTMLElement) {
-  const final = el.textContent ?? "";
-  const target = Number(el.dataset.count);
-  const decimals = Number(el.dataset.decimals ?? 0);
+  const final = el.textContent!;
+  const target = +el.dataset.count!;
+  const decimals = +(el.dataset.decimals ?? 0);
   const prefix = el.dataset.prefix ?? "";
   const suffix = el.dataset.suffix ?? "";
   const format = new Intl.NumberFormat("en-US", {
@@ -227,7 +227,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function playTerminal(pre: HTMLElement) {
   const lines = [...pre.querySelectorAll<HTMLElement>("[data-line]")];
-  const texts = lines.map((l) => l.textContent ?? "");
+  const texts = lines.map((l) => l.textContent!);
   // Keep the exact (fractional) height of the terminal and of every line block while the text is blank. On a
   // narrow screen a line wraps to several rows, so a blank one-row block would grow and push the next ones down.
   // Layout heights (computed style), not getBoundingClientRect: the tile may still be scaled by its entrance.
@@ -264,7 +264,7 @@ const watched = document.querySelectorAll<HTMLElement>(
   "[data-reveal], [data-count], [data-terminal], [data-loop]",
 );
 
-if (reduceMotion || paused() || !("IntersectionObserver" in window)) {
+if (reduceMotion || paused()) {
   // Final state at once: nothing hidden, nothing animated.
   watched.forEach((el) => el.classList.add("is-visible", "go"));
 } else {

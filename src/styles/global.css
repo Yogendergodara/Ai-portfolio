@@ -1421,9 +1421,9 @@ html[data-view="list"] .view-bento {
   }
 }
 
-/* The pill that follows the pointer over a project (motion/pointer.ts). A label: clicks pass through it. */
-/* The custom cursor (DESIGN §9.2; motion/pointer.ts sets .cursor-on, the position, data-on and .flip). White with
-   "difference", so it reads on dark and light; the ring lags by its transition. */
+/* The custom cursor (DESIGN §9.2; motion/pointer.ts sets .cursor-on, the position, the pill's text and .flip). Text colour
+   with a 1 px edge of the page colour, so it reads on anything (a "difference" blend turned it red over cyan). The
+   ring lags by its transition. */
 .cur-ring,
 .cur-dot {
   position: fixed;
@@ -1433,27 +1433,28 @@ html[data-view="list"] .view-bento {
   display: none;
   border-radius: 999px;
   pointer-events: none;
-  mix-blend-mode: difference;
   transform: translate(-50%, -50%);
 }
 .cur-dot {
   width: 8px;
   height: 8px;
-  background: #fff;
+  background: var(--text);
+  box-shadow: 0 0 0 1px var(--bg);
 }
 .cur-ring {
   transform-origin: 0 0; /* so that growing keeps it centred on the dot */
   width: 32px;
   height: 32px;
-  border: 1.5px solid #fff;
+  border: 1.5px solid var(--text);
+  box-shadow:
+    0 0 0 1px var(--bg),
+    inset 0 0 0 1px var(--bg);
   transition:
     translate 150ms ease-out,
-    scale 150ms ease-out;
+    scale 250ms var(--ease-expo),
+    opacity 150ms ease-out;
 }
-.cur-ring[data-on="link"] {
-  scale: 1.6;
-}
-.cur-ring[data-on="pill"] {
+.cur-ring:not(:empty) {
   width: auto;
   height: auto;
   padding: 0.4rem 0.8rem;
@@ -1463,10 +1464,9 @@ html[data-view="list"] .view-bento {
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
-  mix-blend-mode: normal;
   transform: translate(14px, 14px);
 }
-.cur-ring[data-on="pill"].flip {
+.cur-ring:not(:empty).flip {
   transform: translate(calc(-100% - 14px), 14px);
 }
 @media (forced-colors: none) {
@@ -1479,6 +1479,26 @@ html[data-view="list"] .view-bento {
   }
   html.cursor-on :is(input, textarea, select, [contenteditable]) {
     cursor: auto;
+  }
+  /* A tile that is one big link: the ring grows. */
+  html.cursor-on:has(:is(.tile-link, .stretched-link):hover) .cur-ring:empty {
+    scale: 1.8;
+  }
+  /* A button or a link: the dot and ring step aside and a ring closes around the target itself. */
+  html.cursor-on:has(:is(a:not(.tile-link, .stretched-link), button, summary):hover)
+    :is(.cur-ring, .cur-dot) {
+    opacity: 0;
+  }
+  html.cursor-on :is(a:not(.tile-link, .stretched-link), button, summary):hover {
+    outline: 1.5px solid var(--text);
+    outline-offset: 4px;
+    animation: cur-wrap 180ms var(--ease-expo);
+  }
+}
+@keyframes cur-wrap {
+  from {
+    outline-color: transparent;
+    outline-offset: 12px;
   }
 }
 html:has(:is(input, textarea, select, [contenteditable]):hover) :is(.cur-ring, .cur-dot) {

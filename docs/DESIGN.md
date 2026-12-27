@@ -377,14 +377,14 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 | Radar draw-in | In view, once | Outline draws (`stroke-dashoffset`), then the fill fades in | 900 ms + 300 ms ease-out | Same | Drawn |
 | Diagram draw-in | Scroll | Left-to-right wipe (`clip-path`) of diagrams not yet seen; they are images, so paths cannot be drawn one by one | Scrubbed by the scroll (ScrollTrigger) | 800 ms once, on view | Shown |
 | 3D tilt + spotlight | Mouse over tiles and cards | rotateX/Y up to 4°, perspective 900 px; spotlight as today | Follows pointer; 200 ms return | None | None |
-| Pinned project reel | Scroll through Projects (≥ 1024 px wide and ≥ 700 px tall) | The 3 featured cards are held on screen (`position: sticky`), slide sideways and snap to each card. The front card is whole; neighbours peek in at scale 0.92 and dimmed. Its title, line, metrics and buttons enter in turn and its numbers count. "01 / 08" and a bar over the cards. Keyboard focus on a card scrolls to it | Scrubbed, 1 s catch-up; snap 0.5 s | Stacked | Stacked |
+| Pinned project reel | Scroll through Projects (≥ 1024 px wide and ≥ 700 px tall) | The 3 featured cards are held on screen (`position: sticky`), slide sideways and snap to each card. A wheel or trackpad gesture moves one card, however hard (it ends after 200 ms of quiet); past the first or last card the page scrolls as usual. Touch flicks are not limited. The front card is whole; neighbours peek in at scale 0.92 and dimmed. Its title, line, metrics and buttons enter in turn and its numbers count. "01 / 08" and a bar over the cards. Keyboard focus on a card scrolls to it | Scrubbed, 1 s catch-up; snap 0.5 s | Stacked | Stacked |
 | Skill tickers (2 rows) | In view | Rows above the skill cards step one tag at a time in opposite directions; scrolling hurries them (≥ 768 px). Whole tags only. Decorative, `aria-hidden` | one step every 2.5–3 s, 400 ms | No hurry | Hidden (the cards carry the content) |
 | Stack ticker (tile 8) | In view | One row steps one tag at a time; whole tags only; stops under the pointer | every 2.5 s, 400 ms | Same | The whole list, wrapped |
 | Closing line | Scroll | The contact heading fills from muted to the brand gradient | Scroll-linked | 900 ms once, on view | Filled |
 | Neural field (tile 1) | In view, tab visible | ASCII nodes and links drift, ≤ 30 fps. From 1024 px they settle into the Campaign agent's flow, **Evidence store → Decision engine → Independent evaluator** (the words of its own diagram), hold, and drift back | 12 s cycle | One still frame of the field | One still frame (desktop: the settled flow) |
 | Globe (tile 3) | In view | Sways 35° to each side, so India never goes round the back | 30 s per cycle | Static image | Static image |
 | Pill highlight | Section change | Slides to the item | 250 ms | Same | Jumps |
-| Custom cursor | Mouse moves (desktop) | Dot and ring; the ring grows or becomes the project pill (below) | Ring lags 150 ms | None | None |
+| Custom cursor | Mouse moves (desktop) | Dot and ring; over buttons and links the ring wraps the target, over clickable tiles it grows, over projects it is the pill (below) | Ring lags 150 ms | None | None |
 | Colour wash (View Transitions) | Bento ↔ List switch; opening a case study | The old view fades into a moving cyan → violet wash, the new view fades out of it. The wash is 30 % accent mixed into the page colour, so the screen is tinted and never flashes bright. Browsers without View Transitions switch at once | 600 ms | Same | Instant |
 | Clickable tiles | Pointer or keyboard on a tile | Lift 2 px, spotlight, round arrow button | 150 ms | Arrow always shown | No lift |
 | Skill chips | A skill card comes into view | Chips come in one after the other (CSS). Hover: "used in N projects", counted from the projects' stacks at build time | 30 ms apart | No hover text | All shown |
@@ -399,9 +399,10 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 |---|---|
 | Dot | 8 px, on the pointer with no lag |
 | Ring | 32 px, 1.5 px line, follows with a soft lag (`translate` transition, 150 ms ease-out) |
-| Over a link, button or clickable tile | The ring grows to 1.6× |
-| Over a project card or row | The ring becomes the pill "View case study · GitHub", below and right of the dot. Over the card's own buttons and links it is the grown ring instead |
-| Colour | Dot and ring are white with `mix-blend-mode: difference`, so they read on dark and light. The pill uses the text and page colours, without blending |
+| Over a button or link | Dot and ring step aside and a ring closes around the target itself (an outline, 4 px off, eased in over 180 ms) |
+| Over a tile that is one big link | The ring grows to 1.8×, eased |
+| Over a project card or row | The ring becomes the pill "View case study · GitHub", below and right of the dot. Over the card's own buttons and links the ring wraps them instead |
+| Colour | The theme's text colour with a 1 px edge of the page colour, so it reads on anything. Not `mix-blend-mode: difference` (dropped 2026-12-27): it turns red over cyan |
 | Text fields | The custom cursor hides; the native text cursor shows |
 
 The native cursor is hidden only while the custom one is on screen. It is back before the first mouse move, when the pointer leaves the window, after any key press (so the pill never covers a keyboard focus ring) until the mouse moves again, for touch, with reduced motion, "Pause motion", JavaScript off and forced colours. The cursor is `aria-hidden` and ignores pointer events. **Cost accepted:** while it is on, the visitor's system cursor size and colour are not used; "Pause motion" brings them back. Magnetic buttons were removed to pay for its bytes.

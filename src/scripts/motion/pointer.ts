@@ -1,6 +1,6 @@
 // Mouse only (DESIGN §9.2): tiles and cards lean up to 4° towards the pointer, and the custom cursor takes over from
-// the native one: a dot on the pointer and a ring that grows over links and becomes the pill over projects. The two
-// elements are in the layout; their looks and the ring's lag are CSS.
+// the native one: a dot on the pointer and a ring that becomes the pill over projects. The two elements are in the
+// layout; their looks, the ring's lag and what happens over links, buttons and clickable tiles are CSS.
 const TILT = 4; // degrees
 
 export function pointer() {
@@ -25,8 +25,7 @@ export function pointer() {
     seen = target;
     const el = target as Element;
     const project = !el.closest(".card-link, button") && el.closest<HTMLElement>("[data-cursor]");
-    ring.textContent = project ? project.dataset.cursor! : "";
-    ring.dataset.on = project ? "pill" : el.closest("a, button, summary") ? "link" : "";
+    ring.textContent = project ? project.dataset.cursor! : ""; // with a label, the ring is the pill (CSS)
   };
   const apply = () => {
     frame = 0;
