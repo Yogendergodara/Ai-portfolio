@@ -243,7 +243,7 @@ All `.astro` (zero JS) unless marked **island**.
 | `Screenshots` | `shots` | The cover and any `screenshots`, one per row, lazy, each linking to the full-size file |
 | `BentoHero` | `projects` | The 12 / 6 / 1-column grid of DESIGN §6.4; tiles in reading order. The status tile is inline here |
 | `ViewSwitch` | – | "Bento" / "List" buttons (`aria-pressed`), hidden without JS. `effects.ts` sets `html[data-view]`, saves it, and runs the switch in a View Transition (the colour wash) |
-| `ProjectRow` | `project` | List view: diagram thumbnail, title, tagline, 1 metric, both buttons; `data-cursor` for the cursor pill |
+| `ProjectRow` | `project` | List view: diagram thumbnail, title, tagline, 1 metric, both buttons; `data-cursor` for the cursor's project pill |
 | `BentoTile` | `area`, `index`, `class?`, `link?` | One tile: grid area, entrance order (shuffled), `data-spotlight`. With `link` (`tileLinks` in `site.ts`): a stretched link with a round arrow button; links and buttons inside stay above it |
 | `NameTile` | – | `<h1>` split into letter spans at build time (with `aria-label`), `RoleRotator`, pitch, CTAs, `<canvas data-neural data-flow aria-hidden>` (`data-flow` holds the three stage names, `agentFlow` in `site.ts`) |
 | `GlobeTile` | – | Static SVG globe (`pnpm globe` writes it) used as a mask; `data-globe` canvas laid over it when cobe loads |
@@ -384,7 +384,7 @@ src/scripts/
     ticker.ts          # the tag rows, no library
     draw-in.ts         # radar; below 768 px also diagram wipe and closing line (IntersectionObserver + CSS)
     scroll.ts          # GSAP + ScrollTrigger: pinned reel, scrubbed wipes, closing line (≥ 768 px)
-    pointer.ts         # tilt, magnetic buttons and the cursor pill, no library (mouse only)
+    pointer.ts         # tilt and the custom cursor (dot, ring, project pill), no library (mouse only)
 ```
 
 **What loads when**
@@ -394,7 +394,7 @@ src/scripts/
 | Before first paint | `color-scheme` meta and a two-rule inline style (dark canvas before any CSS); inline head script: theme, `js` class, saved Bento/List view | Everyone |
 | With the page (deferred module) | `effects.ts` | Everyone |
 | After `load`, then `requestIdleCallback` (timeout fallback) | `motion/index.ts` | Everyone with motion allowed |
-| …then, no library | neural field, ticker, draw-in; tilt and magnetic for a mouse at ≥ 768 px | Everyone with motion allowed |
+| …then, no library | neural field, ticker, draw-in; tilt and the custom cursor for a mouse at ≥ 768 px | Everyone with motion allowed |
 | …then, ≥ 768 px | GSAP, ScrollTrigger (`scroll.ts`): reel (≥ 1024 × 700), diagram wipe, closing line | Tablet and desktop |
 | …then, ≥ 768 px, WebGL, globe tile in view | cobe | Tablet and desktop |
 | Never | No motion library is requested | `prefers-reduced-motion: reduce` |
@@ -409,7 +409,7 @@ src/scripts/
 
 **JavaScript off:** every text and link is there. Numbers show their final values, the terminal its full text, the radar is drawn, the globe is the static image, the clock reads "IST (UTC+5:30)", marquees are wrapped lists, the pill nav is plain links, the view switch and Copy buttons are hidden.
 
-**Reduced motion and "Pause motion":** no entrance, colour wash, tilt, magnetic pull, cursor pill, tile lift, reel, pixel reveal, wipes or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
+**Reduced motion and "Pause motion":** no entrance, colour wash, tilt, custom cursor, tile lift, reel, pixel reveal, wipes or tickers; the neural field is one still frame and the globe still. Content is otherwise the same.
 
 ## 9. SEO implementation
 

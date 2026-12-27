@@ -1200,6 +1200,35 @@ html[data-motion="paused"] .motion-icon {
   flex-direction: row;
   padding-inline: 11%;
 }
+/* --at and --off change on every frame of the slide. Registered as not inherited, and handed down by name to the
+   few elements that use them: inherited, they restyled all 155 elements in the reel on each frame. */
+@property --at {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --off {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.reel-view,
+.reel-status,
+.reel-status *,
+.reel-track,
+.reel-track > * {
+  --at: inherit;
+}
+/* While the reel moves (.moving, motion/scroll.ts) each card is a layer of its own, so it is scaled and dimmed without
+   being painted again, and the turning border and the flowing dashes redraw on their own layers, not the card's. Not
+   at rest: these layers change how text and lines are smoothed, and the page would look softer. */
+html.js .reel-on.moving .reel-track > [data-reveal] {
+  will-change: scale, opacity;
+}
+.reel-on.moving .border-spin::before,
+.reel-on.moving [data-wipe] {
+  will-change: transform;
+}
 /* The card in front is whole; its neighbours peek in, smaller and dimmed. --at (scroll.ts) is the card in front,
    with fractions while the reel moves, and --i the card's place, so --off runs from 0 (front) to 1 (a card away). */
 html.js .reel-on .reel-track > [data-reveal] {
@@ -1393,23 +1422,67 @@ html[data-view="list"] .view-bento {
 }
 
 /* The pill that follows the pointer over a project (motion/pointer.ts). A label: clicks pass through it. */
-.cursor-pill {
+/* The custom cursor (DESIGN §9.2; motion/pointer.ts sets .cursor-on, the position, data-on and .flip). White with
+   "difference", so it reads on dark and light; the ring lags by its transition. */
+.cur-ring,
+.cur-dot {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 45;
-  padding: 0.4rem 0.8rem;
+  z-index: 60;
+  display: none;
   border-radius: 999px;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  transform: translate(-50%, -50%);
+}
+.cur-dot {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+}
+.cur-ring {
+  transform-origin: 0 0; /* so that growing keeps it centred on the dot */
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid #fff;
+  transition:
+    translate 150ms ease-out,
+    scale 150ms ease-out;
+}
+.cur-ring[data-on="link"] {
+  scale: 1.6;
+}
+.cur-ring[data-on="pill"] {
+  width: auto;
+  height: auto;
+  padding: 0.4rem 0.8rem;
+  border: 0;
   background: var(--text);
   color: var(--bg);
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
-  pointer-events: none;
-  transition: translate 120ms ease-out;
+  mix-blend-mode: normal;
+  transform: translate(14px, 14px);
 }
-.cursor-pill[hidden] {
-  display: none;
+.cur-ring[data-on="pill"].flip {
+  transform: translate(calc(-100% - 14px), 14px);
+}
+@media (forced-colors: none) {
+  html.cursor-on :is(.cur-ring, .cur-dot) {
+    display: block;
+  }
+  html.cursor-on,
+  html.cursor-on * {
+    cursor: none;
+  }
+  html.cursor-on :is(input, textarea, select, [contenteditable]) {
+    cursor: auto;
+  }
+}
+html:has(:is(input, textarea, select, [contenteditable]):hover) :is(.cur-ring, .cur-dot) {
+  visibility: hidden;
 }
 
 /* ------------------------------- colour wash (View Transitions) ----------------------------- */

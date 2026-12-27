@@ -88,6 +88,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <slot />
     </main>
     <Footer />
+    <!-- The custom cursor (motion/pointer.ts, mouse only). Without it, both are not displayed. -->
+    <div class="cur-ring" aria-hidden="true"></div>
+    <div class="cur-dot" aria-hidden="true"></div>
     <!-- effects.ts: theme, reveal, count-up, clock and the like. motion/: imported after the page is idle. -->
     <script>
       import "../scripts/effects.ts";

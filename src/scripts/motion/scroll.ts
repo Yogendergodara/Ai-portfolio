@@ -48,6 +48,7 @@ export function scroll() {
         const at = progress * last;
         reel.style.setProperty("--at", at.toFixed(3));
         const i = Math.round(at);
+        reel.classList.toggle("moving", Math.abs(at - i) > 0.01);
         if (!seen || i === front) return;
         front = i;
         cards.forEach((card, k) => card.classList.toggle("active", k === i));
@@ -116,7 +117,7 @@ export function scroll() {
         const reading = inside.top < 0 && inside.bottom > 0;
         track.removeEventListener("focusin", focus);
         ScrollTrigger.removeEventListener("refreshInit", size);
-        reel.classList.remove("reel-on");
+        reel.classList.remove("reel-on", "moving");
         reel.style.removeProperty("height");
         reel.style.removeProperty("--reel-top");
         if (reading) reel.scrollIntoView({ behavior: "instant" }); // stay with the cards

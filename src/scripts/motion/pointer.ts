@@ -1,27 +1,32 @@
-// Mouse only: tiles and cards lean up to 4° towards the pointer, the primary buttons lean up to 6 px towards it
-// when it comes near, and a pill follows it over projects (DESIGN §9.2).
+// Mouse only (DESIGN §9.2): tiles and cards lean up to 4° towards the pointer, and the custom cursor takes over from
+// the native one: a dot on the pointer and a ring that grows over links and becomes the pill over projects. The two
+// elements are in the layout; their looks and the ring's lag are CSS.
 const TILT = 4; // degrees
-const PULL = 6; // px
-const REACH = 40; // px around a button
-
-const clamp = (v: number, max: number) => Math.max(-max, Math.min(max, v));
 
 export function pointer() {
   const root = document.documentElement;
-  const buttons = [...document.querySelectorAll<HTMLElement>(".btn-primary")];
+  const dot = document.querySelector<HTMLElement>(".cur-dot")!;
+  const ring = document.querySelector<HTMLElement>(".cur-ring")!;
+  const off = new AbortController();
+  const options = { passive: true, signal: off.signal };
   let tile: HTMLElement | null = null;
   let last: PointerEvent | null = null;
+  let seen: EventTarget | null = null;
   let frame = 0;
   root.classList.add("tilting");
-  const tip = document.createElement("div");
-  tip.className = "cursor-pill";
-  tip.setAttribute("aria-hidden", "true");
-  tip.hidden = true;
-  document.body.append(tip);
 
   const level = () => {
-    if (tile) tile.style.removeProperty("transform");
+    tile?.style.removeProperty("transform");
     tile = null;
+  };
+  // What is under the pointer. Over a button or a metric link inside a project the pill would promise the wrong thing.
+  const look = (target: EventTarget | null) => {
+    if (target === seen) return;
+    seen = target;
+    const el = target as Element;
+    const project = !el.closest(".card-link, button") && el.closest<HTMLElement>("[data-cursor]");
+    ring.textContent = project ? project.dataset.cursor! : "";
+    ring.dataset.on = project ? "pill" : el.closest("a, button, summary") ? "link" : "";
   };
   const apply = () => {
     frame = 0;
@@ -36,50 +41,34 @@ export function pointer() {
       const down = (y - box.top) / box.height - 0.5;
       tile.style.transform = `perspective(900px) rotateX(${(-2 * TILT * down).toFixed(2)}deg) rotateY(${(2 * TILT * across).toFixed(2)}deg)`;
     }
-    // Over a button or another link the pill would be in the way, and would promise the wrong thing.
-    const over = (target as Element).closest(".card-link, button")
-      ? null
-      : (target as Element).closest<HTMLElement>("[data-cursor]");
-    tip.hidden = !over;
-    if (over) {
-      tip.textContent = over.dataset.cursor ?? "";
-      tip.style.translate = `${Math.min(x + 16, innerWidth - tip.offsetWidth - 24)}px ${y + 18}px`;
-    }
-    for (const button of buttons) {
-      const box = button.getBoundingClientRect();
-      const near =
-        x > box.left - REACH &&
-        x < box.right + REACH &&
-        y > box.top - REACH &&
-        y < box.bottom + REACH;
-      if (near) {
-        const dx = clamp((x - box.left - box.width / 2) * 0.2, PULL);
-        const dy = clamp((y - box.top - box.height / 2) * 0.2, PULL);
-        button.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`;
-      } else button.style.removeProperty("translate");
-    }
+    look(target);
+    dot.style.translate = ring.style.translate = `${x}px ${y}px`;
+    ring.classList.toggle("flip", x > innerWidth - 260); // the pill opens to the left near the right edge
+    root.classList.add("cursor-on");
   };
-  const move = (event: PointerEvent) => {
-    last = event;
-    frame ||= requestAnimationFrame(apply);
-  };
+  // Back to the native cursor: the pointer left the window, a finger, or a key (so no focus ring is ever covered).
   const out = () => {
     last = null;
     level();
-    tip.hidden = true;
-    buttons.forEach((b) => b.style.removeProperty("translate"));
+    root.classList.remove("cursor-on");
   };
-  document.addEventListener("pointermove", move, { passive: true });
-  root.addEventListener("pointerleave", out);
-  addEventListener("scroll", out, { passive: true });
+  const move = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return out();
+    last = event;
+    frame ||= requestAnimationFrame(apply);
+  };
+  document.addEventListener("pointermove", move, options);
+  document.addEventListener("pointerdown", move, options);
+  // Also sent after a scroll has brought something else under a pointer that did not move.
+  document.addEventListener("pointerover", (event) => look(event.target), options);
+  document.addEventListener("keydown", out, options);
+  root.addEventListener("pointerleave", out, options);
+  addEventListener("scroll", level, options);
 
   return () => {
     cancelAnimationFrame(frame);
-    document.removeEventListener("pointermove", move);
-    root.removeEventListener("pointerleave", out);
-    removeEventListener("scroll", out);
+    off.abort();
     root.classList.remove("tilting");
     out();
-    tip.remove();
   };
 }
