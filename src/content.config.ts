@@ -73,10 +73,13 @@ const experience = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/experience" }),
   schema: z.object({
     company: z.string(),
-    role: z.string(),
     start: z.coerce.date(),
-    end: z.coerce.date().optional(),
-    location: z.string().optional(),
+    // The role track: each step with the month it began.
+    steps: z
+      .array(z.object({ title: z.string().max(40), start: z.coerce.date() }))
+      .min(1)
+      .max(3),
+    impacts: z.array(z.object({ value: z.string().max(8), label: z.string().max(60) })).max(3),
     bullets: z.array(z.string().max(200)).min(2).max(5),
     stack: z.array(z.string()).max(10),
   }),

@@ -229,7 +229,7 @@ All `.astro` (zero JS) unless marked **island**.
 | `MetricPill` | `metric` (the schema's metric object), `animate?` | `<a>` to source (new tab, `noopener`); value in mono; `title` shows "Source: …"; screen-reader text "(source, opens in a new tab)". Plain-number values count up once on view (`data-count`, parsed by `src/lib/count.ts`); constant `sr-only` copy of the value |
 | `TechTag` | `name` | Small neutral chip |
 | `SectionHeading` | `title, intro?, fill?` | Heading and one line of intro; `fill` is the closing line |
-| `ExperienceItem` | `experience` | Left timeline dot + line; role, company, dates, bullets |
+| `ExperienceItem` | `experience` | One card: company, role track (each step with the month it began), three figures (`impacts`), bullets, stack. Motion is CSS only |
 | `SkillGroup` | `title, items, stacks` | Title + wrapping tags; `src/lib/used.ts` counts the projects whose stack lists a skill ("used in N projects") |
 | `AchievementCard` | `icon, title, detail, link?` | Inline SVG icon (Lucide), 1–2 lines; counts ("Rank 108", "400+") go through `CountValue` |
 | `DecisionCard` | `decision, why, tradeoff` | 3 labelled rows |
@@ -272,7 +272,7 @@ BaseLayout(title="Yogender Godara · AI Engineer")   # top bar, PillNav, footer
     FeaturedProjectCard × 3                          # Bento view; pinned reel on desktop
     ProjectCard grid × 5                             # Bento view: 2 columns ≥ 768 px; an odd last card spans both
     ProjectRow × 8                                   # List view (hidden until chosen)
-  Section#experience  → ExperienceItem × n
+  Section#experience  → ExperienceItem × n (one card per company)
   Section#skills      → Ticker × 2 (decorative) + SkillGroup × 5
   Section#achievements → AchievementCard × 4  |  Writing card
   Section#contact     → closing line (heading with gradient fill) + ContactBlock

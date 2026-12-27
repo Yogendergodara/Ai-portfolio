@@ -1,44 +1,85 @@
 ---
-// One job on a timeline: dot and line on the left, then role, company, dates, bullets and stack.
+// One company, in one card: the role track (each step with the month it began), three figures, then
+// short bullets and the stack. Motion is all CSS (global.css): the track draws with the scroll and the arrow rides
+// it, the figures count up, the bullets and chips come in one after the other.
 import type { CollectionEntry } from "astro:content";
-import { ui } from "../data/site";
+import Card from "./Card.astro";
+import CountValue from "./CountValue.astro";
+import Icon from "./Icon.astro";
 import TechTag from "./TechTag.astro";
 
 interface Props {
   experience: CollectionEntry<"experience">;
 }
-const { company, role, start, end, location, bullets, stack } = Astro.props.experience.data;
+const { company, steps, impacts, bullets, stack } = Astro.props.experience.data;
 const month = new Intl.DateTimeFormat("en-US", {
   month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
+// "5–6" counts up as two numbers with the dash between them.
+const parts = (value: string) => value.split(/(\d+\+?)/).filter(Boolean);
 ---
 
-<li class="border-border relative flex flex-col gap-3 border-l pb-2 pl-6" data-reveal>
-  <span
-    class="bg-accent absolute top-2 -left-[5px] size-[9px] rounded-full"
-    aria-hidden="true"
-  ></span>
-  <h3 class="text-h3 text-text">
-    {company} · {role}
-  </h3>
-  <p class="font-mono text-tag text-muted">
-    <time datetime={start.toISOString().slice(0, 7)}>{month.format(start)}</time>
-    {" – "}
-    {end ? <time datetime={end.toISOString().slice(0, 7)}>{month.format(end)}</time> : ui.present}
-    {location && ` · ${location}`}
-  </p>
-  <ul class="measure text-body text-muted list-disc pl-5">
-    {bullets.map((b) => (
-      <li>{b}</li>
+<Card as="article" reveal class="flex flex-col gap-8">
+  <div class="grid gap-8 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+    <div class="flex min-w-0 flex-col gap-5">
+      <h3 class="text-h3 text-text">{company}</h3>
+      <div>
+        <ol class="flex justify-between gap-4">
+          {steps.map((step, i) => (
+            <li
+              class:list={[
+                "flex flex-col gap-1",
+                i === 0 && "shrink-0",
+                i === steps.length - 1 && "items-end text-right",
+              ]}
+            >
+              <span class="text-body text-text font-semibold">{step.title}</span>
+              <time
+                class="font-mono text-tag text-muted"
+                datetime={step.start.toISOString().slice(0, 7)}
+              >
+                {month.format(step.start)}
+              </time>
+            </li>
+          ))}
+        </ol>
+        <div class="xp-track" aria-hidden="true">
+          <span class="xp-line" />
+          <span class="xp-arrow">
+            <Icon name="arrow" size={16} />
+          </span>
+        </div>
+      </div>
+    </div>
+    <ul class="grid gap-3 sm:grid-cols-3">
+      {impacts.map((impact) => (
+        <li class="bg-surface-2 border-border rounded-card flex flex-col gap-2 border p-4">
+          <span class="text-stat font-mono">
+            {parts(impact.value).map((part) =>
+              /\d/.test(part) ? (
+                <CountValue value={part} />
+              ) : (
+                <span class="text-accent">{part}</span>
+              ),
+            )}
+          </span>
+          <span class="text-small text-muted">{impact.label}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <ul class="cascade measure text-body text-muted list-disc pl-5">
+    {bullets.map((bullet, k) => (
+      <li style={`--k:${k * 4}`}>{bullet}</li>
     ))}
   </ul>
-  <ul class="flex flex-wrap gap-2">
-    {stack.map((name) => (
-      <li class="flex">
+  <ul class="cascade flex flex-wrap gap-2">
+    {stack.map((name, k) => (
+      <li class="flex" style={`--k:${bullets.length * 4 + k}`}>
         <TechTag name={name} />
       </li>
     ))}
   </ul>
-</li>
+</Card>

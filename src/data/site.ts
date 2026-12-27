@@ -121,7 +121,6 @@ export const ui = {
   copyFailed: "Could not copy. Select the address above.",
   readPost: "Read the post",
   usedIn: "used in {n} project",
-  present: "Present",
   source: "Source",
   proofLabel: "Highlights",
   moreProjects: "More projects",

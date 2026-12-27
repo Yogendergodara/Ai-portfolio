@@ -390,6 +390,7 @@ Libraries (owner approved): GSAP with ScrollTrigger (768 px and wider, after fir
 | Clickable tiles | Pointer or keyboard on a tile | Lift 2 px, spotlight, round arrow button | 150 ms | Arrow always shown | No lift |
 | Skill chips | A skill card comes into view | Chips come in one after the other (CSS). Hover: "used in N projects", counted from the projects' stacks at build time | 30 ms apart | No hover text | All shown |
 | Achievements | The cards come into view | They rise one by one, the medal shines once, the counts ("Rank 108", "400+") count up | 150 ms apart | Same | Shown |
+| Experience track | The card comes into view | The line from SDE Intern to SDE 1 draws with the scroll and the arrow rides its tip (CSS `view()`, else 900 ms once); the figures count up; bullets and chips come in one after the other | See left | Same | Drawn |
 | Small project cards | In view; hover | Rise one after the other, the diagram thumbnail (dashes held still) wipes in; hover lifts, tilts and shows a round arrow | As the reveal; 150 ms | Arrow always shown | Shown |
 | Pixel reveal | A list thumbnail comes into view | The image sharpens from blocks (SVG filter steps, no script) | 500 ms | Same | Sharp |
 

@@ -175,13 +175,14 @@ The report is the evaluator's own output file, committed in the repo. Lines 2-6 
 
 ## 4. Experience
 
-**miniOrange** · SDE Intern → Software Development Engineer 1 · Jan 2026 – Present
-- Built multi-agent workflows and RAG pipelines for a Legal AI platform (LangGraph, MCP, PostgreSQL, pgvector); grounding accuracy 80–86%.
-- Architected and built an autonomous legal document review agent end to end.
-- Engineered a sensitive-data detection platform for PII, PHI, PCI and DPDP compliance (Presidio, custom NER, FastAPI); 100+ regex recognisers, ~30% better detection.
-- Evaluated 5–6 NLP/NER models on precision and recall to choose the production approach.
+**miniOrange** · SDE Intern (Jan 2026) → Software Development Engineer 1 (Jul 2026)
+- Built multi-agent workflows and RAG pipelines for document analysis (LangGraph, MCP, PostgreSQL, pgvector).
+- Architected and built an autonomous document analysis agent end to end.
+- Engineered a sensitive-data detection platform (Presidio, custom NER, FastAPI) and chose its models on precision and recall.
+- Figures on the card: 6 months from Intern to SDE 1; 100+ regex recognisers; 5–6 NLP/NER models evaluated.
+- Company work is described generically (owner, 2026-12-27). The resume's two percentage claims are off the site: no source (owner, 2026-12-27).
 
-*(Source: resume. No code links: company work.)*
+*(Source: resume; the promotion month from the owner. No code links: company work.)*
 
 ## 5. Skills
 

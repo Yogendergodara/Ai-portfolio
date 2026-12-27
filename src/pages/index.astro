@@ -102,11 +102,11 @@ const achievements = inFileOrder(await getCollection("achievements"), achievemen
 
     <section id="experience" aria-labelledby="experience-title" class="container-page">
       <SectionHeading id="experience-title" {...sections.experience} />
-      <ol class="mt-10 flex flex-col gap-8">
+      <div class="timed mt-10 flex flex-col gap-6">
         {experience.map((entry) => (
           <ExperienceItem experience={entry} />
         ))}
-      </ol>
+      </div>
     </section>
 
     <section id="skills" aria-labelledby="skills-title" class="container-page">
