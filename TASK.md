@@ -4,7 +4,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 
 **Owner:** 👤 = you (needs your login or decision) · 🤖 = Claude · 🤝 = together
 
-**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner approved 2026-12-26) · Phase 4 ✅ (owner approved) · Phase 5 ✅ (owner approved) · Phase 5b ✅ (5b.1–5b.7 done; limits not fully met are in the Log, 2026-12-27; owner review pending) · Phase 6 ⏳ (6.1–6.4 and 6.6 done; deploy waits for the owner, 1.10) · Phase 7 ⬜ (optional)
+**Status:** Phase 0 ⏳ · Phase 1 ✅ (deploy tasks moved to Phase 6) · Phase 2 ✅ (2.12 resume placeholder until the owner sends a phone-free PDF) · Phase 3 ✅ (owner approved 2026-12-26) · Phase 4 ✅ (owner approved) · Phase 5 ✅ (owner approved) · Phase 5b ✅ (5b.1–5b.7 done; limits not fully met are in the Log, 2026-12-27; owner review pending) · Phase 6 ⏳ (6.1–6.4 and 6.6 done; deployed; analytics, resume and launch links remain) · Phase 7 ⬜ (optional)
 
 ---
 
@@ -14,7 +14,7 @@ Tick a box when the task is **done and checked**. Details for each task are in [
 | [ ] | 0.1 | Private repo housekeeping (done by owner) | 👤 | — |
 | [ ] | 0.2 | Private repo housekeeping, follow-up (done by owner) | 👤 | 0.1 |
 | [x] | 0.3 | AlphaDesk: remove local tooling config file from GitHub, keep local copy (pushed `ede1e86`; GitHub API tree no longer lists it; it stays in older history) | 🤖 | — |
-| [ ] | 0.4 | Add description + topics: buy-or-wait, hydra, flytbase-prep, Cnn_Models, nse-analyst-desk | 👤 | — |
+| [x] | 0.4 | Add description + topics: buy-or-wait, hydra, flytbase-prep, Cnn_Models, nse-analyst-desk | 👤 | — |
 | [ ] | 0.5 | BreachPath: remove wrong `langgraph` topic, update description | 👤 | — |
 | [x] | 0.6 | flytbase-prep: add `.gitattributes` so GitHub shows Python, not HTML (verified: GitHub languages API now returns only Python 339,517 B and Dockerfile 1,294 B) | 🤖 | — |
 | [x] | 0.7 | Android Malware: push the repo, or remove the link from the resume. **Done:** the repo is public on the owner's other account (GitHub API: public, last push 2025-12-07); the resume link is valid. Not one of the 7 site projects | 👤 | — |
@@ -100,9 +100,9 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 ## Phase 6: SEO, accessibility, performance, deploy, launch (1½ days)
 | ✓ | ID | Task | Owner | Depends on |
 |---|---|---|---|---|
-| [ ] | 1.7 | *(moved from Phase 1)* `vercel.json` headers + caching: file already written; verify the live response headers (CSP, nosniff, referrer, permissions, immutable cache on `/_astro/` and `/fonts/`) | 🤖 | 1.10 |
-| [ ] | 1.10 | *(moved from Phase 1)* Connect repo to Vercel: project name `yogendergodara`, Astro preset, Node 24.x, production branch `main` | 👤 | 1.9 |
-| [ ] | 1.11 | *(moved from Phase 1)* ✅ Check: site live at `yogendergodara.vercel.app`, CI green | 🤝 | 1.8, 1.10 |
+| [x] | 1.7 | *(moved from Phase 1)* `vercel.json` headers + caching: file already written; verify the live response headers (CSP, nosniff, referrer, permissions, immutable cache on `/_astro/` and `/fonts/`) | 🤖 | 1.10 |
+| [x] | 1.10 | *(moved from Phase 1)* Connect repo to Vercel: project name `yogendergodara`, Astro preset, Node 24.x, production branch `main` | 👤 | 1.9 |
+| [x] | 1.11 | *(moved from Phase 1)* ✅ Check: site live at `yogendergodara.vercel.app`, CI green | 🤝 | 1.8, 1.10 |
 | [x] | 6.1 | Meta, canonical, JSON-LD, sitemap, robots | 🤖 | 5.x |
 | [x] | 6.2 | OG images per page (satori) | 🤖 | 5.x |
 | [x] | 6.3 | Accessibility checklist (LLD §13) + keyboard-only test | 🤖 | 5.x |
@@ -195,3 +195,4 @@ Moved to Phase 6 (owner decision 2026-12-26: build everything first, deploy at t
 | 2026-12-27 | **6.6 done.** Every number on the built pages matched against `CONTENT.md`, the content files and `scripts/source-evidence` (`verify:sources` 37/37); two chart readings (CIFAR-10) checked against the training log. Spell-check: names and technical terms only. The built files contain no "80–86", "~30%", "top 4%" or phone number (the only "30%" is a scroll position in a script) |
 | 2026-12-27 | **Owner:** the current job now reads "Jul 2026 – Present". Copying a counting number gave it twice ("66 months"): each number is now in the page once, and the counting digits are a CSS overlay removed when the count ends. JavaScript 59,975 bytes |
 | 2026-12-27 | **Owner:** the full-width small card (Research & Contract Review Agents) left its right half almost empty. Now the diagram is on the left and the label, title, summary, tags and buttons sit together beside it |
+| 2026-12-27 | **Deployed** by the owner at https://yogendergodara.vercel.app. Verified on the live site: home, 8 case studies and 404 at 1440 and 390 px with no console errors, CSP violations or third-party hosts; security headers; immutable cache on `/_astro/` and `/fonts/`. Lighthouse (3 runs, home and one case study): performance 99–100 (one home run 74 on battery), accessibility, best practices and SEO 100, LCP ≤ 1.2 s, CLS 0, TTFB ≤ 91 ms. 0.4 ticked (all five repos have a description and topics) |
